@@ -138,6 +138,15 @@ public class ConviteTreinadorService {
             return new Emissao(pendente.get(), false);
         }
 
+        // Um convite expirado continua "pendente" para o índice único da base
+        // de dados (o índice não pode comparar com o relógio). Sem o revogar
+        // primeiro, o convite novo dava sempre conflito e o lugar ficava sem
+        // maneira de ser convidado outra vez.
+        conviteRepository.listarPendentesPorTreinador(treinador.getId()).forEach(expirado -> {
+            expirado.revogar();
+            conviteRepository.guardarJa(expirado);
+        });
+
         int dias = diasValidade == null ? VALIDADE_OMISSAO_DIAS : diasValidade;
         ConviteTreinador convite = conviteRepository.guardar(new ConviteTreinador(
                 UUID.randomUUID(),

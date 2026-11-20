@@ -10,6 +10,14 @@ public interface ConviteTreinadorRepository {
 
     ConviteTreinador guardar(ConviteTreinador convite);
 
+    /**
+     * Como {@link #guardar}, mas escreve já na base de dados. Preciso quando a
+     * seguir vem um insert que depende desta alteração: no flush o Hibernate
+     * faz os inserts antes dos updates, e o índice único dos pendentes
+     * rebentava com o convite novo antes de ver o antigo revogado.
+     */
+    ConviteTreinador guardarJa(ConviteTreinador convite);
+
     /** Sem filtro por dono de propósito: quem se regista não tem sessão nenhuma. */
     Optional<ConviteTreinador> buscarPorCodigo(String codigo);
 

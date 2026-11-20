@@ -265,6 +265,11 @@ public final class RepositoriosJpa {
         }
 
         @Override
+        public ConviteTreinador guardarJa(ConviteTreinador convite) {
+            return jpa.saveAndFlush(convite);
+        }
+
+        @Override
         public Optional<ConviteTreinador> buscarPorCodigo(String codigo) {
             return jpa.findByCodigo(codigo);
         }

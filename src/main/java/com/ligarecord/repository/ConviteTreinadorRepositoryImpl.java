@@ -17,6 +17,11 @@ public class ConviteTreinadorRepositoryImpl extends RepositorioEmMemoria<Convite
     }
 
     @Override
+    public ConviteTreinador guardarJa(ConviteTreinador convite) {
+        return guardar(convite);
+    }
+
+    @Override
     public Optional<ConviteTreinador> buscarPorCodigo(String codigo) {
         return entidades.stream().filter(convite -> convite.getCodigo().equals(codigo)).findFirst();
     }

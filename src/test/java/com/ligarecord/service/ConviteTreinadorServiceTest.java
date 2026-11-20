@@ -192,6 +192,25 @@ class ConviteTreinadorServiceTest {
                 () -> conviteService.exigirDisponivel(convite.getCodigo()));
     }
 
+    /**
+     * O índice único da base de dados não sabe o que é expirar: um convite
+     * fora de prazo, por usar e por revogar, bloqueava para sempre o convite
+     * seguinte do mesmo lugar.
+     */
+    @Test
+    void conviteExpiradoERevogadoAoEmitirOutro() {
+        ConviteTreinador expirado = conviteRepository.guardar(new ConviteTreinador(
+                UUID.randomUUID(), "codigo-antigo", equipa, gestor,
+                Instant.now().minus(1, ChronoUnit.DAYS)));
+
+        ConviteTreinadorService.Emissao emissao = conviteService.emitir(gestor, equipa, null);
+
+        assertTrue(emissao.novo());
+        assertNotEquals(expirado, emissao.convite());
+        assertTrue(expirado.estaRevogado());
+        assertEquals(1, conviteRepository.listarPendentesPorTreinador(treinador.getId()).size());
+    }
+
     /** A tabela de equipas do gestor pergunta por liga, não convite a convite. */
     @Test
     void pendentesDaLigaSoTrazemOsQueAindaServem() {
