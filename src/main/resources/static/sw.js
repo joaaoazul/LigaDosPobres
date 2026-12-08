@@ -73,6 +73,15 @@ self.addEventListener("fetch", (evento) => {
         if (MUDAM_A_SESSAO.includes(url.pathname)) {
             evento.waitUntil(caches.delete(DADOS));
         }
+        // Quem sai da conta deixa de receber notificações neste aparelho:
+        // num telemóvel emprestado, as dívidas de outra pessoa não podem
+        // continuar a aparecer no ecrã. O servidor dá pela subscrição morta
+        // no envio seguinte e apaga-a.
+        if (url.pathname === "/api/auth/logout") {
+            evento.waitUntil(self.registration.pushManager.getSubscription()
+                .then((s) => s && s.unsubscribe())
+                .catch(() => {}));
+        }
         return;
     }
 
@@ -106,6 +115,47 @@ function nuncaGuardar(caminho) {
         || caminho.startsWith("/api/admin/")
         || caminho.includes("/convites");
 }
+
+// ------------------------------------------------------------ push ---
+
+/* A mensagem chega cifrada e o browser já a entrega decifrada: um JSON com
+   titulo, texto, url e etiqueta. A etiqueta faz uma notificação nova da mesma
+   dívida substituir a anterior em vez de se empilharem. */
+self.addEventListener("push", (evento) => {
+    let dados = {};
+    try {
+        dados = evento.data ? evento.data.json() : {};
+    } catch (e) {
+        dados = { texto: evento.data ? evento.data.text() : "" };
+    }
+    evento.waitUntil(self.registration.showNotification(dados.titulo || "Quota", {
+        body: dados.texto || "",
+        icon: "/icones/quota-192.png",
+        badge: "/icones/quota-badge.png",
+        tag: dados.etiqueta || undefined,
+        renotify: Boolean(dados.etiqueta),
+        lang: "pt-PT",
+        data: { url: dados.url || "/" }
+    }));
+});
+
+/* Tocar na notificação abre a página dela, numa janela do Quota que já
+   esteja aberta se houver, para não acumular separadores. */
+self.addEventListener("notificationclick", (evento) => {
+    evento.notification.close();
+    const destino = new URL((evento.notification.data && evento.notification.data.url) || "/",
+        self.location.origin).href;
+    evento.waitUntil((async () => {
+        const janelas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        for (const janela of janelas) {
+            if (new URL(janela.url).origin === self.location.origin && "focus" in janela) {
+                await janela.focus();
+                return janela.navigate ? janela.navigate(destino) : undefined;
+            }
+        }
+        return self.clients.openWindow(destino);
+    })());
+});
 
 async function guardadoPrimeiro(pedido) {
     const guardado = await caches.match(pedido);

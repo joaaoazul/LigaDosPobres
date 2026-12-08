@@ -140,6 +140,29 @@ classificação, as dívidas) com uma faixa em cima a dizer **Sem rede**. Para
 alterar alguma coisa é preciso rede. Quando sais da conta, o que estava
 guardado no telemóvel é apagado.
 
+### 2.7 Notificações no telemóvel
+
+Em **A tua conta**, na secção **Notificações neste aparelho**, carrega em
+**Ligar notificações** e autoriza quando o browser perguntar. A partir daí
+aparece um aviso no ecrã:
+
+- quando sai um bloco para a tua equipa (com o valor e quanto deves no total);
+- quando o gestor confirma um pagamento teu;
+- quando fecha uma jornada, com a posição da tua equipa;
+- se geres uma liga, quando um treinador carrega em **Já paguei**.
+
+Tocar no aviso abre a página certa do Quota. Liga-se por aparelho: no
+telemóvel e no computador são duas vezes. Para parar, **Desligar neste
+aparelho** no mesmo sítio. Quando sais da conta, esse aparelho deixa de receber
+avisos.
+
+As notificações não dependem dos avisos por email (7.5): o gestor não precisa
+de os ligar, e o email não tem de estar confirmado. Foste tu que as pediste
+naquele aparelho.
+
+No **iPhone** só funcionam com o Quota instalado no ecrã principal (2.6) e
+liga-se a partir da app instalada, não do Safari.
+
 ---
 
 ## 3. Criar e gerir uma liga

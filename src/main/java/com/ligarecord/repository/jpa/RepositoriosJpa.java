@@ -11,6 +11,7 @@ import com.ligarecord.domain.LigaLogo;
 import com.ligarecord.domain.MensagemSuporte;
 import com.ligarecord.domain.PedidoRecuperacao;
 import com.ligarecord.domain.RegraDivida;
+import com.ligarecord.domain.SubscricaoPush;
 import com.ligarecord.domain.TentativaLoginFalhada;
 import com.ligarecord.domain.VerificacaoEmail;
 import com.ligarecord.domain.Treinador;
@@ -26,6 +27,7 @@ import com.ligarecord.repository.LigaRepository;
 import com.ligarecord.repository.MensagemSuporteRepository;
 import com.ligarecord.repository.PedidoRecuperacaoRepository;
 import com.ligarecord.repository.RegraDividaRepository;
+import com.ligarecord.repository.SubscricaoPushRepository;
 import com.ligarecord.repository.TentativaLoginRepository;
 import com.ligarecord.repository.TreinadorRepository;
 import com.ligarecord.repository.VerificacaoEmailRepository;
@@ -151,6 +153,11 @@ public final class RepositoriosJpa {
         @Override
         public Jornada guardar(Jornada jornada) {
             return jpa.save(jornada);
+        }
+
+        @Override
+        public Optional<Jornada> buscarPorId(UUID id) {
+            return jpa.findById(id);
         }
 
         @Override
@@ -384,6 +391,42 @@ public final class RepositoriosJpa {
         @Override
         public long contarDoGestorDesde(UUID gestorId, Instant desde) {
             return jpa.countByGestorIdAndCriadoEmAfter(gestorId, desde);
+        }
+    }
+
+    @Repository
+    public static class SubscricoesPush implements SubscricaoPushRepository {
+
+        private final SubscricaoPushJpaRepository jpa;
+
+        public SubscricoesPush(SubscricaoPushJpaRepository jpa) {
+            this.jpa = jpa;
+        }
+
+        @Override
+        public SubscricaoPush guardar(SubscricaoPush subscricao) {
+            return jpa.save(subscricao);
+        }
+
+        @Override
+        public Optional<SubscricaoPush> buscarPorEndpoint(String endpoint) {
+            return jpa.findByEndpoint(endpoint);
+        }
+
+        @Override
+        public List<SubscricaoPush> listarDoGestor(UUID gestorId) {
+            return jpa.findByGestorIdOrderByCriadaEmAsc(gestorId);
+        }
+
+        @Override
+        public void apagar(SubscricaoPush subscricao) {
+            jpa.delete(subscricao);
+        }
+
+        @Override
+        @org.springframework.transaction.annotation.Transactional
+        public void apagarPorEndpoint(String endpoint) {
+            jpa.apagarPorEndpoint(endpoint);
         }
     }
 

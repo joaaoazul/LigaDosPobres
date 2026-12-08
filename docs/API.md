@@ -682,6 +682,37 @@ equipa que a conta treina, `409` se não houver nada por pagar.
 
 ---
 
+## Notificações push
+
+Para qualquer conta com sessão. As notificações saem sozinhas nos momentos
+descritos no manual (bloco novo, pagamento confirmado, jornada fechada, "já
+paguei"); estes endpoints só ligam e desligam um aparelho.
+
+### `GET /api/push/chave`
+```json
+{ "ligado": true, "chave": "BEl6...", "aparelhos": 1 }
+```
+`chave` é a chave pública VAPID (base64url) para o `pushManager.subscribe()`
+do browser. Sem chaves no servidor, `ligado` é `false` e `chave` é `null`.
+`aparelhos` conta os aparelhos desta conta que recebem notificações.
+
+### `POST /api/push/subscricoes`
+O corpo é o `subscription.toJSON()` do browser, tal e qual:
+```json
+{ "endpoint": "https://fcm.googleapis.com/fcm/send/...", "keys": { "p256dh": "...", "auth": "..." } }
+```
+`204`. Idempotente: o mesmo `endpoint` só atualiza as chaves, e se estava
+noutra conta passa para esta. `400` se o endereço não for HTTPS de um serviço
+de push conhecido (Google, Mozilla, Microsoft, Apple) ou se as chaves não forem
+válidas. `409` se o push estiver desligado no servidor. Cada conta guarda no
+máximo 10 aparelhos; ao passar, sai o mais antigo.
+
+### `DELETE /api/push/subscricoes`
+`{ "endpoint": "..." }`. `204`, mesmo que o aparelho não exista ou seja de
+outra conta (nesse caso não é tocado).
+
+---
+
 ## Administração
 
 Tudo abaixo requer papel `ADMIN`.

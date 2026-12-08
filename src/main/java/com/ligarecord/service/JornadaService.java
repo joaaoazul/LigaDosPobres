@@ -12,6 +12,8 @@ import com.ligarecord.domain.enums.EstadoJornadaTreino;
 import com.ligarecord.domain.enums.EstadoLiga;
 import com.ligarecord.repository.JornadaRepository;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,15 +60,27 @@ public class JornadaService {
     private final RegraDividaService regraDividaService;
     private final CobrancaPeriodoService cobrancaPeriodoService;
     private final DividaService dividaService;
+    private final ApplicationEventPublisher eventos;
 
+    /** Sem notificações: o que os testes de serviço usam, sem Spring à volta. */
     public JornadaService(JornadaRepository jornadaRepository,
                           RegraDividaService regraDividaService,
                           CobrancaPeriodoService cobrancaPeriodoService,
                           DividaService dividaService){
+        this(jornadaRepository, regraDividaService, cobrancaPeriodoService, dividaService, evento -> { });
+    }
+
+    @Autowired
+    public JornadaService(JornadaRepository jornadaRepository,
+                          RegraDividaService regraDividaService,
+                          CobrancaPeriodoService cobrancaPeriodoService,
+                          DividaService dividaService,
+                          ApplicationEventPublisher eventos){
         this.jornadaRepository = jornadaRepository;
         this.regraDividaService = regraDividaService;
         this.cobrancaPeriodoService = cobrancaPeriodoService;
         this.dividaService = dividaService;
+        this.eventos = eventos;
     }
 
     /**
@@ -211,6 +225,7 @@ public class JornadaService {
 
         fecharBlocoSeForACaso(jornada);
         cobrarPeriodoSeForACaso(jornada);
+        eventos.publishEvent(new JornadaFechada(jornada.getId()));
 
         return jornada;
     }
@@ -272,6 +287,7 @@ public class JornadaService {
 
         fecharBlocoSeForACaso(jornada);
         cobrarPeriodoSeForACaso(jornada);
+        eventos.publishEvent(new JornadaFechada(jornada.getId()));
 
         return jornada;
     }

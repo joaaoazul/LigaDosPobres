@@ -52,11 +52,24 @@ ambiente e, quando não existem, usa os valores de desenvolvimento local:
 | `EMAIL_CHAVE` | vazio | Chave de API do Resend, para os emails de recuperação de password e de convite |
 | `EMAIL_REMETENTE` | vazio | Remetente, num domínio verificado no Resend |
 | `APP_URL` | `http://localhost:8080` | Endereço público, usado nos links dos emails (recuperação e convite) |
+| `VAPID_PUBLIC` | vazio | Chave pública das notificações push (base64url) |
+| `VAPID_PRIVATE` | vazio | Chave privada das notificações push (base64url). **Gera-se uma vez e nunca se troca** |
 
 Sem `EMAIL_CHAVE` e `EMAIL_REMETENTE` a aplicação arranca à mesma, mas as
 mensagens vão para o log em vez de serem enviadas: ninguém consegue recuperar a
 password, e os convites de treinador têm de ser entregues à mão pelo link. O arranque avisa quando é esse o caso. Em desenvolvimento é o que se
 quer: o link sai na consola e o fluxo experimenta-se sem servidor de email.
+
+Sem `VAPID_PUBLIC` e `VAPID_PRIVATE` as notificações push ficam desligadas e a
+secção delas não aparece na conta. Para as ligar, gera o par uma vez:
+
+```bash
+java -cp target/classes com.ligarecord.push.GerarChavesVapid
+```
+
+Guarda as duas linhas no ambiente do servidor e não as troques: com chaves
+novas, todos os aparelhos subscritos deixam de receber até a pessoa voltar a
+ligar as notificações.
 
 ## Publicar no teu servidor
 
@@ -265,5 +278,5 @@ correm em segundos e não precisam de base de dados.
 
 ## Por implementar
 
-- Nada de momento. A verificação de email no registo foi feita em dezembro de
-  2026 (V27): ver `docs/API.md`, secção da autenticação.
+- Nada de momento. A verificação de email no registo (V27) e as notificações
+  push (V28) foram feitas em dezembro de 2026: ver `docs/API.md`.

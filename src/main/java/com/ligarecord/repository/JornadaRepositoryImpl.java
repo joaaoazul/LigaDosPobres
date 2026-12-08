@@ -13,6 +13,11 @@ public class JornadaRepositoryImpl extends RepositorioEmMemoria<Jornada> impleme
     }
 
     @Override
+    public Optional<Jornada> buscarPorId(UUID id) {
+        return super.buscarPorId(id);
+    }
+
+    @Override
     public Optional<Jornada> buscarPorIdEGestor(UUID id, UUID gestorId) {
         return entidades.stream()
                 .filter(jornada -> jornada.getId().equals(id) && pertenceAoGestor(jornada, gestorId))

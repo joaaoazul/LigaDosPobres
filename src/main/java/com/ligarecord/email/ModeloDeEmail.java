@@ -505,7 +505,7 @@ public final class ModeloDeEmail {
     }
 
     /** "4,50 €", como se escreve em Portugal. */
-    static String euros(BigDecimal valor) {
+    public static String euros(BigDecimal valor) {
         return String.format(Locale.forLanguageTag("pt-PT"), "%.2f €", valor);
     }
 

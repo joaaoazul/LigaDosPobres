@@ -501,6 +501,37 @@ nada. A lista do que nunca se guarda está no `sw.js` (`nuncaGuardar`).
 **Ao mudar o que o `sw.js` guarda, ou como, sobe a `VERSAO`** no topo dele: é
 o que faz os aparelhos deitarem fora as cópias antigas.
 
+### Notificações push
+
+Web Push normal, sem Firebase nem biblioteca: o pacote `push` faz a cifra
+(RFC 8291, `aes128gcm`) e a assinatura VAPID (RFC 8292, um JWT ES256) só com a
+criptografia do JDK. O `CifraWebPushTest` verifica a cifra contra o exemplo do
+próprio RFC 8291 e a assinatura com a chave pública, por isso uma mudança que
+estrague qualquer das duas falha lá e não num telemóvel.
+
+- **Quem recebe o quê:** `NotificacoesPush` ouve os eventos `BlocoLancado`,
+  `PagamentoAvisado`, `PagamentoConfirmado` e `JornadaFechada`, depois do
+  commit, numa fila própria (`filaDePush`, separada da dos emails). Prepara o
+  texto dentro de uma transação e envia fora dela.
+- **Subscrições:** tabela `subscricao_push` (V28), uma linha por aparelho, com
+  o endereço único. O mesmo aparelho volta a ser mandado a cada página (o
+  `pwa.js` faz isso), e se mudar de conta passa para a conta nova. No máximo 10
+  por conta. O serviço de push responde 404 ou 410 quando um aparelho deixou de
+  existir, e a linha é apagada logo.
+- **SSRF:** o endereço vem do browser, ou seja de quem faz o pedido.
+  `ServicosDePush` só aceita HTTPS para os serviços dos browsers (Google,
+  Mozilla, Microsoft, Apple), e o cliente HTTP não segue redirecionamentos.
+- **`sw.js`:** mostra a notificação (`push`), abre a página dela ao tocar
+  (`notificationclick`), e cancela a subscrição do aparelho quando a conta sai.
+- **Chaves:** sem `VAPID_PUBLIC`/`VAPID_PRIVATE` o `EnviadorPush` fica
+  desligado, `/api/push/chave` diz `ligado: false` e a secção da conta
+  esconde-se. Gerar com `GerarChavesVapid` (ver README).
+
+Testar a entrega a sério: arranca com as chaves no ambiente, abre a conta no
+Edge, liga as notificações, fecha uma jornada de uma liga em que essa conta
+treina uma equipa, e a notificação aparece (o Edge entrega pelo serviço da
+Microsoft, por isso precisa de internet).
+
 ### Folha de estilos
 
 Tema escuro, com um sistema de tokens no topo do `styles.css` (cores, escala
@@ -658,6 +689,5 @@ dados de produção.
 
 ## 10. Por implementar
 
-- Verificação de email no registo. O convite já trava o registo aberto, que é o
-  que a confirmação costuma proteger; o que fica por resolver é o email mal
-  escrito, e para esse o remendo é o administrador corrigi-lo à mão.
+- Lembretes de dívida por push. Hoje o lembrete que o gestor manda só sai por
+  email; a notificação ficou para depois.

@@ -198,7 +198,9 @@ public class DividaService {
 
         bloco.marcarResolvido();
         divida.atualizarEstado();
-        return dividaRepository.guardarDivida(divida);
+        Divida guardada = dividaRepository.guardarDivida(divida);
+        eventos.publishEvent(new PagamentoConfirmado(divida.getId(), List.of(bloco.getId())));
+        return guardada;
     }
 
     /**
@@ -260,12 +262,18 @@ public class DividaService {
     public Divida resolverDivida(Equipa equipa) {
         Divida divida = buscarDividaOuFalhar(equipa);
 
-        divida.getBlocos().stream()
+        List<BlocoDivida> pendentes = divida.getBlocos().stream()
                 .filter(bloco -> !bloco.estaResolvido())
-                .forEach(BlocoDivida::marcarResolvido);
+                .toList();
+        pendentes.forEach(BlocoDivida::marcarResolvido);
         divida.setEstado(EstadoDivida.RESOLVIDA);
 
-        return dividaRepository.guardarDivida(divida);
+        Divida guardada = dividaRepository.guardarDivida(divida);
+        if (!pendentes.isEmpty()) {
+            eventos.publishEvent(new PagamentoConfirmado(divida.getId(),
+                    pendentes.stream().map(BlocoDivida::getId).toList()));
+        }
+        return guardada;
     }
 
     @Transactional(readOnly = true)

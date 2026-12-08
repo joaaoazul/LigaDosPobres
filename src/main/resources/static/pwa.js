@@ -61,6 +61,33 @@
     }
 })();
 
+/* Em cada página de quem tem sessão, volta a mandar ao servidor a subscrição
+   de push deste aparelho, se houver. O browser pode renová-la sozinho (muda o
+   endereço), e assim o servidor fica sempre com a de agora e com a conta que
+   está aberta. É idempotente: o mesmo aparelho só atualiza a linha. */
+window.addEventListener("load", async () => {
+    if (!document.querySelector("header.topo") || !("serviceWorker" in navigator) || !("PushManager" in window)
+            || !("Notification" in window) || Notification.permission !== "granted") {
+        return;
+    }
+    try {
+        const registo = await navigator.serviceWorker.ready;
+        const subscricao = await registo.pushManager.getSubscription();
+        if (!subscricao) {
+            return;
+        }
+        const par = document.cookie.split("; ").find((c) => c.startsWith("XSRF-TOKEN="));
+        const token = par ? decodeURIComponent(par.split("=").slice(1).join("=")) : "";
+        await fetch("/api/push/subscricoes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": token },
+            body: JSON.stringify(subscricao.toJSON())
+        });
+    } catch (e) {
+        // Sem rede, ou push desligado no servidor: fica para a próxima página.
+    }
+});
+
 /* O convite para instalar. O Chrome no Android guarda o evento até a página
    decidir mostrar o botão; quem quiser usa-o (a página da conta). */
 window.quotaInstalar = null;

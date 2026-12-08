@@ -204,3 +204,100 @@ document.getElementById("form-ligar-treinador").addEventListener("submit", (even
         }
     });
 })();
+
+/* As notificações push neste aparelho. Ligar pede autorização ao browser,
+   subscreve com a chave do servidor e manda a subscrição; desligar faz o
+   contrário. O estado vem sempre do próprio browser: é ele que sabe se este
+   aparelho está subscrito. */
+(async () => {
+    const seccao = document.getElementById("notificacoes");
+    const estado = document.getElementById("notificacoes-estado");
+    const botao = document.getElementById("btn-notificacoes");
+
+    let servidor;
+    try {
+        const resposta = await fetch("/api/push/chave");
+        servidor = resposta.ok ? await resposta.json() : null;
+    } catch (e) {
+        servidor = null;
+    }
+    if (!servidor || !servidor.ligado) {
+        return;
+    }
+    seccao.classList.remove("oculto");
+
+    const suporta = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    if (!suporta) {
+        estado.textContent = /iphone|ipad|ipod/i.test(navigator.userAgent)
+            ? "No iPhone, primeiro instala o Quota no ecrã principal (ver abaixo) e liga as notificações a partir da app instalada."
+            : "Este browser não recebe notificações.";
+        return;
+    }
+
+    const chave = Uint8Array.from(atob(servidor.chave.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    const cabecalhos = () => {
+        const c = { "Content-Type": "application/json" };
+        const token = tokenCsrf();
+        if (token) {
+            c["X-XSRF-TOKEN"] = token;
+        }
+        return c;
+    };
+
+    const mostrar = async () => {
+        const registo = await navigator.serviceWorker.ready;
+        const subscricao = await registo.pushManager.getSubscription();
+        botao.classList.remove("oculto");
+        if (Notification.permission === "denied") {
+            estado.textContent = "Bloqueaste as notificações deste site. Para as receberes, autoriza-as nas definições do browser.";
+            botao.classList.add("oculto");
+        } else if (subscricao) {
+            estado.textContent = "Ligadas neste aparelho.";
+            botao.textContent = "Desligar neste aparelho";
+            botao.className = "botao";
+        } else {
+            estado.textContent = "Desligadas neste aparelho.";
+            botao.textContent = "Ligar notificações";
+            botao.className = "botao primario";
+        }
+        return subscricao;
+    };
+
+    botao.addEventListener("click", async () => {
+        botao.disabled = true;
+        try {
+            const registo = await navigator.serviceWorker.ready;
+            const atual = await registo.pushManager.getSubscription();
+            if (atual) {
+                await fetch("/api/push/subscricoes", {
+                    method: "DELETE", headers: cabecalhos(), body: JSON.stringify({ endpoint: atual.endpoint })
+                }).catch(() => {});
+                await atual.unsubscribe();
+                mostrarAlerta("Notificações desligadas neste aparelho.", "sucesso");
+            } else {
+                if (await Notification.requestPermission() !== "granted") {
+                    mostrarErro("Sem autorização do browser não há notificações.");
+                    return;
+                }
+                const nova = await registo.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave });
+                const resposta = await fetch("/api/push/subscricoes", {
+                    method: "POST", headers: cabecalhos(), body: JSON.stringify(nova.toJSON())
+                });
+                if (!resposta.ok) {
+                    await nova.unsubscribe();
+                    const erro = await resposta.json().catch(() => null);
+                    mostrarErro((erro && erro.mensagem) || "Não foi possível ligar as notificações.");
+                    return;
+                }
+                mostrarAlerta("Notificações ligadas neste aparelho.", "sucesso");
+            }
+        } catch (e) {
+            mostrarErro("Não foi possível mudar as notificações. Tenta outra vez.");
+        } finally {
+            botao.disabled = false;
+            await mostrar();
+        }
+    });
+
+    await mostrar();
+})();

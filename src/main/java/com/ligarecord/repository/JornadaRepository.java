@@ -9,6 +9,13 @@ public interface JornadaRepository {
 
     Jornada guardar(Jornada jornada);
 
+    /**
+     * Sem filtro por dono: só para o que corre fora de um pedido, depois do
+     * commit (as notificações de jornada fechada). Nunca a partir de um
+     * controlador.
+     */
+    Optional<Jornada> buscarPorId(UUID id);
+
     /** Filtrada pelo gestor dono da liga a que a jornada pertence. */
     Optional<Jornada> buscarPorIdEGestor(UUID id, UUID gestorId);
 
