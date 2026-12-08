@@ -345,8 +345,9 @@ contar quando as oficiais arrancam.
 que está aberta, não abres a seguinte.
 
 1. **Abrir jornada.**
-2. **Inserir as pontuações** de cada equipa activa e carregar em **Guardar** em
-   cada linha.
+2. **Inserir as pontuações** de cada equipa ativa. Cada pontuação grava-se
+   sozinha pouco depois de parares de escrever, e a marca ao lado passa a
+   **Guardado**. O Enter grava logo e salta para a equipa seguinte.
 3. **Fechar jornada.** As posições são atribuídas por ordem decrescente de
    pontuação.
 

@@ -1215,7 +1215,8 @@ function desenharJornadaSelecionada() {
                     <td><strong>${texto(equipa.nome)}</strong></td>
                     <td class="numero">
                         ${podeEditar
-                            ? `<input type="number" min="0" step="1" value="${resultado ? resultado.pontuacao : ""}"
+                            ? `<input type="number" min="0" step="1"
+                                   value="${texto(valorPorGravarDe(equipa.id) ?? (resultado ? resultado.pontuacao : ""))}"
                                    data-pontuacao="${equipa.id}" placeholder="0">`
                             : (emCorrecao && resultado)
                                 ? `<input type="number" min="0" step="1" value="${texto(correcao.pontos.get(equipa.id))}"
@@ -1228,7 +1229,8 @@ function desenharJornadaSelecionada() {
                     <td class="numero">${emCorrecao ? "&ndash;" : valor}</td>
                     <td class="numero">
                         ${podeEditar
-                            ? `<button class="botao pequeno" data-guardar="${equipa.id}">Guardar</button>`
+                            ? `<span class="estado-gravacao${valorPorGravarDe(equipa.id) === null ? "" : " pendente"}"
+                                   data-estado-gravacao="${equipa.id}" aria-live="polite">${valorPorGravarDe(equipa.id) === null ? "" : "Por guardar"}</span>`
                             : ""}
                     </td>
                 </tr>`;
@@ -1242,7 +1244,7 @@ function desenharJornadaSelecionada() {
     } else if (fechada) {
         estadoDaJornada = "Jornada fechada — posições atribuídas por pontuação.";
     } else {
-        estadoDaJornada = "Insere a pontuação de cada equipa ativa e fecha a jornada no fim.";
+        estadoDaJornada = "Insere a pontuação de cada equipa ativa: grava sozinha enquanto escreves. Fecha a jornada no fim.";
     }
 
     painel.innerHTML = `
@@ -1817,44 +1819,174 @@ function apagarBlocos(botao, ids, mensagemSucesso) {
 }
 
 /* Lançar uma jornada é escrever vinte números seguidos, e é a coisa que mais
-   se faz nesta aplicação. Por isso o Enter grava, e o cursor salta sozinho
-   para a equipa seguinte.
- *
- * A equipa seguinte é decidida ANTES de gravar, pela ordem que o gestor tem à
- * frente. Depois de gravar a tabela reordena-se pelas pontuações, por isso o
- * campo é procurado outra vez pelo id da equipa e não pela posição na lista.
- */
-function guardarPontuacao(equipaId, saltarParaSeguinte) {
+   se faz nesta aplicação. Cada pontuação grava-se sozinha: pouco depois de se
+   parar de escrever, ou logo que o campo perde o foco. O Enter grava já e
+   salta para a equipa seguinte.
+
+   O valor por gravar fica guardado aqui e não só no campo: se a tabela se
+   redesenhar entretanto (a liga acabada de carregar, outra ação), o campo
+   novo volta a mostrá-lo e a gravação usa-o, em vez de o perder.
+
+   A gravação automática não redesenha a tabela. Redesenhar reordena as
+   equipas pelas pontuações e mexia nas linhas debaixo dos dedos de quem está
+   a escrever. O estado local é posto em dia com o que o servidor devolve, e o
+   redesenho fica para o Enter ou para a próxima ação.
+
+   Cada equipa tem a sua fila: uma gravação só parte quando a anterior da
+   mesma equipa acabou, para um 12 mais lento nunca chegar depois do 15. */
+const ESPERA_AUTOSAVE_MS = 700;
+const gravacoes = new Map();
+
+function gravacaoDe(equipaId) {
+    if (!gravacoes.has(equipaId)) {
+        gravacoes.set(equipaId, { temporizador: null, fila: Promise.resolve(), pendente: false, valor: "" });
+    }
+    return gravacoes.get(equipaId);
+}
+
+function marcarGravacao(equipaId, texto, classe = "") {
+    const marca = document.querySelector(`[data-estado-gravacao="${equipaId}"]`);
+    if (marca) {
+        marca.textContent = texto;
+        marca.className = `estado-gravacao ${classe}`.trim();
+    }
+}
+
+function valorGravadoDe(equipaId) {
+    const jornada = estado.detalhe && estado.detalhe.jornadas.find((j) => j.id === estado.jornadaId);
+    const resultado = jornada && jornada.resultados.find((r) => r.equipaId === equipaId);
+    return resultado ? String(resultado.pontuacao) : "";
+}
+
+/* O valor escrito e ainda não gravado desta equipa, ou null. Só conta na
+   jornada em que foi escrito. */
+function valorPorGravarDe(equipaId) {
+    const gravacao = gravacoes.get(equipaId);
+    return gravacao && gravacao.pendente && gravacao.jornadaId === estado.jornadaId ? gravacao.valor : null;
+}
+
+function agendarGravacao(equipaId, valor) {
+    const gravacao = gravacaoDe(equipaId);
+    gravacao.valor = valor;
+    gravacao.jornadaId = estado.jornadaId;
+    clearTimeout(gravacao.temporizador);
+    gravacao.pendente = true;
+    marcarGravacao(equipaId, "Por guardar", "pendente");
+    gravacao.temporizador = setTimeout(() => gravarPontuacao(equipaId), ESPERA_AUTOSAVE_MS);
+}
+
+/* Grava o que está no campo, se for diferente do que está gravado. Devolve
+   true se no fim o campo e o servidor estiverem de acordo. */
+function gravarPontuacao(equipaId) {
+    const gravacao = gravacaoDe(equipaId);
+    clearTimeout(gravacao.temporizador);
+    const ligaId = estado.ligaId;
+    const jornadaId = gravacao.jornadaId || estado.jornadaId;
+
+    gravacao.fila = gravacao.fila.then(async () => {
+        if (!gravacao.pendente) {
+            return true;
+        }
+        const valor = gravacao.valor;
+        if (valor === "" || (jornadaId === estado.jornadaId && valor === valorGravadoDe(equipaId))) {
+            gravacao.pendente = false;
+            marcarGravacao(equipaId, valor === "" ? "" : "Guardado", valor === "" ? "" : "ok");
+            return true;
+        }
+        if (!/^\d+$/.test(valor)) {
+            marcarGravacao(equipaId, "Número inválido", "erro");
+            return false;
+        }
+        marcarGravacao(equipaId, "A guardar…", "pendente");
+        try {
+            const resultado = await api(`/api/ligas/${ligaId}/jornadas/${jornadaId}/resultados`, {
+                method: "PUT",
+                body: JSON.stringify({ equipaId, pontuacao: Number(valor) })
+            });
+            const jornada = estado.detalhe && estado.detalhe.jornadas.find((j) => j.id === jornadaId);
+            if (jornada) {
+                jornada.resultados = jornada.resultados.filter((r) => r.equipaId !== equipaId).concat(resultado);
+            }
+            // Pode ter mudado outra vez enquanto o pedido corria: nesse caso
+            // há outra gravação agendada, que trata da marca.
+            if (gravacao.valor === valor) {
+                gravacao.pendente = false;
+                marcarGravacao(equipaId, "Guardado", "ok");
+            }
+            const fechar = document.querySelector(`[data-fechar="${jornadaId}"]`);
+            if (fechar && !ligaSoDeLeitura()) {
+                fechar.disabled = false;
+            }
+            return true;
+        } catch (erro) {
+            marcarGravacao(equipaId, "Não guardou", "erro");
+            mostrarAlerta(erro.message);
+            return false;
+        }
+    });
+    return gravacao.fila;
+}
+
+/* Antes de qualquer ação que recarregue ou feche a jornada: o que ainda está
+   à espera do temporizador grava-se já, e espera-se pelo que está a caminho. */
+async function gravarPendentes() {
+    const pendentes = [...gravacoes.entries()].filter(([, g]) => g.pendente).map(([id]) => gravarPontuacao(id));
+    const correu = await Promise.all(pendentes);
+    return correu.every(Boolean);
+}
+
+async function guardarESaltar(equipaId) {
+    const campos = [...document.querySelectorAll("[data-pontuacao]")];
     const campo = document.querySelector(`[data-pontuacao="${equipaId}"]`);
-    if (!campo || campo.value === "") {
+    const seguinte = campos[campos.indexOf(campo) + 1];
+    if (!campo || campo.value.trim() === "") {
         mostrarAlerta("Indica uma pontuação.");
         return;
     }
-
-    const campos = [...document.querySelectorAll("[data-pontuacao]")];
-    const seguinte = campos[campos.indexOf(campo) + 1];
-
-    executar(async () => {
-        await api(`/api/ligas/${estado.ligaId}/jornadas/${estado.jornadaId}/resultados`, {
-            method: "PUT",
-            body: JSON.stringify({ equipaId, pontuacao: Number(campo.value) })
-        });
-        await recarregar();
-        mostrarAlerta("Resultado guardado.", "sucesso");
-
-        if (saltarParaSeguinte && seguinte) {
-            const redesenhado = document.querySelector(`[data-pontuacao="${seguinte.dataset.pontuacao}"]`);
-            if (redesenhado) {
-                redesenhado.focus();
-                redesenhado.select();
-            }
+    const gravacao = gravacaoDe(equipaId);
+    gravacao.valor = campo.value.trim();
+    gravacao.jornadaId = estado.jornadaId;
+    gravacao.pendente = true;
+    if (!(await gravarPendentes())) {
+        return;
+    }
+    // O Enter é o momento de arrumar a tabela pelas pontuações.
+    desenharJornadaSelecionada();
+    if (seguinte) {
+        const redesenhado = document.querySelector(`[data-pontuacao="${seguinte.dataset.pontuacao}"]`);
+        if (redesenhado) {
+            redesenhado.focus();
+            redesenhado.select();
         }
-    });
+    }
 }
 
-// O Enter num campo de pontuação vale por carregar em Guardar. São campos
-// soltos numa tabela, não um formulário, por isso o browser não faz isto
-// sozinho: sem esta linha, o Enter não fazia rigorosamente nada.
+document.addEventListener("input", (evento) => {
+    const campo = evento.target.closest("[data-pontuacao]");
+    if (campo) {
+        agendarGravacao(campo.dataset.pontuacao, campo.value.trim());
+    }
+});
+
+// Sair do campo grava logo, sem redesenhar: um redesenho aqui substituía o
+// botão em que se está a carregar antes de o clique chegar a ele.
+document.addEventListener("change", (evento) => {
+    const campo = evento.target.closest("[data-pontuacao]");
+    if (campo) {
+        gravarPontuacao(campo.dataset.pontuacao);
+    }
+});
+
+window.addEventListener("beforeunload", (evento) => {
+    if ([...gravacoes.values()].some((g) => g.pendente)) {
+        evento.preventDefault();
+        evento.returnValue = "";
+    }
+});
+
+// O Enter num campo de pontuação grava já e salta para a equipa seguinte. São
+// campos soltos numa tabela, não um formulário, por isso o browser não faz
+// isto sozinho.
 /* A tabela da correção não se redesenha a cada tecla nem quando o campo perde
    o foco. A cada tecla só se guarda o valor; o redesenho (posições, "era X",
    empates) espera pelo Enter ou por se entrar noutro campo da correção.
@@ -1907,7 +2039,7 @@ document.addEventListener("keydown", (evento) => {
         return;
     }
     evento.preventDefault();
-    guardarPontuacao(campo.dataset.pontuacao, true);
+    guardarESaltar(campo.dataset.pontuacao);
 });
 
 function selecionarTab(tab) {
@@ -2226,9 +2358,9 @@ $("#btn-abrir-jornada").addEventListener("click", () => {
 document.querySelectorAll(".separador")
     .forEach((botao) => botao.addEventListener("click", () => selecionarTab(botao.dataset.tab)));
 
-document.addEventListener("click", (evento) => {
+document.addEventListener("click", async (evento) => {
     const alvo = evento.target.closest(
-        "[data-liga], [data-jornada], [data-desistencia], [data-guardar], [data-fechar], [data-reabrir], " +
+        "[data-liga], [data-jornada], [data-desistencia], [data-fechar], [data-reabrir], " +
         "[data-equipa-divida], [data-pagar-bloco], [data-pagar-tudo], [data-convidar-treinador], [data-nao-recebi], " +
         "[data-selecionar-bloco], [data-remover-bloco], [data-apagar-selecionados], " +
         "[data-revogar-convite], [data-editar-equipa], [data-editar-treinador], [data-desligar-conta], " +
@@ -2239,6 +2371,15 @@ document.addEventListener("click", (evento) => {
         "[data-corrigir], [data-cancelar-correcao], [data-correcao-mover], [data-guardar-correcao]"
     );
     if (!alvo) {
+        return;
+    }
+
+    // Uma pontuação ainda à espera do auto save grava-se antes de a ação
+    // recarregar a liga ou fechar a jornada. Fechar sem ela fechava com um
+    // resultado a menos.
+    const gravouTudo = await gravarPendentes();
+    if (alvo.dataset.fechar && !gravouTudo) {
+        mostrarAlerta("Há uma pontuação que não foi guardada. Corrige-a antes de fechar a jornada.");
         return;
     }
 
@@ -2291,11 +2432,6 @@ document.addEventListener("click", (evento) => {
             await recarregar();
             mostrarAlerta("Desistência registada.", "sucesso");
         });
-        return;
-    }
-
-    if (alvo.dataset.guardar) {
-        guardarPontuacao(alvo.dataset.guardar, false);
         return;
     }
 

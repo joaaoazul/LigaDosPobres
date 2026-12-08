@@ -91,6 +91,8 @@ public class SecurityConfig {
                     // não consegue chegar ao servidor.
                     .requestMatchers("/manifest.webmanifest", "/sw.js", "/pwa.js",
                                      "/offline.html", "/icones/**").permitAll()
+                    // A app Android: o Chrome lê isto sem sessão para confiar nela.
+                    .requestMatchers(HttpMethod.GET, "/.well-known/assetlinks.json").permitAll()
                     .requestMatchers("/api/auth/registo", "/api/auth/registo-treinador",
                                      "/api/auth/login", "/api/auth/estado",
                                      "/api/auth/recuperar", "/api/auth/recuperar/confirmar",
