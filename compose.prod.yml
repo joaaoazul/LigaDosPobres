@@ -45,6 +45,7 @@ services:
       APP_URL: ${APP_URL:-}
       VAPID_PUBLIC: ${VAPID_PUBLIC:-}
       VAPID_PRIVATE: ${VAPID_PRIVATE:-}
+      ANDROID_SHA256: ${ANDROID_SHA256:-}
     # Só escuta em localhost: quem fala com a aplicação é o proxy, na mesma
     # máquina. A porta 8080 nunca fica exposta à internet.
     ports:
