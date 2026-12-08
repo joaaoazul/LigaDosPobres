@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -303,6 +304,39 @@ public class DividaService {
         }
 
         return PoteDaLiga.de(pago, porPagar);
+    }
+
+    /**
+     * As equipas da liga cujo treinador disse que pagou e o gestor ainda não
+     * tratou: blocos pendentes com a marca de "já paguei". Uma linha por
+     * equipa, com a soma desses blocos e o aviso mais antigo, do mais antigo
+     * para o mais recente (quem espera há mais tempo vem primeiro).
+     */
+    @Transactional(readOnly = true)
+    public List<AvisoDePagamento> avisosDePagamento(Liga liga) {
+        List<AvisoDePagamento> avisos = new ArrayList<>();
+        for (Divida divida : dividaRepository.listarPorLiga(liga)) {
+            BigDecimal valor = BigDecimal.ZERO;
+            java.time.Instant desde = null;
+            for (BlocoDivida bloco : divida.getBlocos()) {
+                if (bloco.estaResolvido() || bloco.getPagamentoAvisadoEm() == null) {
+                    continue;
+                }
+                valor = valor.add(bloco.getValor());
+                if (desde == null || bloco.getPagamentoAvisadoEm().isBefore(desde)) {
+                    desde = bloco.getPagamentoAvisadoEm();
+                }
+            }
+            if (desde != null) {
+                avisos.add(new AvisoDePagamento(divida.getEquipa(), valor, desde));
+            }
+        }
+        avisos.sort(java.util.Comparator.comparing(AvisoDePagamento::desde));
+        return avisos;
+    }
+
+    /** Ver {@link #avisosDePagamento}. */
+    public record AvisoDePagamento(Equipa equipa, BigDecimal valor, java.time.Instant desde) {
     }
 
     /** Soma tudo o que as equipas desta conta (como treinador) ainda devem, em qualquer liga. */

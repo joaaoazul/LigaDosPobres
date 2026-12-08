@@ -49,17 +49,82 @@ public class ClassificacaoService {
         if (liga == null){
             throw new IllegalArgumentException("A liga é obrigatória.");
         }
+        return calcularClassificacao(liga, jornada -> !soFechadas
+                || jornada.getEstadoJ() == com.ligarecord.domain.enums.EstadoJornada.FECHADA);
+    }
 
+    /**
+     * O que mudou com a última jornada fechada, equipa a equipa: os pontos
+     * que lá fez e quantos lugares subiu (positivo) ou desceu (negativo). A
+     * comparação é entre duas classificações só de jornadas fechadas, antes e
+     * depois dessa jornada: a jornada aberta, com pontuações a meio, não
+     * mexe na seta.
+     *
+     * <p>Sem jornada fechada que conte, o mapa vem vazio. Na primeira, a
+     * variação vem a null (não havia lugar antes); nas equipas desistentes
+     * também, que estão no fundo por outra razão.
+     */
+    public Map<UUID, Movimento> movimentoDaUltimaJornada(Liga liga) {
+        if (liga == null) {
+            throw new IllegalArgumentException("A liga é obrigatória.");
+        }
+        List<Jornada> fechadas = liga.getJornadas().stream()
+                .filter(jornada -> contaParaATabela(liga, jornada))
+                .filter(jornada -> jornada.getEstadoJ() == com.ligarecord.domain.enums.EstadoJornada.FECHADA)
+                .sorted(Jornada.ORDEM_CRONOLOGICA)
+                .toList();
+        if (fechadas.isEmpty()) {
+            return Map.of();
+        }
+        Jornada ultima = fechadas.get(fechadas.size() - 1);
+        Set<Jornada> antes = new HashSet<>(fechadas.subList(0, fechadas.size() - 1));
+        Set<Jornada> depois = new HashSet<>(fechadas);
+
+        Map<UUID, Integer> lugarAntes = lugares(calcularClassificacao(liga, antes::contains));
+        Map<UUID, Integer> lugarDepois = lugares(calcularClassificacao(liga, depois::contains));
+        Map<UUID, Integer> pontosNaUltima = new HashMap<>();
+        for (ResultadoJornada resultado : ultima.getResultadoJ()) {
+            pontosNaUltima.merge(resultado.getEquipa().getId(), resultado.getPontuacao(), Integer::sum);
+        }
+
+        Map<UUID, Movimento> movimentos = new HashMap<>();
+        for (Equipa equipa : liga.getEquipas()) {
+            UUID id = equipa.getId();
+            Integer variacao = antes.isEmpty() || equipa.getEstado() == EstadoEquipa.DESISTENTE
+                    ? null
+                    : lugarAntes.get(id) - lugarDepois.get(id);
+            movimentos.put(id, new Movimento(pontosNaUltima.get(id), variacao));
+        }
+        return movimentos;
+    }
+
+    /** Os pontos de uma equipa na última jornada fechada, e os lugares que ganhou com ela. */
+    public record Movimento(Integer ultima, Integer variacao) {
+    }
+
+    private static Map<UUID, Integer> lugares(List<ClassificacaoGeral> classificacao) {
+        Map<UUID, Integer> lugares = new HashMap<>();
+        for (ClassificacaoGeral linha : classificacao) {
+            lugares.put(linha.getEquipa().getId(), linha.getPosicao());
+        }
+        return lugares;
+    }
+
+    private static boolean contaParaATabela(Liga liga, Jornada jornada) {
+        return !jornada.iseTreino() || liga.isPontosTreinoContam();
+    }
+
+    private List<ClassificacaoGeral> calcularClassificacao(Liga liga, java.util.function.Predicate<Jornada> incluir){
         Map<UUID, Integer> pontosPorEquipa = new HashMap<>();
         for (Equipa equipa : liga.getEquipas()){
             pontosPorEquipa.put(equipa.getId(), 0);
         }
 
         for (Jornada jornada : liga.getJornadas()){
-            if (jornada.iseTreino() && !liga.isPontosTreinoContam()){
+            if (!contaParaATabela(liga, jornada)){
                 continue;
             }
-            if (soFechadas && jornada.getEstadoJ() != com.ligarecord.domain.enums.EstadoJornada.FECHADA){
+            if (!incluir.test(jornada)){
                 continue;
             }
             for (ResultadoJornada resultado : jornada.getResultadoJ()){

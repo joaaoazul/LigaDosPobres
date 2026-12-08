@@ -124,7 +124,8 @@ public class LigaController {
                                   @PathVariable UUID ligaId) {
         Liga liga = liga(autenticado, ligaId);
         return LigaDetalheDto.deParaGestor(liga, classificacao(liga),
-                dividaService.calcularPoteDaLiga(liga), convitesPendentes(ligaId));
+                dividaService.calcularPoteDaLiga(liga), convitesPendentes(ligaId),
+                dividaService.avisosDePagamento(liga));
     }
 
     @GetMapping("/{ligaId}/classificacao")
@@ -168,7 +169,10 @@ public class LigaController {
         if (pedido.avisosEmail() != null) {
             liga.setAvisosEmail(pedido.avisosEmail());
         }
-        if (pedido.pontosTreinoContam() != null || pedido.avisosEmail() != null) {
+        if (pedido.zonaJantar() != null) {
+            liga.setZonaJantar(pedido.zonaJantar());
+        }
+        if (pedido.pontosTreinoContam() != null || pedido.avisosEmail() != null || pedido.zonaJantar() != null) {
             ligaRepository.guardarLiga(liga);
         }
         return LigaDto.de(liga);
@@ -334,7 +338,8 @@ public class LigaController {
     }
 
     private List<ClassificacaoDto> classificacao(Liga liga) {
-        return classificacaoService.calcularClassificacao(liga).stream().map(ClassificacaoDto::de).toList();
+        return ClassificacaoDto.de(classificacaoService.calcularClassificacao(liga),
+                classificacaoService.movimentoDaUltimaJornada(liga));
     }
 
     /**

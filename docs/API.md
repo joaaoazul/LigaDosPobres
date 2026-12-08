@@ -177,7 +177,7 @@ que o frontend faz sempre que a liga muda.
 {
   "liga": { "id": "...", "nome": "...", "estado": "ATIVA", "maxEquipas": 20,
             "totalEquipas": 8, "equipasAtivas": 7, "totalJornadas": 5,
-            "temLogo": true },
+            "temLogo": true, "zonaJantar": 3 },
   "equipas": [ { "id": "...", "nome": "...", "treinador": "...", "estado": "ATIVA",
                  "treinadorEmail": "joao@exemplo.pt",
                  "treinadorTemConta": false, "conviteEstado": "PENDENTE",
@@ -187,10 +187,29 @@ que o frontend faz sempre que a liga muda.
                   "resultados": [ { "id": "...", "equipaId": "...", "equipa": "...",
                                     "pontuacao": 5, "posicao": 1 } ] } ],
   "classificacao": [ { "posicao": 1, "equipaId": "...", "equipa": "...",
-                       "treinador": "...", "estado": "ATIVA", "pontos": 26 } ],
-  "pote": { "total": 45.00, "pago": 15.00, "porPagar": 30.00 }
+                       "treinador": "...", "estado": "ATIVA", "pontos": 26,
+                       "ultima": 9, "variacao": 2 } ],
+  "pote": { "total": 45.00, "pago": 15.00, "porPagar": 30.00 },
+  "codigoPublico": "...",
+  "pagamentosAvisados": [ { "equipaId": "...", "equipa": "...", "valor": 14.00,
+                            "desde": "2026-12-08T12:56:01Z" } ]
 }
 ```
+
+Na classificação, `ultima` são os pontos da equipa na última jornada fechada
+que conta para a tabela, e `variacao` quantos lugares ganhou (positivo) ou
+perdeu (negativo) com ela, comparando as classificações só de jornadas
+fechadas antes e depois dessa jornada: a jornada aberta não mexe nela. Ambos a
+`null` sem jornada fechada; `variacao` também a `null` na primeira jornada e
+nas equipas desistentes. Vêm iguais em `/api/minhas-ligas/{ligaId}`.
+
+`pagamentosAvisados` são as equipas que carregaram em "Já paguei" e que o
+gestor ainda não confirmou nem recusou: a soma dos blocos avisados e o aviso
+mais antigo, do mais antigo para o mais recente. Só para o gestor; na vista do
+treinador vem `[]`.
+
+`liga.zonaJantar` é quantas equipas ficam por baixo da barra "Estes pagam o
+jantar todo" (0, 2 ou 3; 3 por omissão). Só desenho da tabela.
 
 As jornadas vêm por ordem cronológica real: todas as de treino antes das
 oficiais.
@@ -426,7 +445,8 @@ normal**, não é erro: é o estado de uma liga que cobra tudo à mão.
 ```
 Muda o formato da liga. Campos a `null` ficam como estão. Também aceita
 `"avisosEmail": true|false`, que liga os avisos por email aos treinadores
-(vem desligado em todas as ligas). `pontosTreinoContam` a
+(vem desligado em todas as ligas), e `"zonaJantar": 0|2|3`, a barra do jantar
+na classificação (outro valor dá `400`). `pontosTreinoContam` a
 `false` faz a classificação ignorar os pontos das jornadas de treino — é do
 formato da prova, não da cobrança, e por isso vive aqui e não na regra de dívida.
 `200` devolve `LigaDto`.

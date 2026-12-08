@@ -430,6 +430,7 @@ function desenharDetalhe() {
     $("#btn-abrir-jornada").disabled = desativada;
 
     desenharPote(detalhe.pote);
+    desenharParaTratar(detalhe);
     desenharClassificacao(detalhe.classificacao);
     desenharLinkPublico(detalhe);
     desenharEquipas(detalhe.equipas, desativada);
@@ -443,16 +444,20 @@ function desenharDetalhe() {
 function desenharPote(pote) {
     const mostrador = $("#mostrador-pote");
     const temDinheiro = Boolean(pote) && Number(pote.total) > 0;
+    const jornadas = estado.detalhe ? estado.detalhe.jornadas : [];
+    const ultima = jornadas.length ? jornadas[jornadas.length - 1] : null;
 
-    mostrador.classList.toggle("oculto", !temDinheiro);
-    if (!temDinheiro) {
+    // O placard aparece com dinheiro ou com jornadas: uma liga acabada de
+    // criar não tem nada para mostrar aqui, e três zeros não dizem nada.
+    mostrador.classList.toggle("oculto", !temDinheiro && !ultima);
+    if (!temDinheiro && !ultima) {
         mostrador.innerHTML = "";
         return;
     }
 
-    mostrador.innerHTML = `
+    const dinheiro = !temDinheiro ? "" : `
         <div class="valor-pote">
-            <span class="rotulo-pote">Total</span>
+            <span class="rotulo-pote">Total lançado</span>
             <strong class="numero">${formatoMoeda(pote.total)}</strong>
         </div>
         <div class="valor-pote pago">
@@ -462,7 +467,72 @@ function desenharPote(pote) {
         <div class="valor-pote por-pagar">
             <span class="rotulo-pote">Dívidas</span>
             <strong class="numero">${formatoMoeda(pote.porPagar)}</strong>
+            ${Number(pote.porPagar) > 0
+                ? `<button class="botao-texto" type="button" data-ir-tab="dividas">ver quem deve</button>` : ""}
         </div>`;
+    const jornada = !ultima ? "" : `
+        <div class="valor-pote jornada-pote">
+            <span class="rotulo-pote">Jornada</span>
+            <strong class="numero">${ultima.numero}</strong>
+            <span class="ajuda">${ultima.treino ? "treino" : "oficial"} &middot; ${nomeEstado(ultima.estado).toLowerCase()}</span>
+        </div>`;
+    mostrador.innerHTML = dinheiro + jornada;
+}
+
+/* ---------------------------------------------------------- para tratar --- */
+
+/* "na jornada oficial 2", "no treino 3": os números recomeçam quando as
+   oficiais arrancam, e "jornada 2" sozinho podia ser qualquer uma das duas. */
+function naJornada(jornada) {
+    return jornada.treino ? `no treino ${jornada.numero}` : `na jornada oficial ${jornada.numero}`;
+}
+
+/* O que está à espera do gestor, por ordem de pressa: resultados por meter,
+   desempates por decidir, quem disse que pagou, equipas sem treinador
+   ligado. Cada linha leva ao sítio onde se resolve. Sem nada, some. */
+function desenharParaTratar(detalhe) {
+    const caixa = $("#para-tratar");
+    const ativas = detalhe.equipas.filter((e) => e.estado === "ATIVA");
+    const itens = [];
+
+    detalhe.jornadas.filter((j) => j.estado === "ABERTA").forEach((j) => {
+        const comResultado = new Set(j.resultados.map((r) => r.equipaId));
+        const faltam = ativas.filter((e) => !comResultado.has(e.id)).length;
+        itens.push(faltam
+            ? { texto: `Faltam ${plural(faltam, "resultado", "resultados")} ${naJornada(j)}`,
+                acao: "Inserir resultados", attr: `data-tratar-jornada="${j.id}"`, forte: true }
+            : { texto: `Resultados todos ${naJornada(j)}, falta fechá-la`,
+                acao: "Fechar", attr: `data-tratar-jornada="${j.id}"`, forte: true });
+    });
+    detalhe.jornadas.filter((j) => j.estado === "DESEMPATE").forEach((j) => {
+        itens.push({ texto: `Desempate por decidir ${naJornada(j)}`,
+            acao: "Decidir", attr: `data-tratar-jornada="${j.id}"` });
+    });
+    const empates = prepararDesempateGeral(detalhe.classificacao).grupos.length;
+    if (empates) {
+        itens.push({ texto: `${plural(empates, "empate", "empates")} na classificação geral, hoje por nome`,
+            acao: "Ordenar", attr: `data-tratar-desempate="1"` });
+    }
+    (detalhe.pagamentosAvisados || []).forEach((a) => {
+        itens.push({ texto: `${texto(a.equipa)} diz que pagou ${formatoMoeda(a.valor)} (${dataCurta(a.desde)})`,
+            acao: "Ver", attr: `data-tratar-divida="${a.equipaId}"` });
+    });
+    const semTreinador = ativas.filter((e) => e.conviteEstado && e.conviteEstado !== "LIGADA").length;
+    if (semTreinador) {
+        itens.push({ texto: `${plural(semTreinador, "equipa", "equipas")} sem treinador ligado`,
+            acao: "Convidar", attr: `data-ir-tab="equipas"` });
+    }
+
+    caixa.classList.toggle("oculto", !itens.length);
+    caixa.innerHTML = !itens.length ? "" : `
+        <h3 class="titulo-seccao">Para tratar</h3>
+        <ul>
+            ${itens.map((i) => `
+                <li>
+                    <span>${i.texto}</span>
+                    <button class="botao pequeno ${i.forte ? "primario" : ""}" type="button" ${i.attr}>${i.acao}</button>
+                </li>`).join("")}
+        </ul>`;
 }
 
 /* O logo é a identidade da liga (do gestor), mostrada aqui, no seu espaço.
@@ -557,8 +627,16 @@ function desenharClassificacao(classificacao) {
     }
 
     // O treinador vive dentro da célula da equipa: é um atributo dela, não um
-    // eixo independente. Assim a tabela passa de cinco colunas a quatro e
-    // sobra largura para o que interessa — a posição e os pontos.
+    // eixo independente. O estado só aparece quando diz alguma coisa: uma
+    // equipa desistente leva a etiqueta, as ativas não precisam.
+    const liga = estado.detalhe.liga;
+    const ativas = classificacao.filter((linha) => linha.estado !== "DESISTENTE");
+    const pontosLider = ativas.length ? ativas[0].pontos : 0;
+    const zona = tamanhoZonaJantar(liga.zonaJantar, ativas.length);
+    const inicioZona = zona ? ativas[ativas.length - zona].equipaId : null;
+    const naZona = new Set(zona ? ativas.slice(-zona).map((l) => l.equipaId) : []);
+    const medalhas = ["ouro", "prata", "bronze"];
+
     $("#tabela-classificacao").innerHTML = `
         <div class="barra-exportar">
             <button class="botao pequeno" data-exportar-png="geral" type="button">Exportar imagem</button>
@@ -566,27 +644,78 @@ function desenharClassificacao(classificacao) {
         <table class="marcador">
             <thead>
                 <tr>
-                    <th class="col-pos">Pos</th>
+                    <th class="col-pos">#</th>
                     <th>Equipa</th>
-                    <th class="col-estado">Estado</th>
-                    <th class="col-pts">Pts</th>
+                    <th class="col-ultima numero">Última</th>
+                    <th class="col-atras numero">Para o 1.º</th>
+                    <th class="col-pts">Pontos</th>
                 </tr>
             </thead>
             <tbody>
-                ${classificacao.map((linha) => `
-                    <tr class="${linha.posicao === 1 && linha.estado !== "DESISTENTE" ? "lider" : ""}${linha.estado === "DESISTENTE" ? " linha-desistente" : ""}">
-                        <td class="col-pos"><span class="pos">${linha.posicao}</span></td>
+                ${classificacao.map((linha) => {
+                    const desistente = linha.estado === "DESISTENTE";
+                    const lugar = desistente ? -1 : ativas.indexOf(linha);
+                    const medalha = medalhas[lugar] || "";
+                    const classes = [
+                        lugar === 0 ? "lider" : "",
+                        desistente ? "linha-desistente" : "",
+                        naZona.has(linha.equipaId) ? "na-zona" : ""
+                    ].filter(Boolean).join(" ");
+                    const barra = linha.equipaId === inicioZona ? `
+                    <tr class="linha-zona">
+                        <td colspan="5">
+                            <div class="zona-jantar">
+                                <span class="regua-zona"></span>${SETA_ZONA}<span>Estes pagam o jantar todo</span>${SETA_ZONA}<span class="regua-zona"></span>
+                            </div>
+                        </td>
+                    </tr>` : "";
+                    return `${barra}
+                    <tr class="${classes}">
+                        <td class="col-pos">
+                            <span class="pos ${medalha}">${linha.posicao}</span>${setaMovimento(linha.variacao)}
+                        </td>
                         <td class="col-equipa">
                             <span class="equipa">${texto(linha.equipa)}</span>
                             <span class="treinador">${texto(linha.treinador)}</span>
+                            ${desistente ? badgeEstado(linha.estado) : ""}
                         </td>
-                        <td class="col-estado">${badgeEstado(linha.estado)}</td>
+                        <td class="col-ultima numero">${linha.ultima == null ? "&ndash;" : linha.ultima}</td>
+                        <td class="col-atras numero">${desistente || lugar === 0 ? "&ndash;" : `&minus;${pontosLider - linha.pontos}`}</td>
                         <td class="col-pts"><span class="pts">${linha.pontos}</span></td>
-                    </tr>
-                `).join("")}
+                    </tr>`;
+                }).join("")}
             </tbody>
         </table>
+        <div class="opcao-zona">
+            <label for="liga-zona-jantar">Zona do jantar</label>
+            <select id="liga-zona-jantar" ${liga.estado !== "ATIVA" ? "disabled" : ""}>
+                <option value="3" ${liga.zonaJantar === 3 ? "selected" : ""}>Os 3 últimos</option>
+                <option value="2" ${liga.zonaJantar === 2 ? "selected" : ""}>Os 2 últimos</option>
+                <option value="0" ${liga.zonaJantar === 0 ? "selected" : ""}>Desligada</option>
+            </select>
+            ${liga.zonaJantar && !zona
+                ? `<span class="ajuda">A barra aparece quando houver equipas que cheguem para o pódio e para ela.</span>` : ""}
+        </div>
         ${desenharDesempateGeral(classificacao)}`;
+}
+
+const SETA_ZONA = `<svg class="seta-zona" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M6 14l6 6 6-6"/></svg>`;
+
+/* Quantas equipas ficam por baixo da barra do jantar. Só aparece quando há
+   equipas que cheguem para o pódio e para a zona sem se tocarem: com 5
+   equipas e 3 no jantar, o bronze já estava a pagar. */
+function tamanhoZonaJantar(zonaDaLiga, equipasAtivas) {
+    return zonaDaLiga && equipasAtivas >= zonaDaLiga + 3 ? zonaDaLiga : 0;
+}
+
+/* A seta ao lado da posição: quantos lugares a equipa ganhou ou perdeu com a
+   última jornada fechada. Nada quando ficou igual ou não se sabe. */
+function setaMovimento(variacao) {
+    if (!variacao) {
+        return "";
+    }
+    const sobe = variacao > 0;
+    return `<span class="movimento ${sobe ? "sobe" : "desce"}" title="${sobe ? "Subiu" : "Desceu"} ${plural(Math.abs(variacao), "lugar", "lugares")} na última jornada">${sobe ? "&#9650;" : "&#9660;"}${Math.abs(variacao)}</span>`;
 }
 
 /* ------------------------------------------------------ desempate geral --- */
@@ -652,7 +781,7 @@ function desenharDesempateGeral(classificacao) {
     `).join("");
 
     return `
-        <div class="painel-desempate">
+        <div class="painel-desempate" id="desempate-geral">
             <h3 class="titulo-seccao">Desempate</h3>
             <p class="ajuda">
                 Há equipas empatadas em pontos, hoje ordenadas por nome. Ordena-as aqui para
@@ -1265,7 +1394,8 @@ async function carregarDividas() {
     estado.dividas = new Map(equipas.map((equipa, i) => [equipa.id, dividas[i]]));
 
     if (!equipas.some((equipa) => equipa.id === estado.equipaDividaId)) {
-        estado.equipaDividaId = equipas.length ? equipas[0].id : null;
+        const ordenadas = ordemDasDividas(equipas);
+        estado.equipaDividaId = ordenadas.length ? ordenadas[0].id : null;
     }
 
     desenharRegraDivida();
@@ -1418,6 +1548,21 @@ function mostrarCamposDaEscala() {
         .forEach((campo) => campo.classList.toggle("oculto", !porTabela));
 }
 
+/* Quem deve vem primeiro: as que disseram que pagaram (estão à espera de
+   ti), depois quem deve mais, e o nome a desempatar. Quem não deve nada
+   fica no fim. */
+function ordemDasDividas(equipas) {
+    const avisou = (divida) => Boolean(divida)
+        && divida.blocos.some((b) => b.estado === "PENDENTE" && b.pagamentoAvisadoEm);
+    return [...equipas].sort((a, b) => {
+        const da = estado.dividas.get(a.id);
+        const db = estado.dividas.get(b.id);
+        return (avisou(db) - avisou(da))
+            || (Number(db ? db.totalPendente : 0) - Number(da ? da.totalPendente : 0))
+            || a.nome.localeCompare(b.nome, "pt");
+    });
+}
+
 function desenharListaEquipasDivida() {
     const lista = $("#lista-equipas-divida");
     const equipas = estado.detalhe.equipas;
@@ -1427,7 +1572,7 @@ function desenharListaEquipasDivida() {
         return;
     }
 
-    lista.innerHTML = equipas.map((equipa) => {
+    lista.innerHTML = ordemDasDividas(equipas).map((equipa) => {
         const divida = estado.dividas.get(equipa.id);
         return `
         <button class="cartao-jornada ${equipa.id === estado.equipaDividaId ? "selecionado" : ""}" data-equipa-divida="${equipa.id}">
@@ -2471,6 +2616,56 @@ async function iniciar() {
     // A liga escolhida na linha de cima ainda não tem detalhe nenhum lido.
     await carregarDetalhe();
 }
+
+/* Os atalhos do placard e do "Para tratar": cada um leva ao separador onde a
+   coisa se resolve, já com a jornada ou a equipa certa escolhida. */
+document.addEventListener("click", (evento) => {
+    const alvo = evento.target.closest("[data-ir-tab], [data-tratar-jornada], [data-tratar-divida], [data-tratar-desempate]");
+    if (!alvo || !estado.detalhe) {
+        return;
+    }
+    if (alvo.dataset.irTab) {
+        selecionarTab(alvo.dataset.irTab);
+    } else if (alvo.dataset.tratarJornada) {
+        estado.jornadaId = alvo.dataset.tratarJornada;
+        selecionarTab("jornadas");
+        desenharJornadas(estado.detalhe.jornadas);
+        desenharJornadaSelecionada();
+    } else if (alvo.dataset.tratarDivida) {
+        // carregarDividas() mantém a equipa escolhida se ela existir.
+        estado.equipaDividaId = alvo.dataset.tratarDivida;
+        selecionarTab("dividas");
+    } else if (alvo.dataset.tratarDesempate) {
+        const painel = $("#desempate-geral");
+        if (painel) {
+            painel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        return;
+    }
+    $(".separadores").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+/* A zona do jantar grava-se logo, como os avisos por email: é uma escolha
+   de desenho da tabela, sem nada que confirmar. */
+$("#tabela-classificacao").addEventListener("change", (evento) => {
+    if (evento.target.id !== "liga-zona-jantar") {
+        return;
+    }
+    const campo = evento.target;
+    campo.disabled = true;
+    executar(async () => {
+        try {
+            await api(`/api/ligas/${estado.ligaId}`, {
+                method: "PATCH",
+                body: JSON.stringify({ zonaJantar: Number(campo.value) })
+            });
+            await recarregar();
+            mostrarAlerta(Number(campo.value) ? "Zona do jantar guardada." : "Zona do jantar desligada.", "sucesso");
+        } finally {
+            campo.disabled = false;
+        }
+    });
+});
 
 $("#btn-sair").addEventListener("click", () => {
     executar(async () => {

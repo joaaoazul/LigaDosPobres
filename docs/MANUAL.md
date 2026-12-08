@@ -360,8 +360,34 @@ também, por isso fica claro porque é que uma posição ou um valor mudaram.
 ## 6. Classificação
 
 No separador **Classificação**. Soma os pontos de todas as jornadas e ordena as
-equipas. O primeiro lugar aparece destacado, e as equipas desistentes ficam no
-fim, riscadas.
+equipas. Os três primeiros levam ouro, prata e bronze no número da posição, e
+o primeiro aparece maior, com os pontos a dourado. As equipas desistentes
+ficam no fim, riscadas, com a etiqueta **Desistente**.
+
+Em cada linha:
+
+- **A seta** ao lado da posição: quantos lugares a equipa subiu (▲, a verde)
+  ou desceu (▼, a vermelho) com a última jornada fechada. Uma jornada ainda
+  aberta não mexe na seta. Sem seta, ficou no mesmo lugar.
+- **Última:** os pontos que fez na última jornada fechada.
+- **Para o 1.º:** quantos pontos lhe faltam para o primeiro.
+- **Pontos:** o total da época.
+
+No telemóvel a coluna **Última** sai, para os pontos caberem.
+
+**A zona do jantar.** Por cima das últimas equipas aparece uma linha vermelha
+com **Estes pagam o jantar todo**, como a linha de despromoção nas tabelas de
+futebol. Por baixo da tabela escolhes quantas: **Os 3 últimos** (é assim em
+todas as ligas, à partida), **Os 2 últimos** ou **Desligada**. Grava logo, e
+não mexe em dinheiro nenhum: é só a tabela. A linha só aparece quando há
+equipas que cheguem para o pódio e para ela sem se tocarem (6 equipas ativas
+para a zona de 3, 5 para a de 2).
+
+**Para tratar.** Por cima da classificação, quando há alguma coisa à tua
+espera, aparece uma lista curta, cada linha com o botão que te leva lá:
+resultados que faltam numa jornada aberta, uma jornada com tudo pronta a
+fechar, desempates por decidir, treinadores que disseram que pagaram, e
+equipas sem treinador ligado. Sem nada por tratar, a caixa não aparece.
 
 Se duas equipas tiverem os mesmos pontos no total da época, a tabela ordena-as
 por nome — até decidires um critério diferente.
@@ -541,6 +567,11 @@ blocos e o crédito de uma vez, e o pote fica com o valor certo.
 
 ### 7.3 Marcar pagamentos
 
+No separador **Dívidas**, a lista de equipas vem primeiro e a regra, os dados de
+pagamento e os avisos por baixo. A lista está ordenada por quem precisa de ti:
+primeiro as equipas que disseram que pagaram, depois quem deve mais, e no fim
+quem não deve nada.
+
 Escolhe a equipa na lista à esquerda e depois:
 
 - **Marcar pago** numa linha, para um bloco de cada vez.
@@ -570,16 +601,20 @@ avisar.
 
 ### 7.4 O pote da liga
 
-No cabeçalho da liga, por baixo das etiquetas, aparecem três números:
+No cabeçalho da liga, por baixo das etiquetas, aparece o placard:
 
-- **Total:** tudo o que já foi lançado nesta liga.
+- **Total lançado:** tudo o que já foi lançado nesta liga.
 - **Pago:** o que já deste por recebido.
-- **Dívidas:** o que falta receber.
+- **Dívidas:** o que falta receber, com **ver quem deve**, que abre o
+  separador Dívidas.
+- **Jornada**, na ponta direita: a mais recente, se é de treino ou oficial e
+  se está aberta ou fechada.
 
 Total é sempre igual a Pago mais Dívidas. Inclui as inscrições, os blocos de
 período, e o que as equipas desistentes deixaram por pagar.
 
-Se a liga ainda não cobrou nada, o mostrador não aparece.
+Se a liga ainda não cobrou nada, os três números de dinheiro não aparecem; o
+placard fica só com a jornada, e numa liga sem jornadas some de todo.
 
 ### 7.5 Avisos por email aos treinadores
 

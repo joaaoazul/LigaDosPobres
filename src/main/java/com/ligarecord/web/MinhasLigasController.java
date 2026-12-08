@@ -79,9 +79,9 @@ public class MinhasLigasController {
                 .findFirst()
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Liga não encontrada."));
 
-        List<ClassificacaoDto> classificacao = classificacaoService.calcularClassificacao(liga).stream()
-                .map(ClassificacaoDto::de)
-                .toList();
+        List<ClassificacaoDto> classificacao = ClassificacaoDto.de(
+                classificacaoService.calcularClassificacao(liga),
+                classificacaoService.movimentoDaUltimaJornada(liga));
         // O pote é da liga toda, não das equipas desta conta: são valores
         // agregados, não dizem quanto cada equipa deve.
         return LigaDetalheDto.de(liga, classificacao, dividaService.calcularPoteDaLiga(liga));

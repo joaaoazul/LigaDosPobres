@@ -101,8 +101,12 @@
             <section id="tab-classificacao" class="tab">
                 <!-- O link público: quem o tiver vê a classificação e as
                      jornadas, sem entrar. Desenhado por desenharLinkPublico(). -->
-                <div id="painel-link-publico" class="painel-avisos"></div>
+                <!-- O que espera pelo gestor: resultados em falta, desempates,
+                     quem disse que pagou, equipas sem treinador. Desenhado por
+                     desenharParaTratar(); some quando não há nada. -->
+                <div id="para-tratar" class="para-tratar oculto"></div>
                 <div id="tabela-classificacao"></div>
+                <div id="painel-link-publico" class="painel-avisos"></div>
             </section>
 
             <section id="tab-equipas" class="tab oculto">
@@ -141,6 +145,14 @@
             </section>
 
             <section id="tab-dividas" class="tab oculto">
+                <!-- Quem deve vem primeiro: é para isto que se abre o
+                     separador. A regra, os dados de pagamento e os avisos são
+                     configuração, ficam por baixo. -->
+                <div class="grelha-jornadas">
+                    <div id="lista-equipas-divida" class="lista-jornadas"></div>
+                    <div id="detalhe-divida" class="detalhe-jornada"></div>
+                </div>
+
                 <div class="painel-regra-divida">
                     <h3 class="titulo-seccao">Regra de dívida</h3>
                     <p class="ajuda" id="regra-divida-ajuda">Sem regra definida: os blocos e a inscrição são cobrados à mão.</p>
@@ -272,11 +284,6 @@
                         <span id="ajuda-lembrete" class="ajuda">Um email a cada treinador com alguma coisa por pagar. Uma vez por dia.</span>
                     </div>
                     <div id="resultado-lembrete"></div>
-                </div>
-
-                <div class="grelha-jornadas">
-                    <div id="lista-equipas-divida" class="lista-jornadas"></div>
-                    <div id="detalhe-divida" class="detalhe-jornada"></div>
                 </div>
             </section>
 

@@ -19,6 +19,7 @@ python3 testes-e2e/arestas.py 3       # limites, erros e autorização
 python3 testes-e2e/dinheiro.py 3      # concorrência sobre dinheiro
 python3 testes-e2e/corrida.py 8080 10 # fecho simultâneo da mesma jornada
 python3 testes-e2e/varrimento.py 3    # segurança, validação, upload e administração
+python3 testes-e2e/classificacao.py 3 # seta, última, zona do jantar, avisos de pagamento
 python3 testes-e2e/recuperar.py       # recuperação de password
 python3 testes-e2e/correcao.py 3      # correção de jornadas fechadas
 QUOTA_LOG=/caminho/app.log python3 testes-e2e/avisos.py 3   # avisos por email
@@ -53,6 +54,7 @@ O `recuperar.py` lê o link do log da aplicação (`/tmp/app.log`), que é onde 
 | `corrida.py` | só a corrida do fecho, muitas vezes, a contar quantas cobranças saíram a dobrar |
 | `varrimento.py` | CSRF, JSON mal formado, tipos trocados, limites de texto, unicode e HTML nos nomes, upload de logo (PNG, SVG, ficheiro grande), regra alterada a meio da época, precisão dos cêntimos, administração |
 | `recuperar.py` | pedido, link, redefinição, corte das sessões abertas, código de uso único |
+| `classificacao.py` | a seta e a coluna "Última" (só jornadas fechadas), a zona do jantar (0, 2 ou 3, recusa o resto, só o gestor), quem disse que pagou (só o gestor vê, sai ao pagar) |
 | `publico.py` | o que a página pública NÃO mostra (treinadores, emails, dinheiro, jornada aberta, ids), nome com HTML escapado no título e na pré-visualização, `noindex`, autorização (treinador, outro gestor, sem CSRF), gerar novo mata o antigo na página e na API, códigos inventados, liga terminada, desligar |
 | `avisos.py` | avisos desligados por omissão, ligar na liga, o treinador a desligar na conta, autorização (outro gestor, treinador, sem sessão, sem CSRF), lembrete e o travão de um por dia, seis lembretes em paralelo (um só passa, um email só), lembrete sem ninguém a receber não gasta o travão, liga terminada |
 | `pagamentos.py` | IBAN e MB Way normalizados, IBAN com um algarismo trocado, MB Way fixo e nota grande recusados sem apagar nada, autorização (outro gestor, treinador, treinador de outra equipa, dívida inventada, sem CSRF), o aviso de bloco com o IBAN, seis "já paguei" em paralelo (um email só ao gestor), "não recebi" e avisar outra vez, apagar os dados |

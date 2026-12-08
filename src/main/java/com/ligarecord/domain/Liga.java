@@ -88,6 +88,14 @@ public class Liga extends EntidadeBase {
     private boolean avisosEmail = false;
 
     /**
+     * Quantas equipas ficam por baixo da barra "Estes pagam o jantar todo",
+     * no fundo da classificação: 3 por omissão, 2, ou 0 com a barra
+     * desligada. Só desenho da tabela, não cobra nada a ninguém.
+     */
+    @Column(name = "zona_jantar", nullable = false)
+    private int zonaJantar = 3;
+
+    /**
      * O código do link público da classificação, ou {@code null} com o link
      * desligado. Ver {@link com.ligarecord.service.LinkPublicoService}.
      */
@@ -155,6 +163,18 @@ public class Liga extends EntidadeBase {
 
     public void setAvisosEmail(boolean avisosEmail) {
         this.avisosEmail = avisosEmail;
+    }
+
+    public int getZonaJantar() {
+        return zonaJantar;
+    }
+
+    public void setZonaJantar(int zonaJantar) {
+        if (zonaJantar != 0 && zonaJantar != 2 && zonaJantar != 3) {
+            throw new IllegalArgumentException(
+                    "A zona do jantar leva 2 ou 3 equipas, ou 0 para a desligar.");
+        }
+        this.zonaJantar = zonaJantar;
     }
 
     public java.time.Instant getUltimoLembreteEm() {

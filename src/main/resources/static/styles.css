@@ -703,6 +703,11 @@ input:-webkit-autofill:focus {
    sinal fica de fora de propósito: é do líder, do separador activo e do foco,
    e uma quarta utilização tirava-lhe o significado. */
 .valor-pote.pago strong { color: var(--ok); }
+.valor-pote .botao-texto { align-self: flex-start; font-size: var(--t-min); padding: 0; }
+.valor-pote .ajuda { font-size: var(--t-min); }
+
+/* A jornada vai para a ponta direita do placard, longe do dinheiro. */
+.valor-pote.jornada-pote { margin-left: auto; }
 .valor-pote.por-pagar strong { color: var(--espera); }
 
 /* Etiqueta de estado: um ponto de cor e a palavra. Sozinha, a cor não diz
@@ -837,20 +842,46 @@ th.numero { font-family: "Outfit", system-ui, sans-serif; }
 /* ---------------------------------------------------------- o marcador ---
 
    A classificação é o coração da aplicação, e a única coisa nesta página
-   desenhada para se ler do outro lado da sala: posição e pontos em largura
-   estreita e corpo grande, o resto encolhido à volta. O primeiro lugar
-   leva a marca de sinal — é a única linha que a recebe, senão deixava de
-   querer dizer alguma coisa.                                             */
+   desenhada para se ler do outro lado da sala: posição e pontos em mono e
+   corpo grande, o resto encolhido à volta. O pódio leva ouro, prata e
+   bronze no quadrado da posição; o primeiro, um pouco maior, com os pontos
+   a dourado e um fundo quente. Lá em baixo, a barra do jantar.           */
 
-.marcador .col-pos { width: 62px; }
+.marcador .col-pos { width: 84px; white-space: nowrap; }
 
 .marcador .pos {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--r);
     font-family: var(--mono);
-    font-size: var(--t-marcador);
-    font-weight: 700;
+    font-size: 17px;
+    font-weight: 800;
     line-height: 1;
     color: var(--tinta-fraca);
+    vertical-align: middle;
 }
+
+.marcador .pos.ouro,
+.marcador .pos.prata,
+.marcador .pos.bronze { color: var(--ground); }
+.marcador .pos.ouro { background: var(--ouro); width: 42px; height: 42px; font-size: 21px; }
+.marcador .pos.prata { background: var(--prata); }
+.marcador .pos.bronze { background: var(--bronze); }
+
+/* Quantos lugares ganhou ou perdeu na última jornada fechada. A cor ajuda,
+   a seta e o número é que dizem. */
+.movimento {
+    margin-left: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+.movimento.sobe { color: var(--ok); }
+.movimento.desce { color: var(--fim); }
 
 .marcador .col-equipa .equipa {
     display: block;
@@ -864,27 +895,104 @@ th.numero { font-family: "Outfit", system-ui, sans-serif; }
     font-size: var(--t-min);
 }
 
-.marcador .col-pts { width: 90px; text-align: right; }
+.marcador .col-equipa .badge { margin-top: 4px; }
+
+.marcador .col-ultima,
+.marcador .col-atras { width: 96px; color: var(--tinta-media); }
+.marcador .col-atras { color: var(--tinta-fraca); }
+
+.marcador .col-pts { width: 96px; text-align: right; }
 
 .marcador .pts {
     font-family: var(--mono);
-    font-size: var(--t-marcador);
-    font-weight: 700;
+    font-size: 21px;
+    font-weight: 800;
     line-height: 1;
 }
 
-.marcador .lider {
-    background: linear-gradient(90deg, var(--sinal-fundo), transparent 55%);
-}
-
-.marcador .lider:hover {
-    background: linear-gradient(90deg, var(--sinal-fundo), transparent 40%);
-}
-
-.marcador .lider .pos { color: var(--sinal); }
+.marcador .lider { background: #1f1c12; }
+.marcador .lider:hover { background: #262214; }
+.marcador .lider .equipa { font-size: 18px; font-weight: 700; }
+.marcador .lider .pts { color: var(--ouro); font-size: 26px; }
 
 .marcador tr.linha-desistente .pos,
 .marcador tr.linha-desistente .pts { color: var(--tinta-fraca); }
+
+/* A zona do jantar: uma régua vermelha a toda a largura, com a frase entre
+   duas setas, como a linha de despromoção nas tabelas de futebol. Não é uma
+   faixa num cartão: é uma linha da própria tabela, entre duas equipas. */
+.marcador tr.linha-zona:hover { background: none; }
+.marcador tr.linha-zona td { padding: var(--e4) 0 var(--e2); border-bottom: none; }
+
+.zona-jantar {
+    display: flex;
+    align-items: center;
+    gap: var(--e3);
+    color: #f08a8d;
+    font-size: var(--t-min);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.regua-zona { flex: 1; height: 2px; background: var(--fim); }
+
+.seta-zona {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    fill: none;
+    stroke: var(--fim);
+    stroke-width: 2.5;
+}
+
+.marcador tr.na-zona { background: #1a1517; }
+.marcador tr.na-zona:hover { background: #221a1c; }
+
+/* A escolha da zona fica por baixo da tabela, ao pé da barra que muda. */
+.opcao-zona {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--e2) var(--e3);
+    margin-top: var(--e4);
+    font-size: var(--t-min);
+    color: var(--tinta-media);
+}
+
+.opcao-zona select { width: auto; padding: 5px 9px; font-size: var(--t-min); }
+
+/* ---------------------------------------------------------- para tratar --- */
+
+/* O que espera pelo gestor. Uma lista curta, cada linha com o botão que leva
+   ao sítio onde se resolve. Sem nada por tratar, a caixa não aparece. */
+.para-tratar {
+    background: var(--ground);
+    border: 1px solid var(--regua);
+    border-radius: var(--r-g);
+    padding: var(--e4);
+    margin-bottom: var(--e5);
+}
+
+.para-tratar.oculto { display: none; }
+
+.para-tratar ul {
+    list-style: none;
+    margin: var(--e2) 0 0;
+    padding: 0;
+}
+
+.para-tratar li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e3);
+    padding: var(--e2) 0;
+    border-top: 1px solid var(--regua);
+}
+
+.para-tratar li:first-child { border-top: none; }
+
+.para-tratar li .botao { flex: none; }
 
 /* ------------------------------------------------------------ jornadas --- */
 
@@ -1108,6 +1216,9 @@ th.numero { font-family: "Outfit", system-ui, sans-serif; }
    painel de detalhe não encolhia — empurrava a grelha inteira e, com ela, a
    PÁGINA. Media-se a 390px: as Dívidas iam a 491px e as Jornadas a 464px, e o
    telemóvel rolava de lado com o cabeçalho e tudo atrás. */
+/* Nas Dívidas a grelha vem primeiro e a configuração por baixo dela. */
+#tab-dividas > .grelha-jornadas { margin-bottom: var(--e5); }
+
 .grelha-jornadas > * {
     min-width: 0;
 }
@@ -1396,15 +1507,27 @@ th.numero { font-family: "Outfit", system-ui, sans-serif; }
 
     th, td { padding: var(--e2) var(--e3); }
 
-    .marcador .col-pos { width: 44px; }
-    .marcador .col-pts { width: 62px; }
-    .marcador .col-equipa .equipa { font-size: var(--t-corpo); }
+    .marcador .col-pos { width: 62px; }
+    .marcador .col-pts { width: 58px; }
+    .marcador .col-atras { width: 58px; }
+    .marcador .col-equipa .equipa,
+    .marcador .lider .equipa { font-size: var(--t-corpo); }
+    .marcador .pts { font-size: 18px; }
+    .marcador .lider .pts { font-size: 21px; }
+    .marcador .pos { width: 28px; height: 28px; font-size: 14px; }
+    .marcador .pos.ouro { width: 32px; height: 32px; font-size: 16px; }
+    .movimento { margin-left: 3px; font-size: 10px; }
 
-    /* A coluna do estado sai no telemóvel. A tabela não cabia, e o que ficava
-       de fora, à direita, eram os pontos: a única coisa que este ecrã existe
-       para mostrar. A informação não se perde, porque a única linha com estado
-       diferente é a de quem desistiu, e essa já vem riscada. */
-    .marcador .col-estado { display: none; }
+    /* No telemóvel saem a coluna do estado (só a página do treinador ainda a
+       tem; a única linha com estado diferente é a de quem desistiu, e essa já
+       vem riscada) e a da última jornada: o que fica tem de deixar os pontos
+       à vista, que é o que este ecrã existe para mostrar. */
+    .marcador .col-estado,
+    .marcador .col-ultima { display: none; }
+
+    .zona-jantar { gap: var(--e2); font-size: 12px; }
+
+    .para-tratar li { flex-wrap: wrap; }
 
     .vazio { padding: var(--e5) var(--e3); }
 }

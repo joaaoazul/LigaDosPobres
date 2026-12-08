@@ -17,6 +17,7 @@ public record LigaDto(
         boolean temLogo,
         boolean pontosTreinoContam,
         boolean avisosEmail,
+        int zonaJantar,
         java.time.Instant ultimoLembreteEm,
         PagamentoDto pagamento) {
 
@@ -38,6 +39,7 @@ public record LigaDto(
                 liga.temLogo(),
                 liga.isPontosTreinoContam(),
                 liga.isAvisosEmail(),
+                liga.getZonaJantar(),
                 liga.getUltimoLembreteEm(),
                 PagamentoDto.de(liga)
         );
