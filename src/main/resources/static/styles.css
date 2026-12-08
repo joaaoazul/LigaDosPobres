@@ -305,23 +305,56 @@ h1, h2, h3 {
 
 #gestor-nome:hover { color: var(--tinta); text-decoration: underline; }
 
-/* No telemóvel a navegação desce para uma segunda linha, a toda a largura, e
-   rola de lado se não couber: quatro atalhos e um nome não cabem em 390px, e
-   partidos em várias linhas empurravam a página para baixo. */
+.icone-nav,
+.nav-curto { display: none; }
+
+/* No telemóvel a navegação vai para uma barra fixa em baixo, ao alcance do
+   polegar: ícone e nome curto, a página onde se está a laranja. Em cima ficam
+   só a marca, o nome e o sair. */
 @media (max-width: 760px) {
-    .topo { padding: var(--e2) 0 0 var(--pad-x); }
-    .barra-sessao { display: contents; }
-    .sessao { margin-left: auto; padding-right: var(--pad-x); }
+    .topo { padding: var(--e2) var(--pad-x); }
+    .sessao { margin-left: auto; }
     .nav-topo {
-        order: 3;
-        /* 100% é a caixa de conteúdo do topo, que já leva a margem da
-           esquerda; somada, a régua de cima vai de ponta a ponta. */
-        flex-basis: calc(100% + var(--pad-x));
-        margin-left: calc(-1 * var(--pad-x));
-        padding: 0 var(--pad-x);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 0;
+        overflow: visible;
+        background: #111214;
         border-top: 1px solid var(--regua);
+        padding-bottom: env(safe-area-inset-bottom);
     }
-    .nav-topo a { padding: 12px var(--e2) 10px; font-size: 14px; }
+    .nav-topo a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        min-height: 56px;
+        padding: 9px 0 10px;
+        border-bottom: 0;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .nav-topo a[aria-current="page"] { color: #ff7a47; }
+    .icone-nav {
+        display: block;
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .nav-longo { display: none; }
+    .nav-curto { display: inline; }
+    /* A barra de baixo não pode tapar o fim da página. */
+    body:has(.nav-topo) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 }
 
 /* -------------------------------------------------------------- layout --- */
@@ -951,6 +984,12 @@ th.numero { font-family: "Outfit", system-ui, sans-serif; }
 /* A equipa de quem está a ver (página do treinador): o nome a laranja e uma
    etiqueta "a tua". Sem faixa de cor na lateral, como no resto. */
 .marcador tr.minha-equipa .equipa { color: var(--sinal); }
+
+/* O nome da equipa leva às estatísticas dela, sem parecer um link azul no
+   meio da tabela: só sublinha ao passar. */
+.ligacao-equipa { color: inherit; text-decoration: none; }
+.ligacao-equipa:hover,
+.ligacao-equipa:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .a-tua {
     display: inline-block;
     margin-left: 6px;
@@ -1714,3 +1753,236 @@ td.numero .previa { display: block; font-size: 0.75rem; }
 
 .botao-texto:hover { color: var(--tinta); }
 .botao-texto:disabled { cursor: default; opacity: 0.5; }
+
+/* ------------------------------------------- a tua equipa (treinador) --- */
+
+.a-tua-equipa {
+    display: grid;
+    gap: var(--e4);
+    margin-bottom: var(--e4);
+}
+
+.cartao-equipa {
+    display: grid;
+    gap: var(--e4);
+    padding: var(--e4);
+    background: var(--painel);
+    border: 1px solid var(--regua);
+    border-radius: 10px;
+}
+
+.rotulo-seccao {
+    margin: 0 0 var(--e2);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--regua);
+    color: var(--tinta-media);
+    font-size: var(--t-min);
+    font-weight: 600;
+}
+
+.resumo-equipa { display: block; color: var(--tinta); text-decoration: none; }
+.resumo-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); }
+.resumo-nome { font-size: 24px; font-weight: 700; }
+.resumo-lugar { display: flex; align-items: baseline; gap: 4px; }
+.resumo-lugar .numero { font-size: 44px; font-weight: 800; line-height: 1; }
+
+.tres-numeros,
+.dois-numeros,
+.numeros-equipa {
+    display: grid;
+    gap: 1px;
+    background: var(--regua);
+    border-radius: 8px;
+    overflow: hidden;
+}
+.tres-numeros { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--e3); }
+.dois-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--e3) 0; }
+.numeros-equipa { grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--regua); }
+
+.tres-numeros > div,
+.dois-numeros > div,
+.numeros-equipa > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    background: #16181b;
+}
+.tres-numeros span,
+.dois-numeros span,
+.numeros-equipa span { color: var(--tinta-media); font-size: var(--t-micro); }
+.tres-numeros strong { font-size: 18px; font-weight: 800; }
+.dois-numeros strong { font-size: 22px; font-weight: 800; }
+.numeros-equipa > div { padding: 14px; background: #111214; }
+.numeros-equipa strong { font-size: 26px; font-weight: 800; }
+.numeros-equipa small { color: var(--tinta-fraca); font-size: var(--t-micro); }
+.verde { color: var(--ok); }
+.amarelo { color: #e0b04a; }
+
+.resumo-equipa .mais {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--e3);
+    color: #ff7a47;
+    font-weight: 600;
+    font-size: 14px;
+}
+.resumo-equipa .mais svg,
+.voltar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.resumo-equipa:hover .mais { text-decoration: underline; }
+
+.valor-por-pagar { display: flex; align-items: baseline; gap: var(--e3); flex-wrap: wrap; }
+.valor-por-pagar strong { font-size: 30px; font-weight: 800; color: #e0b04a; }
+.botao.largo { width: 100%; min-height: 48px; margin-top: var(--e3); font-size: 16px; }
+
+.como-pagar {
+    margin-top: var(--e3);
+    background: #16181b;
+    border: 1px solid var(--regua);
+    border-radius: 8px;
+    padding: 0 14px;
+}
+.como-pagar summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.linha-copiar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e3);
+    padding: 8px 0;
+    border-top: 1px solid var(--regua);
+}
+.linha-copiar > div { display: flex; flex-direction: column; min-width: 0; }
+.linha-copiar strong { overflow-wrap: anywhere; }
+.linha-copiar .botao { min-height: 44px; flex: none; }
+
+/* ------------------------------------------- estatísticas da equipa --- */
+
+.pagina-equipa {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--e3) var(--pad-x) var(--e7);
+    display: flex;
+    flex-direction: column;
+    gap: var(--e5);
+}
+#equipa { display: flex; flex-direction: column; gap: var(--e6, 28px); }
+#equipa.oculto { display: none; }
+
+.voltar {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    color: var(--tinta);
+    text-decoration: none;
+}
+.voltar:hover { text-decoration: underline; }
+
+.cabecalho-equipa { padding-bottom: var(--e4); border-bottom: 1px solid var(--regua); }
+.cabecalho-equipa p { margin: 0; }
+.cabecalho-equipa h2 { margin: 2px 0 0; font-size: 30px; }
+.lugar-equipa { display: flex; align-items: baseline; gap: 10px; margin-top: var(--e2); }
+.lugar-grande { font-size: 56px; font-weight: 800; line-height: 1; }
+.pontos-equipa { margin-left: auto; color: var(--tinta-media); font-size: 13px; }
+.pontos-equipa .numero { color: var(--tinta); font-size: 22px; font-weight: 700; }
+
+.epoca h3, .dinheiro-equipa h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+
+.jornada-escolhida {
+    display: grid;
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    gap: var(--e3);
+    align-items: end;
+    padding: 12px 14px;
+    background: #16181b;
+    border: 1px solid var(--regua);
+    border-radius: 10px;
+}
+.jornada-escolhida > div { display: flex; flex-direction: column; }
+.jornada-escolhida span { color: var(--tinta-media); font-size: 12px; }
+.jornada-escolhida strong { font-size: 20px; font-weight: 800; }
+.jornada-escolhida .destaque { color: #ff7a47; font-size: 22px; }
+.jornada-escolhida small { font-size: 11px; color: var(--tinta-fraca); }
+.jornada-escolhida small.sobe { color: var(--ok); }
+.jornada-escolhida small.desce { color: var(--fim); }
+
+.legenda-grafico { margin: var(--e4) 0 6px; color: var(--tinta-media); font-size: var(--t-min); }
+
+/* Os gráficos deixam o deslizar vertical à página e ficam com o horizontal:
+   arrastar o dedo de lado escolhe a jornada. */
+.grafico { touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.grafico-geral svg { display: block; width: 100%; height: auto; overflow: visible; }
+.grafico-geral .grelha { stroke: #1f2226; }
+.grafico-geral .eixo { fill: var(--tinta-fraca); font-size: 11px; font-family: "Outfit", sans-serif; }
+
+/* O ".º" dos lugares, na letra do texto e um pouco mais pequeno. */
+.ordinal { font-family: "Outfit", sans-serif; font-size: 0.6em; font-weight: 700; margin-left: 1px; }
+.grafico-geral .area { fill: var(--sinal); fill-opacity: 0.08; }
+.grafico-geral .traco {
+    fill: none;
+    stroke: var(--sinal);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+.grafico-geral .cursor { stroke: #4a4f57; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.grafico-geral .ponto { fill: var(--tinta); stroke: var(--ground); stroke-width: 2; }
+.grafico-geral .ponto.escolhido { fill: var(--sinal); }
+
+.grafico-pontos {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    height: 150px;
+    border-bottom: 1px solid #2c3036;
+}
+.grafico-pontos .coluna { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.grafico-pontos .valor-coluna { font-size: 11px; color: var(--tinta-fraca); margin-bottom: 3px; }
+.grafico-pontos .coluna.escolhida .valor-coluna { color: var(--tinta); }
+.grafico-pontos .barra-area { position: relative; flex: 1; width: 100%; }
+.grafico-pontos .barra {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #5a6069;
+    border-radius: 3px 3px 0 0;
+    opacity: 0.45;
+}
+.grafico-pontos .barra.acima { background: var(--sinal); }
+.grafico-pontos .coluna.escolhida .barra { opacity: 1; }
+.grafico-pontos .traco-media { position: absolute; left: -2px; right: -2px; height: 2px; background: var(--tinta); }
+
+.botoes-jornada { display: flex; gap: 4px; margin-top: var(--e2); overflow-x: auto; scrollbar-width: none; }
+.botoes-jornada button {
+    flex: 1 0 40px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid #2c3036;
+    background: #16181b;
+    color: var(--tinta-media);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.botoes-jornada button.escolhido { border-color: var(--sinal); background: var(--sinal-fundo); color: #ff7a47; }
+
+.dinheiro-equipa {
+    padding: var(--e4);
+    background: #16181b;
+    border: 1px solid var(--regua);
+    border-radius: 10px;
+}
+.dinheiro-equipa.oculto { display: none; }
+.titulo-dinheiro { display: flex; justify-content: space-between; align-items: baseline; }
+
+@media (max-width: 760px) {
+    .numeros-equipa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .resumo-nome { font-size: 20px; }
+    .resumo-lugar .numero { font-size: 38px; }
+    .jornada-escolhida { gap: var(--e2); padding: 10px 12px; }
+}

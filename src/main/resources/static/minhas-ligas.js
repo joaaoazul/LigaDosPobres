@@ -5,6 +5,7 @@ const estado = {
     ligas: [],
     ligaId: null,
     detalhe: null,
+    dividas: [],
     jornadaId: null,
     tab: "classificacao"
 };
@@ -168,7 +169,12 @@ async function carregarDetalhe() {
     if (!estado.ligaId) {
         return;
     }
-    estado.detalhe = await api(`/api/minhas-ligas/${estado.ligaId}`);
+    const [detalhe, dividas] = await Promise.all([
+        api(`/api/minhas-ligas/${estado.ligaId}`),
+        api("/api/minhas-dividas").catch(() => null)
+    ]);
+    estado.detalhe = detalhe;
+    estado.dividas = dividas ? dividas.equipas : [];
 
     const jornadas = estado.detalhe.jornadas;
     if (!jornadas.some((j) => j.id === estado.jornadaId)) {
@@ -220,12 +226,100 @@ function desenharDetalhe() {
         `<span class="badge">${plural(liga.totalJornadas, "jornada", "jornadas")}</span>`
     ].join("");
 
+    desenharATuaEquipa(detalhe);
     desenharPote(detalhe.pote);
     desenharClassificacao(detalhe.classificacao);
     desenharEquipas(detalhe.equipas);
     desenharJornadas(detalhe.jornadas);
     desenharJornadaSelecionada();
 }
+
+/* O cartão da equipa desta conta (ou das equipas, se treinar mais do que uma
+   na mesma liga): o lugar com a seta, três números, o atalho para as
+   estatísticas e, se houver, o que deve com o "Já paguei" e os dados para
+   pagar. O dinheiro é só o da equipa dela, que já vê em "As minhas dívidas". */
+function desenharATuaEquipa(detalhe) {
+    const caixa = $("#a-tua-equipa");
+    const minhas = detalhe.classificacao.filter((linha) => (detalhe.minhasEquipas || []).includes(linha.equipaId));
+    caixa.classList.toggle("oculto", !minhas.length);
+    if (!minhas.length) {
+        caixa.innerHTML = "";
+        return;
+    }
+    const ativas = detalhe.classificacao.filter((linha) => linha.estado !== "DESISTENTE");
+    const lider = ativas.length ? ativas[0].pontos : 0;
+
+    caixa.innerHTML = minhas.map((linha) => {
+        const desistente = linha.estado === "DESISTENTE";
+        const atras = desistente || ativas[0] === linha ? "&ndash;" : `&minus;${lider - linha.pontos}`;
+        const divida = (estado.dividas || []).find((d) => d.equipaId === linha.equipaId);
+        const deve = divida && Number(divida.totalPendente) > 0;
+        const porAvisar = deve && divida.blocos.some((b) => b.estado === "PENDENTE" && Number(b.valor) > 0 && !b.pagamentoAvisadoEm);
+        const pagamento = divida && divida.pagamento;
+        return `
+        <section class="cartao-equipa" aria-label="A tua equipa">
+            <h3 class="rotulo-seccao">A tua equipa</h3>
+            <a class="resumo-equipa" href="/equipa.html?liga=${detalhe.liga.id}&equipa=${linha.equipaId}">
+                <div class="resumo-topo">
+                    <div>
+                        <div class="resumo-nome">${texto(linha.equipa)}</div>
+                        <div class="ajuda">${texto(detalhe.liga.nome)}</div>
+                    </div>
+                    <div class="resumo-lugar"><span class="numero">${ordinal(linha.posicao)}</span>${setaMovimento(linha.variacao)}</div>
+                </div>
+                <div class="tres-numeros">
+                    <div><span>Pontos</span><strong class="numero">${linha.pontos}</strong></div>
+                    <div><span>Para o 1.º</span><strong class="numero">${atras}</strong></div>
+                    <div><span>Última</span><strong class="numero">${linha.ultima == null ? "&ndash;" : linha.ultima}</strong></div>
+                </div>
+                <span class="mais">Ver estatísticas e gráficos
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span>
+            </a>
+            ${!deve ? "" : `
+            <div class="por-pagar">
+                <h3 class="rotulo-seccao">Por pagar</h3>
+                <div class="valor-por-pagar"><strong class="numero">${formatoMoeda(divida.totalPendente)}</strong>
+                    ${porAvisar ? "" : `<span class="badge azul">Já avisaste o gestor</span>`}</div>
+                ${porAvisar ? `<button class="botao primario largo" type="button" data-ja-paguei="${divida.id}">Já paguei</button>` : ""}
+                ${pagamento && (pagamento.iban || pagamento.mbway || pagamento.nota) ? `
+                <details class="como-pagar">
+                    <summary>Como pagar</summary>
+                    ${pagamento.iban ? linhaCopiar("IBAN", pagamento.iban) : ""}
+                    ${pagamento.mbway ? linhaCopiar("MB Way", pagamento.mbway) : ""}
+                    ${pagamento.nota ? `<p class="ajuda">${texto(pagamento.nota)}</p>` : ""}
+                </details>` : ""}
+            </div>`}
+        </section>`;
+    }).join("");
+}
+
+function linhaCopiar(rotulo, valor) {
+    return `
+        <div class="linha-copiar">
+            <div><span class="ajuda">${rotulo}</span><strong class="numero">${texto(valor)}</strong></div>
+            <button class="botao pequeno" type="button" data-copiar="${texto(valor)}">Copiar</button>
+        </div>`;
+}
+
+document.addEventListener("click", (evento) => {
+    const copiar = evento.target.closest("[data-copiar]");
+    if (copiar) {
+        const valor = copiar.dataset.copiar;
+        (navigator.clipboard ? navigator.clipboard.writeText(valor) : Promise.reject())
+            .then(() => { copiar.textContent = "Copiado"; setTimeout(() => { copiar.textContent = "Copiar"; }, 1500); })
+            .catch(() => mostrarAlerta("Não deu para copiar. Seleciona o texto e copia à mão."));
+        return;
+    }
+    const pagar = evento.target.closest("#a-tua-equipa [data-ja-paguei]");
+    if (pagar) {
+        pagar.disabled = true;
+        executar(async () => {
+            await api(`/api/minhas-dividas/${pagar.dataset.jaPaguei}/ja-paguei`, { method: "POST" });
+            await carregarDetalhe();
+            mostrarAlerta("Avisámos o gestor. Ele marca como pago quando confirmar.", "sucesso");
+        }).finally(() => { pagar.disabled = false; });
+    }
+});
 
 function desenharClassificacao(classificacao) {
     if (!classificacao.length) {
@@ -243,7 +337,8 @@ function desenharClassificacao(classificacao) {
             zonaJantar: estado.detalhe.liga.zonaJantar,
             comTreinador: true,
             minhas: estado.detalhe.minhasEquipas,
-            badgeDesistente: (linha) => badgeEstado(linha.estado)
+            badgeDesistente: (linha) => badgeEstado(linha.estado),
+            ligarEquipa: (linha) => `/equipa.html?liga=${estado.detalhe.liga.id}&equipa=${linha.equipaId}`
         })}`;
 }
 

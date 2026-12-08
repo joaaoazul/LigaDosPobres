@@ -22,6 +22,12 @@ function clsTexto(valor) {
     return div.innerHTML;
 }
 
+/* "5.º" com o ".º" na letra do texto: a JetBrains Mono (dos números) não tem
+   o º, e o browser ia buscá-lo a outra letra, desalinhado. */
+function ordinal(n) {
+    return `${n}<span class="ordinal">.º</span>`;
+}
+
 function clsDesistente(linha) {
     return Boolean(linha.desistente) || linha.estado === "DESISTENTE";
 }
@@ -66,7 +72,8 @@ function setaMovimento(variacao) {
  *   zonaJantar: 0 | 2 | 3,
  *   comTreinador: mostra o treinador por baixo do nome,
  *   minhas: ids das equipas a realçar (a do treinador que vê),
- *   badgeDesistente: (linha) => HTML da etiqueta de quem desistiu
+ *   badgeDesistente: (linha) => HTML da etiqueta de quem desistiu,
+ *   ligarEquipa: (linha) => endereço das estatísticas da equipa, ou nada
  * }
  */
 function tabelaClassificacao(linhas, opcoes) {
@@ -99,7 +106,9 @@ function tabelaClassificacao(linhas, opcoes) {
             <tr class="${classes}"${minha ? ' aria-current="true"' : ""}>
                 <td class="col-pos"><span class="pos ${medalha}">${linha.posicao}</span>${setaMovimento(linha.variacao)}</td>
                 <td class="col-equipa">
-                    <span class="equipa">${clsTexto(linha.equipa)}${minha ? ' <span class="a-tua">a tua</span>' : ""}</span>
+                    <span class="equipa">${o.ligarEquipa && linha.equipaId
+                        ? `<a class="ligacao-equipa" href="${o.ligarEquipa(linha)}">${clsTexto(linha.equipa)}</a>`
+                        : clsTexto(linha.equipa)}${minha ? ' <span class="a-tua">a tua</span>' : ""}</span>
                     ${o.comTreinador && linha.treinador ? `<span class="treinador">${clsTexto(linha.treinador)}</span>` : ""}
                     ${desistente ? etiqueta(linha) : ""}
                 </td>

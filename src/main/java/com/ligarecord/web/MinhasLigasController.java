@@ -90,6 +90,28 @@ public class MinhasLigasController {
                 minhas.stream().map(Equipa::getId).toList());
     }
 
+    /**
+     * A época de uma equipa da liga onde a conta treina: de qualquer equipa
+     * dessa liga, não só da sua, porque são pontos e lugares, que a tabela já
+     * mostra a todos. Nada de dinheiro.
+     */
+    @GetMapping("/{ligaId}/equipas/{equipaId}/epoca")
+    @Transactional(readOnly = true)
+    public List<ClassificacaoService.JornadaDaEquipa> epoca(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                                            @PathVariable UUID ligaId,
+                                                            @PathVariable UUID equipaId) {
+        Liga liga = equipasTreinadas(conta(autenticado)).stream()
+                .map(Equipa::getLiga)
+                .filter(l -> l.getId().equals(ligaId))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Liga não encontrada."));
+        Equipa equipa = liga.getEquipas().stream()
+                .filter(e -> e.getId().equals(equipaId))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Equipa não encontrada."));
+        return classificacaoService.epocaDaEquipa(liga, equipa);
+    }
+
     private List<Equipa> equipasTreinadas(Gestor conta) {
         return treinadorRepository.buscarPorConta(conta).stream()
                 .flatMap(treinador -> equipaRepository.buscarPorTreinador(treinador).stream())

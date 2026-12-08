@@ -20,10 +20,10 @@
          leva à conta e à password) e o sair. -->
     <div class="barra-sessao">
         <nav class="nav-topo" aria-label="Principal">
-            <a href="/">Ligas que giro</a>
-            <a href="/minhas-ligas.html" aria-current="page">As minhas ligas</a>
-            <a href="/minhas-dividas.html">As minhas dívidas</a>
-            <a id="link-admin" href="/admin.html" class="oculto">Administração</a>
+            <a href="/"><svg class="icone-nav" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="nav-longo">Ligas que giro</span><span class="nav-curto">Gerir</span></a>
+            <a href="/minhas-ligas.html" aria-current="page"><svg class="icone-nav" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3 4 6v4h3v11h10V10h3V6l-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg><span class="nav-longo">As minhas ligas</span><span class="nav-curto">Equipa</span></a>
+            <a href="/minhas-dividas.html"><svg class="icone-nav" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/></svg><span class="nav-longo">As minhas dívidas</span><span class="nav-curto">Dívidas</span></a>
+            <a id="link-admin" href="/admin.html" class="oculto"><svg class="icone-nav" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg><span class="nav-longo">Administração</span><span class="nav-curto">Admin</span></a>
         </nav>
         <div class="sessao">
             <a id="gestor-nome" href="/conta.html" title="A tua conta e a password"></a>
@@ -59,6 +59,10 @@
                     </div>
                 </div>
             </div>
+
+            <!-- A equipa de quem entrou, à cabeça: o lugar, os pontos, o que
+                 deve e o "Já paguei", sem ter de ir à tabela nem a outra página. -->
+            <div id="a-tua-equipa" class="a-tua-equipa oculto"></div>
 
             <div id="mostrador-pote" class="mostrador-pote oculto"></div>
 

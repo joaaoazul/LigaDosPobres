@@ -640,7 +640,8 @@ function desenharClassificacao(classificacao) {
         ${tabelaClassificacao(classificacao, {
             zonaJantar: liga.zonaJantar,
             comTreinador: true,
-            badgeDesistente: (linha) => badgeEstado(linha.estado)
+            badgeDesistente: (linha) => badgeEstado(linha.estado),
+            ligarEquipa: (linha) => `/equipa.html?vista=gestor&liga=${liga.id}&equipa=${linha.equipaId}`
         })}
         <div class="opcao-zona">
             <label for="liga-zona-jantar">Zona do jantar</label>

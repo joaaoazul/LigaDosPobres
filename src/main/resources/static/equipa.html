@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estatísticas da equipa &middot; Quota</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='none' stroke='%23f0f1f3' stroke-width='3'/><path d='M16 4a12 12 0 0 1 10.392 6' fill='none' stroke='%23ff5a1f' stroke-width='3' stroke-linecap='round'/></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topo">
+    <a class="marca" href="/">
+        <svg class="emblema" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.5" opacity="0.28"/><path class="arco" d="M16 4a12 12 0 0 1 10.392 6" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <h1><span class="so-leitor">Estatísticas da equipa · </span>Quota</h1>
+    </a>
+
+    <!-- O topo é o mesmo em todas as páginas de quem tem conta: a navegação
+         em texto, a página onde se está sublinhada, e à direita o nome (que
+         leva à conta e à password) e o sair. -->
+    <div class="barra-sessao">
+        <nav class="nav-topo" aria-label="Principal">
+            <a href="/"><svg class="icone-nav" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="nav-longo">Ligas que giro</span><span class="nav-curto">Gerir</span></a>
+            <a href="/minhas-ligas.html" aria-current="page"><svg class="icone-nav" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3 4 6v4h3v11h10V10h3V6l-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg><span class="nav-longo">As minhas ligas</span><span class="nav-curto">Equipa</span></a>
+            <a href="/minhas-dividas.html"><svg class="icone-nav" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/></svg><span class="nav-longo">As minhas dívidas</span><span class="nav-curto">Dívidas</span></a>
+            <a id="link-admin" href="/admin.html" class="oculto"><svg class="icone-nav" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg><span class="nav-longo">Administração</span><span class="nav-curto">Admin</span></a>
+        </nav>
+        <div class="sessao">
+            <a id="gestor-nome" href="/conta.html" title="A tua conta e a password"></a>
+            <button id="btn-sair" class="botao-texto" type="button">Sair</button>
+        </div>
+    </div>
+</header>
+
+<div id="alerta" class="alerta oculto" role="alert"></div>
+
+<!-- As estatísticas de uma equipa: o lugar, oito números da época e os dois
+     gráficos, jornada a jornada. Abre-se a partir da classificação, pelo
+     gestor (?vista=gestor) ou por quem treina na liga. -->
+<main class="pagina-equipa">
+    <a id="voltar" class="voltar" href="/minhas-ligas.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg>Voltar</a>
+
+    <div id="sem-equipa" class="vazio oculto">
+        <h2>Equipa não encontrada</h2>
+        <p>Esta equipa não existe ou não é de uma liga onde estás.</p>
+    </div>
+
+    <div id="equipa" class="oculto">
+        <section class="cabecalho-equipa">
+            <p id="equipa-sub" class="ajuda"></p>
+            <h2 id="equipa-nome"></h2>
+            <div class="lugar-equipa">
+                <span id="equipa-lugar" class="numero lugar-grande"></span>
+                <span id="equipa-seta"></span>
+                <span class="pontos-equipa"><span id="equipa-pontos" class="numero"></span> pts</span>
+            </div>
+        </section>
+
+        <section id="numeros-equipa" class="numeros-equipa" aria-label="A época em números"></section>
+
+        <section id="epoca" class="epoca">
+            <h3>A época, jornada a jornada</h3>
+            <div id="epoca-vazia" class="ajuda oculto">Ainda não há jornadas fechadas: os gráficos aparecem depois da primeira.</div>
+            <div id="epoca-graficos">
+                <div id="jornada-escolhida" class="jornada-escolhida" aria-live="polite"></div>
+
+                <p class="legenda-grafico">Posição na geral</p>
+                <div id="grafico-geral" class="grafico grafico-geral"></div>
+
+                <p class="legenda-grafico">Pontos, com o traço da média da liga</p>
+                <div id="grafico-pontos" class="grafico grafico-pontos"></div>
+
+                <div id="botoes-jornada" class="botoes-jornada" role="group" aria-label="Escolher jornada"></div>
+                <p class="ajuda">Arrasta o dedo pelo gráfico, ou toca numa jornada.</p>
+            </div>
+        </section>
+
+        <section id="dinheiro-equipa" class="dinheiro-equipa oculto"></section>
+    </div>
+</main>
+
+<script src="classificacao.js"></script>
+<script src="equipa.js"></script>
+</body>
+</html>

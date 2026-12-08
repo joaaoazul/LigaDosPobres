@@ -117,6 +117,23 @@ def correr(ronda):
     igual("o gestor não leva minhasEquipas",
           gestor.pedir("GET", "/api/ligas/" + lid)["minhasEquipas"], [])
 
+    # ------------------------------------------- época (estatísticas) ---
+    # Só as duas fechadas; a aberta, com os 500 da Bravo, não entra.
+    ep = gestor.pedir("GET", "/api/ligas/%s/equipas/%s/epoca" % (lid, eq["Charlie"]))
+    igual("época: duas jornadas", len(ep), 2)
+    igual("época: pontos", [j["pontos"] for j in ep], [1, 20])
+    igual("época: geral", [j["geral"] for j in ep], [3, 1])
+    igual("época: lugar na jornada", [j["lugar"] for j in ep], [3, 1])
+    igual("época: média", ep[0]["mediaDaLiga"], 5.3)
+    igual("época: o treinador vê outra equipa da liga",
+          [j["pontos"] for j in t.pedir("GET", "/api/minhas-ligas/%s/equipas/%s/epoca" % (lid, eq["Charlie"]))], [1, 20])
+    st, _ = outro.pedir("GET", "/api/ligas/%s/equipas/%s/epoca" % (lid, eq["Charlie"]), bruto=True)
+    verificar("época: outro gestor não vê", st == 404, st)
+    st, _ = outro.pedir("GET", "/api/minhas-ligas/%s/equipas/%s/epoca" % (lid, eq["Charlie"]), bruto=True)
+    verificar("época: quem não treina lá não vê", st == 404, st)
+    st, _ = gestor.pedir("GET", "/api/ligas/%s/equipas/%s/epoca" % (lid, uuid.uuid4()), bruto=True)
+    verificar("época: equipa de fora, 404", st == 404, st)
+
     # ------------------------------------------------------ página pública ---
     # A mesma zona e a mesma seta, mas só de jornadas fechadas (a aberta, com
     # os 500 da Bravo, não entra) e sem ids nem treinadores.

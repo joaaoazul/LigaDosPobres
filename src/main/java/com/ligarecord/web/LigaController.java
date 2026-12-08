@@ -135,6 +135,20 @@ public class LigaController {
         return classificacao(liga(autenticado, ligaId));
     }
 
+    /** A época de uma equipa da liga, jornada a jornada (página de estatísticas). */
+    @GetMapping("/{ligaId}/equipas/{equipaId}/epoca")
+    @Transactional(readOnly = true)
+    public List<ClassificacaoService.JornadaDaEquipa> epoca(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                                            @PathVariable UUID ligaId,
+                                                            @PathVariable UUID equipaId) {
+        Liga liga = liga(autenticado, ligaId);
+        com.ligarecord.domain.Equipa equipa = liga.getEquipas().stream()
+                .filter(e -> e.getId().equals(equipaId))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Equipa não encontrada."));
+        return classificacaoService.epocaDaEquipa(liga, equipa);
+    }
+
     /**
      * Fixa a ordem manual de desempate entre equipas empatadas em pontos na
      * classificação geral. Fica a valer sempre que voltarem a empatar, não só

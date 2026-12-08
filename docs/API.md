@@ -225,6 +225,22 @@ todos a `null`, o `treinadorEmail` incluído.
 Só a classificação, em `ClassificacaoDto[]`. Empates de pontos são ordenados por
 nome.
 
+### `GET /api/ligas/{ligaId}/equipas/{equipaId}/epoca`
+A época de uma equipa, uma entrada por jornada fechada, por ordem cronológica
+(a página de estatísticas):
+```json
+[ { "jornadaId": "...", "numero": 3, "treino": false, "contaParaATabela": true,
+    "pontos": 52, "mediaDaLiga": 56.2, "lugar": 5, "equipasNaJornada": 10,
+    "geral": 8 } ]
+```
+`pontos` e `lugar` vêm a `null` se a equipa não jogou essa jornada. `geral` é o
+lugar na classificação só de jornadas fechadas, depois desta. Os treinos entram
+mesmo quando não contam para a tabela (`contaParaATabela: false`); a geral fica
+como estava. `404` se a equipa não for da liga.
+
+O mesmo em `GET /api/minhas-ligas/{ligaId}/equipas/{equipaId}/epoca`, para quem
+treina na liga: de qualquer equipa dela, porque são só pontos e lugares.
+
 ### `POST /api/ligas/{ligaId}/terminar`
 Fecha a liga. Sem corpo. `409` se já estivesse terminada. Não tem volta.
 

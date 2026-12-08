@@ -28,6 +28,24 @@ seta de quem subiu ou desceu na última jornada fechada, os pontos dessa jornada
 etiqueta **a tua**. Se o gestor tiver a zona do jantar ligada, uma barra
 vermelha marca os últimos: **Estes pagam o jantar todo**.
 
+Por cima de tudo está o cartão **A tua equipa**: o lugar, a seta, os pontos, a
+distância para o 1.º e a última jornada. Se a equipa dever alguma coisa,
+aparece logo ali o valor, o botão **Já paguei** e, em **Como pagar**, o IBAN e
+o MB Way com um botão para copiar.
+
+**Estatísticas da equipa.** Carrega no nome de uma equipa na classificação
+(ou em **Ver estatísticas e gráficos**) para abrir a página dela: o lugar, os
+pontos, e oito números da época (média por jornada contra a da liga, distância
+para o 1.º, melhor e pior jornada, jornadas ganhas, vezes no top 3, jornadas
+na zona do jantar e a folga para ela). Por baixo, dois gráficos jornada a
+jornada: a posição na geral e os pontos, com um traço da média da liga.
+Arrasta o dedo pelo gráfico, ou toca numa jornada, para ver os números dela.
+Os treinos aparecem como T1, T2..., as oficiais como J1, J2... Vês as estatísticas de qualquer equipa da liga;
+o cartão **Dinheiro** só aparece na tua.
+
+**No telemóvel** a navegação fica numa barra em baixo, ao alcance do polegar:
+**Gerir** (as ligas que geres), **Equipa** (as minhas ligas) e **Dívidas**.
+
 **As minhas dívidas.** O que a tua equipa deve, em todas as ligas onde
 treinas, com o detalhe bloco a bloco (inscrição, jornadas, cobranças de época)
 e um total geral no topo. Quem marca um bloco como pago é sempre o gestor.

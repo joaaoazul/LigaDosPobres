@@ -392,6 +392,14 @@ equipas sem treinador ligado. Sem nada por tratar, a caixa não aparece.
 Se duas equipas tiverem os mesmos pontos no total da época, a tabela ordena-as
 por nome — até decidires um critério diferente.
 
+O nome de cada equipa abre as estatísticas dela: oito números da época e dois
+gráficos jornada a jornada (posição na geral e pontos contra a média da liga),
+que se percorrem a arrastar o dedo ou a tocar numa jornada. Os treinadores da
+liga veem a mesma página.
+
+No telemóvel, a navegação fica numa barra em baixo: **Gerir**, **Equipa** e
+**Dívidas**.
+
 ### 6.1 Desempate
 
 Quando há equipas empatadas, aparece um painel **Desempate** por baixo da
@@ -668,7 +676,8 @@ Duas páginas na navegação do topo, ao lado de **Ligas que giro**:
 
 **As minhas ligas.** A classificação e as jornadas das ligas onde treinas.
 Só de leitura, não alteras nada. Vês também o pote da liga, que é um valor do
-conjunto e não diz quanto cada equipa deve.
+conjunto e não diz quanto cada equipa deve. Por cima, o cartão **A tua equipa**
+com o lugar, o que deve e o **Já paguei**, e o atalho para as estatísticas.
 
 ![Página As minhas ligas, com a classificação de uma liga onde a conta treina uma equipa](screenshots/minhas-ligas.jpg)
 

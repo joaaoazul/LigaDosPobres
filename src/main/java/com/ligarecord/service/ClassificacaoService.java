@@ -98,6 +98,57 @@ public class ClassificacaoService {
         return movimentos;
     }
 
+    /**
+     * A época de uma equipa, jornada fechada a jornada fechada, por ordem: os
+     * pontos dela, a média da liga nessa jornada, o lugar que fez nela e o
+     * lugar na geral depois dela. É o que a página de estatísticas desenha.
+     *
+     * <p>Entram também os treinos fechados, mesmo quando não contam para a
+     * tabela: aí a geral fica como estava, mas os pontos e o lugar na jornada
+     * dizem alguma coisa. Uma jornada aberta não entra (os pontos estão a
+     * meio), nem uma em desempate.
+     *
+     * <p>{@code pontos} e {@code lugar} vêm a null quando a equipa não jogou
+     * essa jornada (entrou depois, ou desistiu antes).
+     */
+    public List<JornadaDaEquipa> epocaDaEquipa(Liga liga, Equipa equipa) {
+        if (liga == null || equipa == null) {
+            throw new IllegalArgumentException("A liga e a equipa são obrigatórias.");
+        }
+        List<Jornada> fechadas = liga.getJornadas().stream()
+                .filter(jornada -> jornada.getEstadoJ() == com.ligarecord.domain.enums.EstadoJornada.FECHADA)
+                .sorted(Jornada.ORDEM_CRONOLOGICA)
+                .toList();
+        List<JornadaDaEquipa> epoca = new ArrayList<>();
+        Set<Jornada> ate = new HashSet<>();
+        for (Jornada jornada : fechadas) {
+            ate.add(jornada);
+            Integer geral = lugares(calcularClassificacao(liga, ate::contains)).get(equipa.getId());
+            ResultadoJornada dela = jornada.getResultadoJ().stream()
+                    .filter(resultado -> resultado.getEquipa().getId().equals(equipa.getId()))
+                    .findFirst().orElse(null);
+            double media = jornada.getResultadoJ().stream()
+                    .mapToInt(ResultadoJornada::getPontuacao).average().orElse(0);
+            epoca.add(new JornadaDaEquipa(
+                    jornada.getId(),
+                    jornada.getNumJornada(),
+                    jornada.iseTreino(),
+                    contaParaATabela(liga, jornada),
+                    dela == null ? null : dela.getPontuacao(),
+                    Math.round(media * 10) / 10.0,
+                    dela == null || dela.getPosicao() <= 0 ? null : dela.getPosicao(),
+                    jornada.getResultadoJ().size(),
+                    geral));
+        }
+        return epoca;
+    }
+
+    /** Uma jornada fechada vista por uma equipa. Ver {@link #epocaDaEquipa}. */
+    public record JornadaDaEquipa(UUID jornadaId, int numero, boolean treino, boolean contaParaATabela,
+                                  Integer pontos, double mediaDaLiga, Integer lugar, int equipasNaJornada,
+                                  Integer geral) {
+    }
+
     /** Os pontos de uma equipa na última jornada fechada, e os lugares que ganhou com ela. */
     public record Movimento(Integer ultima, Integer variacao) {
     }
