@@ -28,7 +28,9 @@ import java.util.UUID;
  *
  * <p><b>A probabilidade.</b> Simula-se o resto da época muitas vezes: em cada
  * uma, cada equipa ativa faz nas jornadas que faltam um total tirado de uma
- * normal com a média dela e a variação típica da liga. Conta-se em quantas
+ * normal com a média dela e a variação típica da liga, e a própria média
+ * também varia de simulação para simulação, mais quanto menos jornadas houver
+ * (é uma estimativa, não uma certeza). Conta-se em quantas
  * acaba na zona. A média de cada equipa é puxada para a da liga enquanto há
  * poucas jornadas (três jornadas "imaginárias" na média da liga), para uma
  * primeira jornada boa ou má não valer por uma época inteira. A semente é
@@ -259,12 +261,14 @@ public class JantarService {
 
         int equipas = ativas.size();
         double[] media = new double[equipas];
+        double[] jogadas = new double[equipas];
         double residuos = 0;
         int graus = 0;
         for (int i = 0; i < equipas; i++) {
             List<Integer> dela = pontosPorEquipa.get(ativas.get(i).getEquipa().getId());
             double somaDela = dela.stream().mapToInt(Integer::intValue).sum();
             media[i] = (somaDela + JORNADAS_DE_PRIOR * mediaDaLiga) / (dela.size() + JORNADAS_DE_PRIOR);
+            jogadas[i] = dela.size() + JORNADAS_DE_PRIOR;
             if (dela.size() > 1) {
                 double mediaPropria = somaDela / dela.size();
                 for (int p : dela) {
@@ -295,7 +299,11 @@ public class JantarService {
         Integer[] ordem = new Integer[equipas];
         for (int s = 0; s < SIMULACOES; s++) {
             for (int i = 0; i < equipas; i++) {
-                double resto = Math.max(0, faltam * media[i] + desvioDoResto * aleatorio.nextGaussian());
+                // A média de cada equipa é uma estimativa: com poucas jornadas
+                // pode estar bem ao lado. Tirá-la também à sorte, em cada
+                // época simulada, evita certezas que os dados não dão.
+                double mediaDestaEpoca = media[i] + desvio / Math.sqrt(jogadas[i]) * aleatorio.nextGaussian();
+                double resto = Math.max(0, faltam * mediaDestaEpoca + desvioDoResto * aleatorio.nextGaussian());
                 // O desempate do fim é do gestor: aqui um empate é uma moeda ao ar.
                 total[i] = ativas.get(i).getPontosAcumulados() + Math.round(resto) + aleatorio.nextDouble() * 0.5;
                 ordem[i] = i;

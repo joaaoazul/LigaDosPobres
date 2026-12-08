@@ -796,9 +796,25 @@ $("#painel-link-publico").addEventListener("click", (evento) => {
     });
 });
 
+/* O cartão do jantar pede-se à parte, depois da tabela: é um extra, e a
+   classificação não fica à espera de uma simulação. Se entretanto se mudou
+   de liga, a resposta da anterior não se desenha. */
+function desenharJantar() {
+    const ligaId = estado.ligaId;
+    api(`/api/ligas/${ligaId}/jantar`)
+        .then((previsao) => {
+            if (estado.ligaId === ligaId) {
+                estado.jantar = previsao;
+                $("#cartao-jantar").innerHTML = cartaoJantar(previsao, { gestor: !ligaSoDeLeitura() });
+            }
+        })
+        .catch(() => { $("#cartao-jantar").innerHTML = ""; });
+}
+
 function desenharClassificacao(classificacao) {
     if (!classificacao.length) {
         $("#tabela-classificacao").innerHTML = `<p class="ajuda">Sem equipas para classificar.</p>`;
+        $("#cartao-jantar").innerHTML = "";
         return;
     }
 
@@ -829,7 +845,15 @@ function desenharClassificacao(classificacao) {
             ${liga.zonaJantar && !zona
                 ? `<span class="ajuda">A barra aparece quando houver equipas que cheguem para o pódio e para ela.</span>` : ""}
         </div>
+        <div class="opcao-zona">
+            <label for="liga-jornadas-oficiais">Jornadas oficiais da época</label>
+            <input id="liga-jornadas-oficiais" class="campo-jornadas" type="number" min="1" max="100" step="1"
+                   inputmode="numeric" value="${liga.jornadasOficiais ?? ""}" placeholder="?"
+                   ${liga.estado !== "ATIVA" ? "disabled" : ""}>
+            <span class="ajuda">Para calcular quem está a caminho de pagar o jantar. Os 5 treinos não contam aqui.</span>
+        </div>
         ${desenharDesempateGeral(classificacao)}`;
+    desenharJantar();
 }
 
 /* ------------------------------------------------------ desempate geral --- */
@@ -2232,7 +2256,11 @@ document.addEventListener("click", (evento) => {
     const detalhe = estado.detalhe;
     const logo = detalhe.liga.temLogo ? `/api/ligas/${detalhe.liga.id}/logo?v=${estado.logoV}` : null;
     botao.disabled = true;
-    const trabalho = botao.dataset.exportarPng === "geral"
+    const tipo = botao.dataset.exportarPng;
+    const trabalho = tipo === "convite"
+        ? exportarConvitePng(detalhe.liga.nome, detalhe.classificacao, detalhe.liga.zonaJantar, logo,
+            estado.jantar ? estado.jantar.jornadasQueFaltam : null)
+        : tipo === "geral"
         ? exportarGeralPng(detalhe.liga.nome, detalhe.classificacao, detalhe.jornadas, logo, detalhe.liga.zonaJantar)
         : exportarJornadaPng(detalhe.liga.nome, detalhe.jornadas.find((j) => j.id === estado.jornadaId), logo);
     trabalho
@@ -2906,6 +2934,10 @@ document.addEventListener("click", (evento) => {
 /* A zona do jantar grava-se logo, como os avisos por email: é uma escolha
    de desenho da tabela, sem nada que confirmar. */
 $("#tabela-classificacao").addEventListener("change", (evento) => {
+    if (evento.target.id === "liga-jornadas-oficiais") {
+        guardarJornadasOficiais(evento.target);
+        return;
+    }
     if (evento.target.id !== "liga-zona-jantar") {
         return;
     }
@@ -2924,6 +2956,30 @@ $("#tabela-classificacao").addEventListener("change", (evento) => {
         }
     });
 });
+
+/* As jornadas oficiais da época gravam-se ao sair do campo, como a zona. Vazio
+   deixa de dizer (o servidor aceita 0 para isso). */
+function guardarJornadasOficiais(campo) {
+    const texto = campo.value.trim();
+    const valor = texto === "" ? 0 : Number(texto);
+    if (!Number.isInteger(valor) || valor < 0 || valor > 100) {
+        mostrarAlerta("A época tem entre 1 e 100 jornadas oficiais.");
+        return;
+    }
+    campo.disabled = true;
+    executar(async () => {
+        try {
+            await api(`/api/ligas/${estado.ligaId}`, {
+                method: "PATCH",
+                body: JSON.stringify({ jornadasOficiais: valor })
+            });
+            await recarregar();
+            mostrarAlerta(valor ? "Jornadas da época guardadas." : "Jornadas da época apagadas.", "sucesso");
+        } finally {
+            campo.disabled = false;
+        }
+    });
+}
 
 $("#btn-sair").addEventListener("click", () => {
     executar(async () => {

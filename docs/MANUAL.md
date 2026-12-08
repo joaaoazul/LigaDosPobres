@@ -466,6 +466,22 @@ não mexe em dinheiro nenhum: é só a tabela. A linha só aparece quando há
 equipas que cheguem para o pódio e para ela sem se tocarem (6 equipas ativas
 para a zona de 3, 5 para a de 2).
 
+**Quem paga o jantar?** Por baixo da zona escreves quantas **jornadas oficiais
+tem a época** (os 5 treinos não entram nesta conta). A partir daí aparece,
+por baixo da tabela, o cartão **Quem paga o jantar?**: as hipóteses de cada
+equipa acabar na zona, calculadas simulando milhares de vezes as jornadas que
+faltam a partir dos pontos de cada equipa. Só contam jornadas fechadas, por
+isso o número só muda quando fechas uma jornada. Os treinadores e o link
+público veem o mesmo cartão. Na página de cada equipa aparecem as **contas da
+salvação**: quanto falta recuperar para sair da zona, ou a folga que tem.
+
+O botão **Convite do jantar** cria uma imagem para o grupo da liga: "Este
+jantar é oferecido por" e as equipas da zona, com o pódio a agradecer. Antes
+do fim da época diz "Se a época acabasse hoje".
+
+Quando uma equipa entra ou sai da zona ao fechar uma jornada, o treinador
+recebe isso na notificação da jornada (se as tiver ligadas).
+
 **Para tratar.** Por cima da classificação, quando há alguma coisa à tua
 espera, aparece uma lista curta, cada linha com o botão que te leva lá:
 resultados que faltam numa jornada aberta, uma jornada com tudo pronta a
