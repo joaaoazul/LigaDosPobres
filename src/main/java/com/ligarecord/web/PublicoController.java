@@ -48,11 +48,14 @@ public class PublicoController {
     private final ClassificacaoService classificacaoService;
     private final LigaLogoRepository ligaLogoRepository;
     private final com.ligarecord.service.RivalidadeService rivalidadeService;
+    private final com.ligarecord.service.JantarService jantarService;
     private final String modelo;
 
     public PublicoController(LinkPublicoService linkPublico, ClassificacaoService classificacaoService,
                              LigaLogoRepository ligaLogoRepository,
-                             com.ligarecord.service.RivalidadeService rivalidadeService) {
+                             com.ligarecord.service.RivalidadeService rivalidadeService,
+                             com.ligarecord.service.JantarService jantarService) {
+        this.jantarService = jantarService;
         this.linkPublico = linkPublico;
         this.classificacaoService = classificacaoService;
         this.ligaLogoRepository = ligaLogoRepository;
@@ -104,6 +107,23 @@ public class PublicoController {
                 .cacheControl(SEM_CACHE)
                 .header("X-Robots-Tag", "noindex, nofollow")
                 .body(rivalidadeService.frenteAFrente(liga, porNome(liga, a), porNome(liga, b)));
+    }
+
+    /** O jantar, sem os identificadores das equipas (a página pública não os mostra). */
+    @GetMapping("/api/publico/ligas/{codigo}/jantar")
+    @Transactional(readOnly = true)
+    public ResponseEntity<com.ligarecord.service.JantarService.Previsao> jantar(@PathVariable String codigo) {
+        com.ligarecord.service.JantarService.Previsao previsao = jantarService.previsao(encontrar(codigo));
+        com.ligarecord.service.JantarService.Previsao semIds = new com.ligarecord.service.JantarService.Previsao(
+                previsao.zona(), previsao.jornadasOficiais(), previsao.jornadasQueFaltam(),
+                previsao.equipas().stream()
+                        .map(e -> new com.ligarecord.service.JantarService.EquipaNoJantar(null, e.equipa(), e.lugar(),
+                                e.pontos(), e.naZona(), e.probabilidade(), e.contas()))
+                        .toList());
+        return ResponseEntity.ok()
+                .cacheControl(SEM_CACHE)
+                .header("X-Robots-Tag", "noindex, nofollow")
+                .body(semIds);
     }
 
     private static com.ligarecord.domain.Equipa porNome(Liga liga, String nome) {

@@ -96,6 +96,14 @@ public class Liga extends EntidadeBase {
     private int zonaJantar = 3;
 
     /**
+     * Quantas jornadas oficiais tem a época, se o gestor o disser (1 a 100),
+     * ou {@code null}. É o que diz quantas faltam: sem isso não há
+     * probabilidade de pagar o jantar nem contas da salvação.
+     */
+    @Column(name = "jornadas_oficiais")
+    private Integer jornadasOficiais;
+
+    /**
      * O código do link público da classificação, ou {@code null} com o link
      * desligado. Ver {@link com.ligarecord.service.LinkPublicoService}.
      */
@@ -222,6 +230,17 @@ public class Liga extends EntidadeBase {
                     "A zona do jantar leva 2 ou 3 equipas, ou 0 para a desligar.");
         }
         this.zonaJantar = zonaJantar;
+    }
+
+    public Integer getJornadasOficiais() {
+        return jornadasOficiais;
+    }
+
+    public void setJornadasOficiais(Integer jornadasOficiais) {
+        if (jornadasOficiais != null && (jornadasOficiais < 1 || jornadasOficiais > 100)) {
+            throw new IllegalArgumentException("A época tem entre 1 e 100 jornadas oficiais.");
+        }
+        this.jornadasOficiais = jornadasOficiais;
     }
 
     public java.time.Instant getUltimoLembreteEm() {

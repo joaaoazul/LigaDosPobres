@@ -23,7 +23,8 @@ public record LigaDto(
         UUID ligaAnteriorId,
         UUID ligaSeguinteId,
         java.time.Instant criadaEm,
-        java.time.Instant terminadaEm) {
+        java.time.Instant terminadaEm,
+        Integer jornadasOficiais) {
 
     public static LigaDto de(Liga liga) {
         int ativas = 0;
@@ -49,7 +50,8 @@ public record LigaDto(
                 liga.getLigaAnteriorId(),
                 liga.getLigaSeguinteId(),
                 liga.getCriadaEm(),
-                liga.getTerminadaEm()
+                liga.getTerminadaEm(),
+                liga.getJornadasOficiais()
         );
     }
 }

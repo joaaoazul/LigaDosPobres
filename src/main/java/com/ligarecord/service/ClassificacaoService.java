@@ -161,6 +161,15 @@ public class ClassificacaoService {
         return lugares;
     }
 
+    /**
+     * A classificação só com as jornadas que o filtro deixa entrar (e que
+     * contam para a tabela). Para quem precisa de a ver num momento da época,
+     * como os avisos do jantar ({@link JantarService}).
+     */
+    List<ClassificacaoGeral> classificacaoCom(Liga liga, java.util.function.Predicate<Jornada> incluir) {
+        return calcularClassificacao(liga, incluir);
+    }
+
     static boolean contaParaATabela(Liga liga, Jornada jornada) {
         return !jornada.iseTreino() || liga.isPontosTreinoContam();
     }

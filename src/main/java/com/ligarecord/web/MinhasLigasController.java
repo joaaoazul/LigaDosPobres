@@ -43,6 +43,7 @@ public class MinhasLigasController {
     private final DividaService dividaService;
     private final MedalhasService medalhasService;
     private final RivalidadeService rivalidadeService;
+    private final com.ligarecord.service.JantarService jantarService;
 
     public MinhasLigasController(TreinadorRepository treinadorRepository,
                                  EquipaRepository equipaRepository,
@@ -50,7 +51,9 @@ public class MinhasLigasController {
                                  ClassificacaoService classificacaoService,
                                  DividaService dividaService,
                                  MedalhasService medalhasService,
-                                 RivalidadeService rivalidadeService) {
+                                 RivalidadeService rivalidadeService,
+                                 com.ligarecord.service.JantarService jantarService) {
+        this.jantarService = jantarService;
         this.treinadorRepository = treinadorRepository;
         this.equipaRepository = equipaRepository;
         this.gestorRepository = gestorRepository;
@@ -110,6 +113,14 @@ public class MinhasLigasController {
                                                             @PathVariable UUID equipaId) {
         Liga liga = ligaTreinada(autenticado, ligaId);
         return classificacaoService.epocaDaEquipa(liga, equipaDaLiga(liga, equipaId));
+    }
+
+    /** Quem está a caminho de pagar o jantar. Ver {@link com.ligarecord.service.JantarService}. */
+    @GetMapping("/{ligaId}/jantar")
+    @Transactional(readOnly = true)
+    public com.ligarecord.service.JantarService.Previsao jantar(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                                                 @PathVariable UUID ligaId) {
+        return jantarService.previsao(ligaTreinada(autenticado, ligaId));
     }
 
     /** As medalhas de uma equipa da liga. Ver {@link MedalhasService}. */

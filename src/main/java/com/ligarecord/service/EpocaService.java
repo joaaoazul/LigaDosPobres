@@ -87,6 +87,7 @@ public class EpocaService {
         nova.setPontosTreinoContam(atual.isPontosTreinoContam());
         nova.setAvisosEmail(atual.isAvisosEmail());
         nova.setZonaJantar(atual.getZonaJantar());
+        nova.setJornadasOficiais(atual.getJornadasOficiais());
         nova.definirPagamento(atual.getPagamentoIban(), atual.getPagamentoMbway(), atual.getPagamentoNota());
         if (atual.temLogo()) {
             logos.buscar(atual.getId()).ifPresent(dados -> {
