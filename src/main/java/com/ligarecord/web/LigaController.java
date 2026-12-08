@@ -17,6 +17,7 @@ import com.ligarecord.service.ConviteTreinadorService;
 import com.ligarecord.service.DividaService;
 import com.ligarecord.service.TreinadorService;
 import com.ligarecord.service.EpocaService;
+import com.ligarecord.service.MedalhasService;
 import com.ligarecord.service.LigaService;
 import com.ligarecord.web.dto.AdicionarEquipaRequest;
 import com.ligarecord.web.dto.AlterarEquipaRequest;
@@ -79,6 +80,7 @@ public class LigaController {
     private final TreinadorService treinadorService;
     private final ConviteTreinadorService conviteTreinadorService;
     private final EpocaService epocaService;
+    private final MedalhasService medalhasService;
 
     public LigaController(LigaService ligaService,
                           ClassificacaoService classificacaoService,
@@ -89,7 +91,8 @@ public class LigaController {
                           GestorRepository gestorRepository,
                           TreinadorService treinadorService,
                           ConviteTreinadorService conviteTreinadorService,
-                          EpocaService epocaService) {
+                          EpocaService epocaService,
+                          MedalhasService medalhasService) {
         this.ligaService = ligaService;
         this.classificacaoService = classificacaoService;
         this.dividaService = dividaService;
@@ -100,6 +103,7 @@ public class LigaController {
         this.treinadorService = treinadorService;
         this.conviteTreinadorService = conviteTreinadorService;
         this.epocaService = epocaService;
+        this.medalhasService = medalhasService;
     }
 
     @GetMapping
@@ -151,6 +155,20 @@ public class LigaController {
                 .findFirst()
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Equipa não encontrada."));
         return classificacaoService.epocaDaEquipa(liga, equipa);
+    }
+
+    /** As medalhas de uma equipa da liga. Ver {@link MedalhasService}. */
+    @GetMapping("/{ligaId}/equipas/{equipaId}/medalhas")
+    @Transactional(readOnly = true)
+    public List<MedalhasService.Medalha> medalhas(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                                  @PathVariable UUID ligaId,
+                                                  @PathVariable UUID equipaId) {
+        Liga liga = liga(autenticado, ligaId);
+        com.ligarecord.domain.Equipa equipa = liga.getEquipas().stream()
+                .filter(e -> e.getId().equals(equipaId))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Equipa não encontrada."));
+        return medalhasService.daEquipa(liga, equipa);
     }
 
     /**

@@ -278,6 +278,21 @@ como estava. `404` se a equipa não for da liga.
 O mesmo em `GET /api/minhas-ligas/{ligaId}/equipas/{equipaId}/epoca`, para quem
 treina na liga: de qualquer equipa dela, porque são só pontos e lugares.
 
+### `GET /api/ligas/{ligaId}/equipas/{equipaId}/medalhas`
+As nove medalhas da equipa nesta época, conquistadas ou não:
+```json
+[{ "codigo": "recorde", "nome": "Recorde da época",
+   "descricao": "A maior pontuação numa jornada, entre todas as equipas.",
+   "conquistada": true, "daVergonha": false, "detalhe": "30 pontos na T4" }]
+```
+Códigos: `vencedor`, `serie` (3 seguidas em 1.º), `podio` (5 seguidas no top 3),
+`regular` (5 seguidas acima da média), `recorde`, `lider` (1.º na geral),
+`foguete` (subir 3 lugares na geral de uma vez), `fuga` (sair da zona do
+jantar), `colher` (último numa jornada, `daVergonha`). Calculadas a partir das
+jornadas fechadas que contam para a tabela; nada fica guardado. Nenhuma fala de
+dinheiro. `detalhe` é nulo nas por conquistar. O mesmo em
+`GET /api/minhas-ligas/{ligaId}/equipas/{equipaId}/medalhas`.
+
 ### `POST /api/ligas/{ligaId}/terminar`
 Fecha a liga. Sem corpo. `409` se já estivesse terminada. Não tem volta.
 

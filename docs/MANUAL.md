@@ -468,6 +468,25 @@ gráficos jornada a jornada (posição na geral e pontos contra a média da liga
 que se percorrem a arrastar o dedo ou a tocar numa jornada. Os treinadores da
 liga veem a mesma página.
 
+Na mesma página estão as **medalhas** da equipa nesta época. Ganham-se
+sozinhas, com as jornadas fechadas:
+
+| Medalha | Como se ganha |
+| --- | --- |
+| Vencedor de jornada | Ganhar uma jornada |
+| Em série | Ganhar 3 jornadas seguidas |
+| Sempre no pódio | 5 jornadas seguidas nos três primeiros |
+| Acima da média | 5 jornadas seguidas acima da média da liga |
+| Recorde da época | A maior pontuação numa jornada, entre todas as equipas |
+| Na frente | Estar em 1.º na geral depois de uma jornada |
+| Foguete | Subir 3 ou mais lugares na geral de uma só vez |
+| Fuga ao jantar | Estar na zona do jantar e sair dela |
+| Colher de pau | Ficar em último numa jornada (a da vergonha) |
+
+As conquistadas aparecem acesas, com a jornada em que se ganharam; as outras
+ficam apagadas, a dizer o que falta. Só contam as jornadas que contam para a
+tabela, e corrigir uma jornada pode dar ou tirar uma medalha.
+
 No telemóvel, a navegação fica numa barra em baixo: **Gerir**, **Equipa** e
 **Dívidas**.
 

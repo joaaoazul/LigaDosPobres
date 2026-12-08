@@ -161,7 +161,7 @@ public class ClassificacaoService {
         return lugares;
     }
 
-    private static boolean contaParaATabela(Liga liga, Jornada jornada) {
+    static boolean contaParaATabela(Liga liga, Jornada jornada) {
         return !jornada.iseTreino() || liga.isPontosTreinoContam();
     }
 

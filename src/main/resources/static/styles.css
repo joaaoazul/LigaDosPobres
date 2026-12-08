@@ -2083,3 +2083,58 @@ td.numero .previa { display: block; font-size: 0.75rem; }
     font-size: var(--t-min);
     margin-top: var(--e1);
 }
+
+/* ------------------------------------------------------------ medalhas --- */
+
+.medalhas h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+
+.lista-medalhas {
+    display: grid;
+    gap: 1px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--regua);
+    border: 1px solid var(--regua);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.medalha {
+    align-items: center;
+    background: #111214;
+    display: flex;
+    gap: var(--e3);
+    padding: 12px 14px;
+}
+
+.medalha div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.medalha strong { font-size: 13.5px; font-weight: 700; }
+.medalha span { color: var(--tinta-media); font-size: var(--t-micro); }
+
+.icone-medalha {
+    fill: none;
+    flex: none;
+    height: 26px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+    width: 26px;
+}
+
+/* A cor fica no ícone: dourado nas conquistadas, vermelho na da vergonha. */
+.medalha.conquistada .icone-medalha { color: #e0b04a; }
+.medalha.conquistada.vergonha .icone-medalha { color: var(--fim); }
+
+.medalha.por-conquistar strong { color: var(--tinta-media); font-weight: 600; }
+.medalha.por-conquistar span { color: var(--tinta-fraca); }
+.medalha.por-conquistar .icone-medalha { color: var(--regua-forte); }
+
+@media (max-width: 760px) {
+    .lista-medalhas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+    .lista-medalhas { grid-template-columns: minmax(0, 1fr); }
+}
