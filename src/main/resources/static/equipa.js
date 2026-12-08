@@ -375,6 +375,8 @@ function desenhar() {
             <small>${texto(n.nota)}</small>
         </div>`).join("");
 
+    $("#jantar-equipa").innerHTML = contasDoJantar(estado.jantar, EQUIPA);
+
     const temEpoca = estado.epoca.length > 0;
     $("#epoca-vazia").classList.toggle("oculto", temEpoca);
     $("#epoca-graficos").classList.toggle("oculto", !temEpoca);
@@ -417,11 +419,12 @@ function naoEncontrada() {
             return;
         }
         const base = GESTOR ? `/api/ligas/${encodeURIComponent(LIGA)}` : `/api/minhas-ligas/${encodeURIComponent(LIGA)}`;
-        const [detalhe, epoca, medalhas] = await Promise.all([
+        const [detalhe, epoca, medalhas, jantar] = await Promise.all([
             api(base),
             api(`${base}/equipas/${encodeURIComponent(EQUIPA)}/epoca`),
-            // Sem medalhas a página abre na mesma: são um extra.
-            api(`${base}/equipas/${encodeURIComponent(EQUIPA)}/medalhas`).catch(() => [])
+            // Sem medalhas nem jantar a página abre na mesma: são extras.
+            api(`${base}/equipas/${encodeURIComponent(EQUIPA)}/medalhas`).catch(() => []),
+            api(`${base}/jantar`).catch(() => null)
         ]);
         const linha = detalhe.classificacao.find((l) => l.equipaId === EQUIPA);
         if (!linha) {
@@ -432,6 +435,7 @@ function naoEncontrada() {
         estado.linha = linha;
         estado.epoca = epoca;
         estado.medalhas = medalhas;
+        estado.jantar = jantar;
         // O dinheiro, só da equipa de quem a treina.
         if (!GESTOR && (detalhe.minhasEquipas || []).includes(EQUIPA)) {
             const dividas = await api("/api/minhas-dividas").catch(() => null);

@@ -13,6 +13,8 @@ function texto(valor) {
 
 const codigo = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "");
 let liga = null;
+/* O que /jantar devolveu, para o convite saber quantas jornadas faltam. */
+let jantarPrevisto = null;
 
 function indisponivel() {
     $("#liga-nome").textContent = "Link indisponível";
@@ -32,6 +34,13 @@ function desenharClassificacao() {
         zonaJantar: liga.zonaJantar,
         badgeDesistente: () => `<span class="treinador">Desistiu</span>`
     });
+    fetch(`/api/publico/ligas/${encodeURIComponent(codigo)}/jantar`)
+        .then((resposta) => (resposta.ok ? resposta.json() : null))
+        .then((previsao) => {
+            jantarPrevisto = previsao;
+            $("#cartao-jantar").innerHTML = cartaoJantar(previsao);
+        })
+        .catch(() => { $("#cartao-jantar").innerHTML = ""; });
 }
 
 function desenharJornada() {
@@ -99,7 +108,11 @@ document.addEventListener("click", (evento) => {
     const logo = liga.temLogo ? `/api/publico/ligas/${encodeURIComponent(codigo)}/logo` : null;
     botao.disabled = true;
     const numero = Number($("#escolher-jornada").value);
-    const trabalho = botao.dataset.exportarPng === "geral"
+    const tipo = botao.dataset.exportarPng;
+    const trabalho = tipo === "convite"
+        ? exportarConvitePng(liga.nome, liga.classificacao, liga.zonaJantar, logo,
+            jantarPrevisto ? jantarPrevisto.jornadasQueFaltam : null)
+        : tipo === "geral"
         ? exportarGeralPng(liga.nome, liga.classificacao, liga.jornadas, logo, liga.zonaJantar)
         : exportarJornadaPng(liga.nome, liga.jornadas.find((j) => j.numero === numero), logo);
     trabalho.catch(() => null).finally(() => { botao.disabled = false; });

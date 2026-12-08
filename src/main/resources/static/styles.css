@@ -2283,3 +2283,27 @@ td.numero .previa { display: block; font-size: 0.75rem; }
 .estado-gravacao.pendente { color: var(--espera); }
 .estado-gravacao.ok { color: var(--ok); }
 .estado-gravacao.erro { color: var(--fim); }
+
+/* O jantar (jantar.js): quem está a caminho de o pagar. A cor fica na barra,
+   que é o gráfico; o cartão é igual aos outros. */
+.cartao-jantar h3, .contas-jantar h3 { margin: 0 0 var(--e2); font-size: var(--t-med); font-weight: 600; }
+.cartao-jantar .ajuda { margin-bottom: var(--e3); }
+.lista-jantar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e2); }
+.lista-jantar li {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) 1fr 3.2rem;
+    align-items: center;
+    gap: var(--e3);
+}
+.lista-jantar .nome-jantar { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lista-jantar .minha-equipa .nome-jantar { font-weight: 600; }
+.barra-jantar { height: 8px; background: var(--painel-alto); border-radius: var(--r); overflow: hidden; }
+.barra-jantar span { display: block; height: 100%; min-width: 2px; border-radius: var(--r); }
+.barra-jantar .alto { background: var(--fim); }
+.barra-jantar .medio { background: var(--espera); }
+.barra-jantar .baixo { background: var(--tinta-fraca); }
+.pct-jantar { font-family: var(--mono); text-align: right; font-size: var(--t-min); }
+.contas-jantar p { margin: 0; }
+.opcao-zona .campo-jornadas { width: 5rem; }
+.cabecalho-jantar { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); margin-bottom: var(--e2); }
+.cabecalho-jantar h3 { margin: 0; }

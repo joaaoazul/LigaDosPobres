@@ -84,7 +84,7 @@ class NotificacoesPushTest {
         jornadaService = new JornadaService(jornadas, new RegraDividaService(new RegraDividaRepositoryImpl()),
                 new CobrancaPeriodoService(new ClassificacaoService(), dividaService), dividaService, eventos::add);
         notificacoes = new NotificacoesPush(dividaRepository, jornadas, subscricoes, enviador,
-                TransactionOperations.withoutTransaction());
+                TransactionOperations.withoutTransaction(), new JantarService(new ClassificacaoService()));
 
         gestor = new Gestor(UUID.randomUUID(), "gestora@exemplo.pt", "hash", "Marta");
         liga = new Liga(UUID.randomUUID(), "Liga do Bairro", 10, EstadoLiga.ATIVA, gestor);
@@ -221,6 +221,38 @@ class NotificacoesPushTest {
         assertTrue(paraRui.contains("Alfa ficou em 1.º, com 3 pontos."), paraRui);
         assertTrue(paraAna.contains("Beta ficou em 2.º, com 1 ponto."), paraAna);
         assertTrue(paraAna.contains("Liga do Bairro: Treino 1 fechada"), paraAna);
+    }
+
+    @Test
+    void quemEntraNaZonaDoJantarFicaASaberNaMesmaNotificacao() {
+        Equipa c = equipa("C", null);
+        Equipa d = equipa("D", null);
+        Equipa e = equipa("E", null);
+        Equipa f = equipa("F", null);
+        Jornada primeira = jornadaService.abrirJornada(liga);
+        int pontos = 6;
+        for (Equipa equipa : List.of(alfa, beta, c, d, e, f)) {
+            jornadaService.inserirResultado(primeira, equipa, pontos--);
+        }
+        jornadaService.fecharJornada(primeira);
+        depoisDoCommit();
+        enviador.enviadas.clear();
+
+        // Alfa (6) faz 0 e cai para a zona: fica com 6, atrás de todos menos ninguém.
+        Jornada segunda = jornadaService.abrirJornada(liga);
+        jornadaService.inserirResultado(segunda, alfa, 0);
+        jornadaService.inserirResultado(segunda, beta, 10);
+        jornadaService.inserirResultado(segunda, c, 9);
+        jornadaService.inserirResultado(segunda, d, 8);
+        jornadaService.inserirResultado(segunda, e, 7);
+        jornadaService.inserirResultado(segunda, f, 6);
+        jornadaService.fecharJornada(segunda);
+        depoisDoCommit();
+
+        assertEquals(1, enviador.enviadas.size());
+        String json = enviador.enviadas.getFirst().json();
+        assertTrue(json.contains("entraste na zona do jantar"), json);
+        assertTrue(json.contains("Alfa ficou em 6.º, com 0 pontos."), json);
     }
 
     @Test

@@ -362,3 +362,157 @@ function exportarJornadaPng(nomeLiga, jornada, logoUrl) {
         ficheiro: `${nomeLiga} jornada ${jornada.numero}`
     });
 }
+
+/* O convite do jantar: "Este jantar é oferecido por" e as equipas da zona em
+   grande, com o pódio por baixo a agradecer. Para o grupo da liga, a meio da
+   época ("se acabasse hoje") ou no fim (o veredicto).
+
+   Recebe as linhas da classificação como cada página as tem (as mesmas da
+   tabela e do exportarGeralPng) e as jornadas que faltam, se se souberem
+   (ver JantarService): 0 é época acabada, null é não se sabe. */
+async function exportarConvitePng(nomeLiga, classificacao, zonaJantar, logoUrl, faltam) {
+    if (document.fonts) {
+        await Promise.all([
+            document.fonts.load('700 64px "Outfit"'),
+            document.fonts.load('500 30px "Outfit"'),
+            document.fonts.load('700 30px "JetBrains Mono"')
+        ]).catch(() => null);
+    }
+    const logo = await pngCarregarImagem(logoUrl);
+    const lugares = lugaresDaClassificacao(classificacao, zonaJantar || 0);
+    const pagam = classificacao.filter((_, i) => lugares[i].naZona);
+    const podio = classificacao.filter((_, i) => lugares[i].medalha);
+    if (!pagam.length) {
+        throw new Error("Sem zona do jantar nesta liga.");
+    }
+
+    const largura = PNG_LARGURA;
+    const altura = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = largura;
+    canvas.height = altura;
+    const ctx = canvas.getContext("2d");
+    const letra = (peso, tamanho) => `${peso} ${tamanho}px "Outfit", system-ui, sans-serif`;
+    const mono = (peso, tamanho) => `${peso} ${tamanho}px "JetBrains Mono", ui-monospace, monospace`;
+    const centro = largura / 2;
+    const util = largura - 2 * PNG_MARGEM;
+
+    ctx.fillStyle = PNG_CORES.fundo;
+    ctx.fillRect(0, 0, largura, altura);
+    // Uma moldura fina, de menu de restaurante.
+    ctx.strokeStyle = PNG_CORES.regua;
+    ctx.lineWidth = 2;
+    pngRetangulo(ctx, 32, 32, largura - 64, altura - 64, 14);
+    ctx.stroke();
+
+    // A liga, em cima e ao centro.
+    let y = 96;
+    const ladoLogo = 72;
+    if (logo) {
+        const escala = Math.min(ladoLogo / logo.width, ladoLogo / logo.height);
+        ctx.drawImage(logo, centro - logo.width * escala / 2, y, logo.width * escala, logo.height * escala);
+    } else {
+        pngEmblema(ctx, centro, y + ladoLogo / 2, 28);
+    }
+    y += ladoLogo + 52;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = PNG_CORES.media;
+    ctx.font = letra(600, 30);
+    ctx.fillText(pngCaber(ctx, nomeLiga, util), centro, y);
+
+    // O prato e os talheres.
+    y += 70;
+    const prato = y + 70;
+    ctx.strokeStyle = PNG_CORES.sinal;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(centro, prato, 62, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(centro, prato, 42, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    // garfo
+    ctx.moveTo(centro - 100, prato - 50); ctx.lineTo(centro - 100, prato + 60);
+    for (const dx of [-12, 0, 12]) {
+        ctx.moveTo(centro - 100 + dx, prato - 60); ctx.lineTo(centro - 100 + dx, prato - 30);
+    }
+    ctx.moveTo(centro - 112, prato - 30); ctx.lineTo(centro - 88, prato - 30);
+    // faca
+    ctx.moveTo(centro + 100, prato - 60); ctx.lineTo(centro + 100, prato + 60);
+    ctx.moveTo(centro + 100, prato - 60); ctx.quadraticCurveTo(centro + 118, prato - 30, centro + 100, prato);
+    ctx.stroke();
+    ctx.lineCap = "butt";
+
+    // O título.
+    y = prato + 140;
+    ctx.fillStyle = PNG_CORES.sinal;
+    ctx.font = letra(700, 26);
+    ctx.fillText("CONVITE", centro, y);
+    y += 62;
+    ctx.fillStyle = PNG_CORES.tinta;
+    ctx.font = letra(700, 50);
+    ctx.fillText("Este jantar é oferecido por", centro, y);
+
+    // Quem paga, em grande.
+    y += 40;
+    const tamanhoNome = pagam.length > 2 ? 64 : 72;
+    for (const linha of pagam) {
+        y += tamanhoNome + 26;
+        ctx.fillStyle = PNG_CORES.zona;
+        ctx.font = letra(700, tamanhoNome);
+        ctx.fillText(pngCaber(ctx, linha.equipa, util - 40), centro, y);
+    }
+
+    // A nota: se a época acabou ou se é "se acabasse hoje".
+    y += 64;
+    ctx.fillStyle = PNG_CORES.fraca;
+    ctx.font = letra(500, 26);
+    const nota = faltam === 0 ? "Época acabada. Bom apetite."
+        : faltam ? `Se a época acabasse hoje · faltam ${faltam === 1 ? "1 jornada" : `${faltam} jornadas`}`
+            : "Se a época acabasse hoje";
+    ctx.fillText(nota, centro, y);
+
+    // O pódio, a agradecer.
+    y += 92;
+    ctx.fillStyle = PNG_CORES.media;
+    ctx.font = letra(600, 24);
+    ctx.fillText("Com os agradecimentos de", centro, y);
+    y += 30;
+    const coluna = util / Math.max(podio.length, 1);
+    podio.forEach((linha, i) => {
+        const x = PNG_MARGEM + coluna * i + coluna / 2;
+        const medalha = lugares[classificacao.indexOf(linha)].medalha;
+        ctx.fillStyle = PNG_CORES[medalha] || PNG_CORES.media;
+        pngRetangulo(ctx, x - 24, y + 10, 48, 48, 8);
+        ctx.fill();
+        ctx.fillStyle = PNG_CORES.fundo;
+        ctx.font = mono(700, 24);
+        ctx.fillText(String(i + 1), x, y + 43);
+        ctx.fillStyle = PNG_CORES.tinta;
+        ctx.font = letra(600, 28);
+        ctx.fillText(pngCaber(ctx, linha.equipa, coluna - 24), x, y + 100);
+    });
+
+    // Rodapé.
+    const data = new Date().toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" });
+    ctx.fillStyle = PNG_CORES.fraca;
+    ctx.font = letra(500, 20);
+    ctx.fillText(`Quota · ${data}`, centro, altura - 64);
+    ctx.textAlign = "left";
+
+    const blob = await new Promise((resolver) => canvas.toBlob(resolver, "image/png"));
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${pngNomeFicheiro(`${nomeLiga} convite jantar`)}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    return blob;
+}

@@ -68,18 +68,22 @@ public class NotificacoesPush {
     private final SubscricaoPushRepository subscricoes;
     private final EnviadorPush enviador;
     private final TransactionOperations transacao;
+    private final JantarService jantarService;
     private final ObjectMapper json = new ObjectMapper();
 
     @Autowired
     public NotificacoesPush(DividaRepository dividaRepository, JornadaRepository jornadaRepository,
                             SubscricaoPushRepository subscricoes, EnviadorPush enviador,
-                            PlatformTransactionManager transacoes) {
-        this(dividaRepository, jornadaRepository, subscricoes, enviador, new TransactionTemplate(transacoes));
+                            PlatformTransactionManager transacoes, JantarService jantarService) {
+        this(dividaRepository, jornadaRepository, subscricoes, enviador, new TransactionTemplate(transacoes),
+                jantarService);
     }
 
     /** Para os testes: sem transações a sério. */
     NotificacoesPush(DividaRepository dividaRepository, JornadaRepository jornadaRepository,
-                     SubscricaoPushRepository subscricoes, EnviadorPush enviador, TransactionOperations transacao) {
+                     SubscricaoPushRepository subscricoes, EnviadorPush enviador, TransactionOperations transacao,
+                     JantarService jantarService) {
+        this.jantarService = jantarService;
         this.dividaRepository = dividaRepository;
         this.jornadaRepository = jornadaRepository;
         this.subscricoes = subscricoes;
@@ -211,17 +215,30 @@ public class NotificacoesPush {
         Liga liga = jornada.getLiga();
         String nomeJornada = (jornada.getTipoJornada() == EstadoJornadaTreino.TREINO ? "Treino " : "Jornada ")
                 + jornada.getNumJornada();
+        // Quem entrou ou saiu da zona do jantar com esta jornada leva isso na
+        // mesma notificação: duas seguidas para a mesma jornada era ruído.
+        Map<UUID, Integer> jantar = jantarService == null ? Map.of() : jantarService.mudancasDeZona(liga, jornada);
         List<Notificacao> notificacoes = new ArrayList<>();
         for (ResultadoJornada resultado : jornada.getResultadoJ()) {
             Equipa equipa = resultado.getEquipa();
             if (equipa.getEstado() != EstadoEquipa.ATIVA) {
                 continue;
             }
+            Integer mudanca = jantar.get(equipa.getId());
+            String titulo = liga.getNome() + ": " + nomeJornada + " fechada";
+            String texto = equipa.getNome() + " ficou em " + resultado.getPosicao() + ".º, com "
+                    + resultado.getPontuacao() + (resultado.getPontuacao() == 1 ? " ponto." : " pontos.");
+            if (mudanca != null && mudanca > 0) {
+                titulo = liga.getNome() + ": entraste na zona do jantar 🍽️";
+                texto += " Na geral, está agora entre os que pagam o jantar.";
+            } else if (mudanca != null && mudanca < 0) {
+                titulo = liga.getNome() + ": fugiste do jantar! 🏃";
+                texto += " Na geral, saiu da zona do jantar.";
+            }
+            String tituloFinal = titulo;
+            String textoFinal = texto;
             contaDoTreinador(equipa).ifPresent(conta -> notificacoes.add(new Notificacao(conta.getId(),
-                    liga.getNome() + ": " + nomeJornada + " fechada",
-                    equipa.getNome() + " ficou em " + resultado.getPosicao() + ".º, com "
-                            + resultado.getPontuacao() + (resultado.getPontuacao() == 1 ? " ponto." : " pontos."),
-                    "/minhas-ligas.html", "jornada-" + liga.getId())));
+                    tituloFinal, textoFinal, "/minhas-ligas.html", "jornada-" + liga.getId())));
         }
         return notificacoes;
     }

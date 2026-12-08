@@ -368,6 +368,20 @@ function desenharClassificacao(classificacao) {
             badgeDesistente: (linha) => badgeEstado(linha.estado),
             ligarEquipa: (linha) => `/equipa.html?liga=${estado.detalhe.liga.id}&equipa=${linha.equipaId}`
         })}`;
+    desenharJantar();
+}
+
+/* O cartão do jantar, pedido à parte (ver o do gestor, em app.js). */
+function desenharJantar() {
+    const ligaId = estado.detalhe.liga.id;
+    api(`/api/minhas-ligas/${ligaId}/jantar`)
+        .then((previsao) => {
+            if (estado.detalhe && estado.detalhe.liga.id === ligaId) {
+                estado.jantar = previsao;
+                $("#cartao-jantar").innerHTML = cartaoJantar(previsao, { minhas: estado.detalhe.minhasEquipas });
+            }
+        })
+        .catch(() => { $("#cartao-jantar").innerHTML = ""; });
 }
 
 function desenharEquipas(equipas) {
@@ -570,7 +584,11 @@ document.addEventListener("click", (evento) => {
     }
     const detalhe = estado.detalhe;
     botao.disabled = true;
-    const trabalho = botao.dataset.exportarPng === "geral"
+    const tipo = botao.dataset.exportarPng;
+    const trabalho = tipo === "convite"
+        ? exportarConvitePng(detalhe.liga.nome, detalhe.classificacao, detalhe.liga.zonaJantar, null,
+            estado.jantar ? estado.jantar.jornadasQueFaltam : null)
+        : tipo === "geral"
         ? exportarGeralPng(detalhe.liga.nome, detalhe.classificacao, detalhe.jornadas, null, detalhe.liga.zonaJantar)
         : exportarJornadaPng(detalhe.liga.nome, detalhe.jornadas.find((j) => j.id === estado.jornadaId), null);
     trabalho

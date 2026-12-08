@@ -83,6 +83,7 @@ public class LigaController {
     private final EpocaService epocaService;
     private final MedalhasService medalhasService;
     private final RivalidadeService rivalidadeService;
+    private final com.ligarecord.service.JantarService jantarService;
 
     public LigaController(LigaService ligaService,
                           ClassificacaoService classificacaoService,
@@ -95,7 +96,9 @@ public class LigaController {
                           ConviteTreinadorService conviteTreinadorService,
                           EpocaService epocaService,
                           MedalhasService medalhasService,
-                          RivalidadeService rivalidadeService) {
+                          RivalidadeService rivalidadeService,
+                          com.ligarecord.service.JantarService jantarService) {
+        this.jantarService = jantarService;
         this.ligaService = ligaService;
         this.classificacaoService = classificacaoService;
         this.dividaService = dividaService;
@@ -178,6 +181,14 @@ public class LigaController {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Equipa não encontrada."));
     }
 
+    /** Quem está a caminho de pagar o jantar. Ver {@link com.ligarecord.service.JantarService}. */
+    @GetMapping("/{ligaId}/jantar")
+    @Transactional(readOnly = true)
+    public com.ligarecord.service.JantarService.Previsao jantar(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                                                 @PathVariable UUID ligaId) {
+        return jantarService.previsao(liga(autenticado, ligaId));
+    }
+
     /** As medalhas de uma equipa da liga. Ver {@link MedalhasService}. */
     @GetMapping("/{ligaId}/equipas/{equipaId}/medalhas")
     @Transactional(readOnly = true)
@@ -229,7 +240,11 @@ public class LigaController {
         if (pedido.zonaJantar() != null) {
             liga.setZonaJantar(pedido.zonaJantar());
         }
-        if (pedido.pontosTreinoContam() != null || pedido.avisosEmail() != null || pedido.zonaJantar() != null) {
+        if (pedido.jornadasOficiais() != null) {
+            liga.setJornadasOficiais(pedido.jornadasOficiais() == 0 ? null : pedido.jornadasOficiais());
+        }
+        if (pedido.pontosTreinoContam() != null || pedido.avisosEmail() != null || pedido.zonaJantar() != null
+                || pedido.jornadasOficiais() != null) {
             ligaRepository.guardarLiga(liga);
         }
         return LigaDto.de(liga);

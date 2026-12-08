@@ -110,6 +110,7 @@ public class SecurityConfig {
                     // script dela também, porque quem o abre não tem conta.
                     .requestMatchers(HttpMethod.GET, "/l/*", "/api/publico/ligas/*",
                                      "/api/publico/ligas/*/logo", "/api/publico/ligas/*/rivalidade",
+                                     "/api/publico/ligas/*/jantar", "/jantar.js",
                                      "/publica.js", "/classificacao.js", "/exportar-png.js",
                                      "/rivalidade.js").permitAll()
                     // A administração é a única zona com autorização por papel;

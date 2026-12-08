@@ -9,6 +9,10 @@ package com.ligarecord.web.dto;
  *
  * <p>{@code zonaJantar}: quantas equipas ficam por baixo da barra "Estes pagam
  * o jantar todo" (0, 2 ou 3).
+ *
+ * <p>{@code jornadasOficiais}: quantas jornadas oficiais tem a época (1 a
+ * 100), ou 0 para deixar de dizer.
  */
-public record AlterarLigaRequest(Boolean pontosTreinoContam, Boolean avisosEmail, Integer zonaJantar) {
+public record AlterarLigaRequest(Boolean pontosTreinoContam, Boolean avisosEmail, Integer zonaJantar,
+                                 Integer jornadasOficiais) {
 }
