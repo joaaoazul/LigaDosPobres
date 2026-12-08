@@ -82,14 +82,16 @@ já tens. Se ainda não tinhas sessão, entra primeiro e volta a abrir o link.
 
 A partir daí, a mesma conta gere as tuas ligas e mostra as equipas que treinas.
 
-(O caminho antigo continua a existir: em **Password**, na secção **Ligar convite
-de treinador**, colando o código à mão.)
+(O caminho antigo continua a existir: na página da tua conta, que abres ao
+carregar no teu nome no canto do topo, na secção **Ligar convite de
+treinador**, colando o código à mão.)
 
-![Página Password com os campos de mudar password e, abaixo, ligar convite de treinador](screenshots/ligar-convite.jpg)
+![Página da conta com os campos de mudar password e, abaixo, ligar convite de treinador](screenshots/ligar-convite.jpg)
 
 ### 2.4 Mudar a password
 
-Em **Password**. Tens de saber a password actual. Depois de mudares, a sessão
+Na página da tua conta: carrega no teu nome, no canto do topo. Tens de saber
+a password actual. Depois de mudares, a sessão
 termina e voltas a entrar com a nova, em todos os sítios onde estavas.
 
 ### 2.5 Se te esqueceste da password
@@ -606,12 +608,13 @@ bloco e os lembretes levam o IBAN, o MB Way e a nota.
 **Quando um treinador diz que pagou.** Com o visto ligado, recebes tu um email
 quando um treinador carrega em **Já paguei**, com a equipa e o valor. Um email
 por aviso: carregar várias vezes seguidas não manda mais. Desligas estes
-emails com o mesmo visto da liga, ou na tua página **Password**.
+emails com o mesmo visto da liga, ou na página da tua conta
+(o teu nome, no topo).
 
 **Quem recebe.** Só o treinador que já entrou na aplicação com o convite da
 equipa, e para o email **da conta dele**, não o que escreveste no convite. Uma
 equipa sem treinador ligado não recebe avisos. Cada treinador pode desligar os
-avisos na sua página **Password** (a página da conta), e tu não os consegues
+avisos na página da conta dele, e tu não os consegues
 voltar a ligar por ele.
 
 > Os emails saem um a um, pouco depois de o bloco ser lançado, e não atrasam o
@@ -622,7 +625,7 @@ voltar a ligar por ele.
 
 ## 8. Se treinas uma equipa
 
-Duas páginas no topo da aplicação:
+Duas páginas na navegação do topo, ao lado de **Ligas que giro**:
 
 **As minhas ligas.** A classificação e as jornadas das ligas onde treinas.
 Só de leitura, não alteras nada. Vês também o pote da liga, que é um valor do

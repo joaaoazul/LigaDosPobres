@@ -16,7 +16,7 @@ tua equipa deve, mas não alteras nada. A única coisa que podes fazer é avisar
 o gestor de que já pagaste. Quem cria jornadas, insere
 pontuações e marca pagamentos é sempre o gestor da liga.
 
-Duas páginas, no topo da aplicação:
+Duas páginas, na navegação do topo (a que estás a ver fica sublinhada):
 
 **As minhas ligas.** A classificação e as jornadas de cada liga onde treinas
 uma equipa. Vês também o pote da liga (quanto já entrou no total), mas não
@@ -62,7 +62,7 @@ pode mandar um lembrete de quem tem coisas por pagar, no máximo uma vez por dia
 Os emails vão para o email com que entras na aplicação.
 
 Para deixares de os receber, tira o visto em **Avisos por email**, na página
-**Password** (a página da tua conta). Vale para todas as ligas onde treinas, e
+da tua conta (carrega no teu nome, no canto do topo). Vale para todas as ligas onde treinas, e
 só tu o podes voltar a ligar.
 
 ![Página As minhas ligas, com a classificação da liga onde treinas](screenshots/minhas-ligas.jpg)
@@ -106,12 +106,12 @@ logins. Duas formas de ligar o convite novo à conta que já tens:
   tens conta e mostra **Aceitar com a minha conta** em vez do formulário de
   registo. Se ainda não tinhas sessão aberta, entra primeiro (secção 2.3) e
   volta a abrir o mesmo link.
-- Ou vai a **Password**, na secção **Ligar convite de treinador**, e cola lá
+- Ou vai à página da tua conta (o teu nome, no topo), na secção **Ligar convite de treinador**, e cola lá
   o código à mão.
 
 ![Página do convite com sessão já iniciada, a mostrar o botão Aceitar com a minha conta](screenshots/aceitar-com-conta.jpg)
 
-![Secção Ligar convite de treinador, na página Password](screenshots/ligar-convite.jpg)
+![Secção Ligar convite de treinador, na página da conta](screenshots/ligar-convite.jpg)
 
 Se abrires o link sem sessão e tentares criar conta com um email que já está
 registado, a aplicação recusa com **"Já existe uma conta com este email."** —
@@ -126,7 +126,8 @@ um link que serve uma vez e expira ao fim de uma hora.
 
 ### 2.4 Mudar a password
 
-Em **Password**. Tens de saber a password actual. Depois de mudares, a sessão
+Na página da tua conta: carrega no teu nome, no canto do topo. Tens de saber
+a password actual. Depois de mudares, a sessão
 termina em todos os sítios onde estavas com ela aberta, e voltas a entrar com
 a nova.
 

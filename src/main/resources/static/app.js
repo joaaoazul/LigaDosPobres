@@ -170,6 +170,14 @@ function plural(n, singular, pluralForma) {
     return `${n} ${n === 1 ? singular : pluralForma}`;
 }
 
+/* O estado vem do servidor em versais (ATIVA, FECHADA); na etiqueta lê-se
+   como uma palavra normal, "Ativa", "Fechada". */
+function nomeEstado(estadoTexto) {
+    const nomes = { SEM_DIVIDA: "Sem dívida" };
+    const s = String(estadoTexto || "");
+    return nomes[s] || s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
+}
+
 function badgeEstado(estadoTexto) {
     const cores = {
         ATIVA: "verde",
@@ -183,8 +191,7 @@ function badgeEstado(estadoTexto) {
         PENDENTE: "amarelo",
         RESOLVIDA: "verde"
     };
-    const nomes = { SEM_DIVIDA: "Sem dívida" };
-    return `<span class="badge ${cores[estadoTexto] || ""}">${texto(nomes[estadoTexto] || estadoTexto)}</span>`;
+    return `<span class="badge ${cores[estadoTexto] || ""}">${texto(nomeEstado(estadoTexto))}</span>`;
 }
 
 /* "8/12", para as marcas de "diz que pagou". */

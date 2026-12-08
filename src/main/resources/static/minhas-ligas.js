@@ -98,6 +98,14 @@ function desenharPote(pote) {
         </div>`;
 }
 
+/* O estado vem do servidor em versais (ATIVA, FECHADA); na etiqueta lê-se
+   como uma palavra normal, "Ativa", "Fechada". */
+function nomeEstado(estadoTexto) {
+    const nomes = { SEM_DIVIDA: "Sem dívida" };
+    const s = String(estadoTexto || "");
+    return nomes[s] || s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
+}
+
 function badgeEstado(estadoTexto) {
     const cores = {
         ATIVA: "verde",
@@ -109,7 +117,7 @@ function badgeEstado(estadoTexto) {
         TREINO: "amarelo",
         OFICIAL: "azul"
     };
-    return `<span class="badge ${cores[estadoTexto] || ""}">${texto(estadoTexto)}</span>`;
+    return `<span class="badge ${cores[estadoTexto] || ""}">${texto(nomeEstado(estadoTexto))}</span>`;
 }
 
 /* ------------------------------------------------------------- carregar --- */

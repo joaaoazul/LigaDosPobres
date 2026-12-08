@@ -473,19 +473,31 @@ aberta, oferece criar conta ou juntar a equipa à conta que já existe.
 ### Folha de estilos
 
 Tema escuro, com um sistema de tokens no topo do `styles.css` (cores, escala
-tipográfica, sete valores de espaçamento). Um só tipo de letra, a Outfit,
-alojada na própria aplicação (`static/fontes/`) para a CSP poder continuar a
-ser `default-src 'self'`.
+tipográfica, sete valores de espaçamento). Dois tipos de letra, ambos
+alojados na própria aplicação (`static/fontes/`) para a CSP poder continuar a
+ser `default-src 'self'`: a Outfit para o texto e a JetBrains Mono (`--mono`)
+para os números (posições, pontos, dinheiro). A mono é a fonte variável
+cortada com `fontTools.subset` ao latim e aos sinais dos números (€, setas,
+sinal de menos), com todos os pesos em 18 KB:
 
-Aqui esteve o par Archivo + Archivo Narrow e a hierarquia fazia-se com duas
-larguras. A Outfit tem uma largura só, por isso o que separa um rótulo de uma
-frase passou a ser o tamanho, as versaletes e o espaçamento entre letras. Como
-é geométrica e mais larga em maiúsculas, todo o `letter-spacing` dos rótulos foi
-encolhido cerca de um terço: manter o que a Narrow levava punha as etiquetas a
-rebentar as colunas.
+```
+python -m fontTools.subset "JetBrainsMono[wght].ttf" --flavor=woff2   --unicodes="U+0020-007E,U+00A0-00FF,U+2013,U+2014,U+2018-201E,U+2022,U+2026,U+2212,U+20AC,U+25B2,U+25BC"   --layout-features='tnum,zero,kern' --output-file=jetbrains-mono.woff2
+```
+
+Desde o redesenho de dezembro de 2026 não há rótulos em versais nem faixas
+de cor na lateral ou no topo de cartões, alertas e listas: a escolha numa
+lista marca-se com o fundo e a régua à volta. O topo das páginas com sessão
+é o mesmo nas quatro (`index`, `minhas-ligas`, `minhas-dividas`, `admin`): a
+navegação em texto com `aria-current="page"` na página aberta, e o nome, que
+leva a `conta.html`.
+
+Aqui esteve o par Archivo + Archivo Narrow e, depois, rótulos em versais com
+espaçamento entre letras. O que separa um rótulo de uma frase é agora só o
+tamanho, o peso e a cor.
 
 Há **um só acento**, o laranja `--sinal`, e usa-se apenas onde carrega
-informação: o líder da classificação, o separador activo e o foco do teclado.
+informação: o líder da classificação, o separador activo, a página aberta na navegação
+do topo, o botão principal e o foco do teclado.
 Não o uses para mais nada, ou deixa de querer dizer alguma coisa. Para estados
 há cores próprias: `--ok` verde, `--espera` âmbar, `--fim` vermelho, `--frio`
 azul.

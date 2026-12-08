@@ -64,9 +64,19 @@ function data(valor) {
     return valor ? new Date(valor).toLocaleDateString("pt-PT") : "&ndash;";
 }
 
-/* O CSS põe estas etiquetas em maiúsculas, mas a maiúscula tem de vir do
-   texto certo: "NAO" sem til era a única palavra mal escrita da aplicação, e
-   ATIVO e DESATIVADO eram as únicas etiquetas de estado sem cor nenhuma. */
+/* Os estados vêm do servidor em versais (USADO, DISPONIVEL) e leem-se como
+   palavras normais: "Usado", "Disponível". As que já vêm escritas ("Em
+   teste", "Não") ficam como estão. ATIVO e DESATIVADO eram as únicas
+   etiquetas de estado sem cor nenhuma. */
+const NOMES_ESTADO = { DISPONIVEL: "Disponível", ADMIN: "Admin" };
+function nomeEstado(estadoTexto) {
+    const s = String(estadoTexto || "");
+    if (NOMES_ESTADO[s]) {
+        return NOMES_ESTADO[s];
+    }
+    return s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s;
+}
+
 function badge(estadoTexto) {
     const cores = {
         DISPONIVEL: "verde", USADO: "azul", REVOGADO: "vermelho",
@@ -75,7 +85,7 @@ function badge(estadoTexto) {
         Sim: "verde", "Não": "vermelho",
         "Em teste": "amarelo", "Com licença": "verde", "Expirada": "vermelho"
     };
-    return `<span class="badge ${cores[estadoTexto] ?? ""}">${texto(estadoTexto)}</span>`;
+    return `<span class="badge ${cores[estadoTexto] ?? ""}">${texto(nomeEstado(estadoTexto))}</span>`;
 }
 
 /* g.podeCriarLigas=false ou g.papel="ADMIN": a licença não se aplica a essas

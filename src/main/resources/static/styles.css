@@ -18,6 +18,9 @@
    pedidos a terceiros: assim a Content-Security-Policy pode continuar a
    ser default-src 'self' sem abrir excepções para tipos de letra.
    Outfit, Smartsheet Inc., licença SIL Open Font 1.1.
+   JetBrains Mono, JetBrains s.r.o., licença SIL Open Font 1.1. Só nos
+   números: a fonte variável cortada ao latim e aos sinais de que eles
+   precisam (€, setas, sinal de menos), com todos os pesos em 18 KB.
    ========================================================================= */
 
 /* Um ficheiro por sub-conjunto, como o Google Fonts os serve. O latin chega
@@ -43,6 +46,14 @@
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
                    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
                    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+    src: url("fontes/jetbrains-mono.woff2") format("woff2");
 }
 
 :root {
@@ -77,7 +88,7 @@
     --frio: #5b9dd9;
 
     /* --- escala tipográfica --- */
-    --t-micro: 11px;
+    --t-micro: 12px;
     --t-min: 12.5px;
     --t-corpo: 14.5px;
     --t-med: 16px;
@@ -99,6 +110,15 @@
     --r-g: 5px;
 
     --pad-x: var(--e6);
+
+    /* --- os números: posições, pontos, dinheiro, datas. Em mono, alinham
+           em coluna sem truques e leem-se como um marcador. --- */
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+    /* --- o pódio. Só para os três primeiros da classificação. --- */
+    --ouro: #e8b931;
+    --prata: #c3c8cf;
+    --bronze: #c98a52;
 }
 
 @media (max-width: 900px) {
@@ -126,18 +146,9 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* A régua de sinal no topo do ecrã. É a única coisa gritada na página
-   inteira, e é por isso que se ouve. */
-body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--sinal);
-    z-index: 10;
-}
+/* Havia aqui uma régua laranja de 2px colada ao topo do ecrã. Saiu com o
+   redesenho: o laranja fica para o que se carrega e para a página onde se
+   está, e uma faixa de cor por cima de tudo não dizia nada. */
 
 h1, h2, h3 {
     margin: 0;
@@ -148,6 +159,7 @@ h1, h2, h3 {
 /* Tudo o que é número alinha em coluna. Uma tabela cujos algarismos dançam
    não se lê, compara-se mal, e parece amadora. */
 .numero, .posicao, .pos, .pts, .codigo, td.numero, th.numero {
+    font-family: var(--mono);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
 }
@@ -163,33 +175,80 @@ h1, h2, h3 {
 .topo {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--e4);
+    gap: var(--e2) var(--e6);
     flex-wrap: wrap;
-    background: var(--painel);
+    background: var(--ground);
     border-bottom: 1px solid var(--regua);
-    padding: var(--e4) var(--pad-x);
+    padding: 0 var(--pad-x);
+    min-height: 58px;
 }
 
 .marca {
     display: flex;
     align-items: center;
-    gap: var(--e3);
+    gap: var(--e2);
+    color: var(--tinta);
+    text-decoration: none;
+    flex: none;
 }
 
 .marca h1 {
     font-family: "Outfit", sans-serif;
-    font-size: var(--t-titulo);
+    font-size: 19px;
     font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    letter-spacing: -0.01em;
 }
 
-.marca p {
-    margin: 1px 0 0;
-    color: var(--tinta-fraca);
-    font-size: var(--t-min);
+/* O nome da página onde se está, para quem ouve a página em vez de a ver:
+   no ecrã já o diz o separador sublinhado da navegação. */
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
 }
+
+/* A navegação e a sessão, que no index.html só aparecem depois de se saber
+   quem entrou. */
+.barra-sessao {
+    display: flex;
+    align-items: center;
+    gap: var(--e5);
+    flex: 1;
+    min-width: 0;
+}
+
+.barra-sessao.oculto { display: none; }
+
+.nav-topo {
+    display: flex;
+    gap: var(--e1);
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.nav-topo a {
+    color: var(--tinta-media);
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 18px var(--e3) 16px;
+    border-bottom: 2px solid transparent;
+    transition: color 0.12s ease;
+}
+
+.nav-topo a:hover { color: var(--tinta); }
+
+.nav-topo a[aria-current="page"] {
+    color: var(--tinta);
+    border-bottom-color: var(--sinal);
+}
+
+.nav-topo a.oculto { display: none; }
 
 /* A marca do produto: um emblema vetorial próprio — um anel com um arco no
    acento laranja, o "quinhão" que dá nome à Quota. Desenhado, não um emoji, e
@@ -209,8 +268,7 @@ h1, h2, h3 {
     margin: 0;
     color: var(--tinta-media);
     font-family: "Outfit", sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 0.13em;
+    letter-spacing: 0;
     font-size: var(--t-min);
 }
 
@@ -228,21 +286,42 @@ h1, h2, h3 {
     opacity: 0.3;
 }
 
-/* Cinco atalhos e um nome não cabem na largura de um telemóvel. Sem quebra de
-   linha ficavam a transbordar para fora do ecrã: a 390px o "Sair" caía a 90px
-   de distância da margem direita, fora de alcance, e a página passava a rolar
-   na horizontal. Quebram para a linha de baixo e ficam todos à mão. */
 .sessao {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: var(--e2) var(--e3);
-    justify-content: flex-end;
+    gap: var(--e4);
+    flex: none;
 }
 
-.sessao span {
+#gestor-nome {
     color: var(--tinta-media);
     font-size: var(--t-min);
+    text-decoration: none;
+    max-width: 18ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#gestor-nome:hover { color: var(--tinta); text-decoration: underline; }
+
+/* No telemóvel a navegação desce para uma segunda linha, a toda a largura, e
+   rola de lado se não couber: quatro atalhos e um nome não cabem em 390px, e
+   partidos em várias linhas empurravam a página para baixo. */
+@media (max-width: 760px) {
+    .topo { padding: var(--e2) 0 0 var(--pad-x); }
+    .barra-sessao { display: contents; }
+    .sessao { margin-left: auto; padding-right: var(--pad-x); }
+    .nav-topo {
+        order: 3;
+        /* 100% é a caixa de conteúdo do topo, que já leva a margem da
+           esquerda; somada, a régua de cima vai de ponta a ponta. */
+        flex-basis: calc(100% + var(--pad-x));
+        margin-left: calc(-1 * var(--pad-x));
+        padding: 0 var(--pad-x);
+        border-top: 1px solid var(--regua);
+    }
+    .nav-topo a { padding: 12px var(--e2) 10px; font-size: 14px; }
 }
 
 /* -------------------------------------------------------------- layout --- */
@@ -293,8 +372,7 @@ h1, h2, h3 {
     font-family: "Outfit", sans-serif;
     font-size: var(--t-micro);
     font-weight: 700;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--tinta-fraca);
     margin-bottom: var(--e3);
 }
@@ -312,8 +390,7 @@ h1, h2, h3 {
     font-family: "Outfit", sans-serif;
     font-size: var(--t-micro);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--tinta-media);
     margin-top: var(--e2);
 }
@@ -470,8 +547,7 @@ input:-webkit-autofill:focus {
 .cartao-liga {
     background: transparent;
     border: 1px solid transparent;
-    border-left: 2px solid var(--regua);
-    border-radius: 0 var(--r) var(--r) 0;
+    border-radius: var(--r);
     cursor: pointer;
     padding: var(--e2) var(--e3);
     text-align: left;
@@ -482,14 +558,13 @@ input:-webkit-autofill:focus {
     transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
-.cartao-liga:hover {
-    background: var(--painel-alto);
-    border-left-color: var(--tinta-fraca);
-}
+.cartao-liga:hover { background: var(--painel-alto); }
 
+/* A escolhida distingue-se pela caixa inteira, não por uma faixa de cor ao
+   lado: fundo mais claro e a régua forte à volta. */
 .cartao-liga.selecionado {
     background: var(--painel-alto);
-    border-left-color: var(--sinal);
+    border-color: var(--regua-forte);
 }
 
 .cartao-liga strong {
@@ -613,13 +688,12 @@ input:-webkit-autofill:focus {
     font-family: "Outfit", sans-serif;
     font-size: var(--t-micro);
     font-weight: 700;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--tinta-fraca);
 }
 
 .valor-pote strong {
-    font-family: "Outfit", sans-serif;
+    font-family: var(--mono);
     font-size: var(--t-grande);
     font-weight: 700;
     line-height: 1;
@@ -644,8 +718,7 @@ input:-webkit-autofill:focus {
     font-family: "Outfit", sans-serif;
     font-size: var(--t-micro);
     font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     padding: 3px 8px;
     white-space: nowrap;
 }
@@ -682,8 +755,7 @@ input:-webkit-autofill:focus {
     font-family: "Outfit", sans-serif;
     font-size: var(--t-min);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     padding: var(--e3) var(--e4);
     margin-bottom: -1px;
     transition: color 0.12s ease, border-color 0.12s ease;
@@ -714,8 +786,7 @@ th {
     color: var(--tinta-fraca);
     font-size: var(--t-micro);
     font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     border-bottom-color: var(--regua-forte);
 }
 
@@ -724,6 +795,7 @@ tbody tr:hover { background: var(--painel-alto); }
 tbody tr:last-child td { border-bottom: none; }
 
 td.numero, th.numero { text-align: right; }
+th.numero { font-family: "Outfit", system-ui, sans-serif; }
 
 /* Um nome com o botão de o editar ao lado. Sem isto os dois são coisas soltas
    na mesma linha de texto, que se parte onde calhar e deixa o botão pendurado
@@ -773,7 +845,7 @@ td.numero, th.numero { text-align: right; }
 .marcador .col-pos { width: 62px; }
 
 .marcador .pos {
-    font-family: "Outfit", sans-serif;
+    font-family: var(--mono);
     font-size: var(--t-marcador);
     font-weight: 700;
     line-height: 1;
@@ -795,7 +867,7 @@ td.numero, th.numero { text-align: right; }
 .marcador .col-pts { width: 90px; text-align: right; }
 
 .marcador .pts {
-    font-family: "Outfit", sans-serif;
+    font-family: var(--mono);
     font-size: var(--t-marcador);
     font-weight: 700;
     line-height: 1;
@@ -803,7 +875,6 @@ td.numero, th.numero { text-align: right; }
 
 .marcador .lider {
     background: linear-gradient(90deg, var(--sinal-fundo), transparent 55%);
-    box-shadow: inset 2px 0 0 var(--sinal);
 }
 
 .marcador .lider:hover {
@@ -958,8 +1029,7 @@ td.numero, th.numero { text-align: right; }
    que falta ali uma decisão. */
 .painel-desempate {
     background: var(--ground);
-    border: 1px solid var(--regua);
-    border-left: 2px solid var(--espera);
+    border: 1px solid #4a3c1c;
     border-radius: var(--r-g);
     margin-top: var(--e4);
     padding: var(--e4);
@@ -973,8 +1043,7 @@ td.numero, th.numero { text-align: right; }
     font-family: "Outfit", sans-serif;
     font-size: var(--t-micro);
     font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--tinta-fraca);
     margin: 0 0 var(--e2);
 }
@@ -1004,7 +1073,7 @@ td.numero, th.numero { text-align: right; }
 .ordem-empate li::before {
     counter-increment: lugar;
     content: counter(lugar);
-    font-family: "Outfit", sans-serif;
+    font-family: var(--mono);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     color: var(--tinta-fraca);
@@ -1056,8 +1125,7 @@ td.numero, th.numero { text-align: right; }
 .cartao-jornada {
     background: transparent;
     border: 1px solid transparent;
-    border-left: 2px solid var(--regua);
-    border-radius: 0 var(--r) var(--r) 0;
+    border-radius: var(--r);
     color: inherit;
     cursor: pointer;
     font-family: inherit;
@@ -1068,14 +1136,11 @@ td.numero, th.numero { text-align: right; }
     transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
-.cartao-jornada:hover {
-    background: var(--painel-alto);
-    border-left-color: var(--tinta-fraca);
-}
+.cartao-jornada:hover { background: var(--painel-alto); }
 
 .cartao-jornada.selecionado {
     background: var(--painel-alto);
-    border-left-color: var(--sinal);
+    border-color: var(--regua-forte);
 }
 
 .cartao-jornada small {
@@ -1096,8 +1161,7 @@ td.numero, th.numero { text-align: right; }
 .detalhe-jornada h3 {
     font-family: "Outfit", sans-serif;
     font-size: var(--t-med);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     margin-bottom: var(--e1);
 }
 
@@ -1120,8 +1184,7 @@ td.numero, th.numero { text-align: right; }
 .vazio h2 {
     font-family: "Outfit", sans-serif;
     font-size: var(--t-med);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     margin: var(--e3) 0 var(--e1);
     color: var(--tinta);
 }
@@ -1133,7 +1196,6 @@ td.numero, th.numero { text-align: right; }
 .alerta {
     background: #2a1618;
     border: 1px solid #5e2a2c;
-    border-left: 2px solid var(--fim);
     border-radius: var(--r);
     color: #ff9ea1;
     margin: var(--e4) var(--pad-x) 0;
@@ -1144,7 +1206,6 @@ td.numero, th.numero { text-align: right; }
 .alerta.sucesso {
     background: #10241a;
     border-color: #244a35;
-    border-left-color: var(--ok);
     color: #7fd6a2;
 }
 
@@ -1153,7 +1214,6 @@ td.numero, th.numero { text-align: right; }
 .alerta.aviso {
     background: #241d0f;
     border-color: #4a3c1c;
-    border-left-color: var(--espera);
     color: #e2bd6a;
 }
 
@@ -1176,7 +1236,6 @@ td.numero, th.numero { text-align: right; }
 .cartao-auth {
     background: var(--painel);
     border: 1px solid var(--regua);
-    border-top: 2px solid var(--sinal);
     border-radius: var(--r-g);
     max-width: 380px;
     padding: var(--e6);
@@ -1209,8 +1268,7 @@ td.numero, th.numero { text-align: right; }
     font-family: "Outfit", sans-serif;
     font-size: var(--t-titulo);
     font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    letter-spacing: 0;
 }
 
 .cartao-auth .formulario { margin: var(--e4) 0 var(--e3); }
@@ -1239,8 +1297,7 @@ td.numero, th.numero { text-align: right; }
     font-family: "Outfit", sans-serif;
     font-size: var(--t-med);
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     margin-bottom: var(--e1);
 }
 
@@ -1283,11 +1340,6 @@ td.numero, th.numero { text-align: right; }
         --t-marcador: 24px;
         --t-grande: 21px;
     }
-
-    .topo { padding: var(--e3) var(--pad-x); }
-
-    /* O subtítulo da marca rouba a linha inteira ao botão de sair. */
-    .marca p { display: none; }
 
     .painel-lateral,
     .painel-principal { padding: var(--e4); }

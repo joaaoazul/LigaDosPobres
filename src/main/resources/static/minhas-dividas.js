@@ -60,10 +60,17 @@ function formatoMoeda(valor) {
     return new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(valor ?? 0);
 }
 
+/* O estado vem do servidor em versais (ATIVA, FECHADA); na etiqueta lê-se
+   como uma palavra normal, "Ativa", "Fechada". */
+function nomeEstado(estadoTexto) {
+    const nomes = { SEM_DIVIDA: "Sem dívida" };
+    const s = String(estadoTexto || "");
+    return nomes[s] || s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
+}
+
 function badge(estadoTexto) {
     const cores = { PENDENTE: "amarelo", RESOLVIDA: "verde" };
-    const nomes = { SEM_DIVIDA: "Sem dívida" };
-    return `<span class="badge ${cores[estadoTexto] || ""}">${texto(nomes[estadoTexto] || estadoTexto)}</span>`;
+    return `<span class="badge ${cores[estadoTexto] || ""}">${texto(nomeEstado(estadoTexto))}</span>`;
 }
 
 /* O mesmo que a vista do gestor mostra (app.js), para os dois lerem a mesma
