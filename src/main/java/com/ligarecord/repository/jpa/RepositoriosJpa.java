@@ -58,6 +58,11 @@ public final class RepositoriosJpa {
         }
 
         @Override
+        public Optional<Liga> buscarPorId(UUID id) {
+            return jpa.findById(id);
+        }
+
+        @Override
         public Liga guardarLiga(Liga liga) {
             return jpa.save(liga);
         }
@@ -497,6 +502,64 @@ public final class RepositoriosJpa {
         @Override
         public long contarDoIpDesde(String ip, Instant desde) {
             return jpa.countByIpAndCriadoEmAfter(ip, desde);
+        }
+    }
+
+    @Repository
+    public static class Bocas implements com.ligarecord.repository.BocaRepository {
+
+        private final BocaJpaRepository jpa;
+        private final ReacaoBocaJpaRepository reacoes;
+
+        public Bocas(BocaJpaRepository jpa, ReacaoBocaJpaRepository reacoes) {
+            this.jpa = jpa;
+            this.reacoes = reacoes;
+        }
+
+        @Override
+        public com.ligarecord.domain.Boca guardar(com.ligarecord.domain.Boca boca) {
+            return jpa.save(boca);
+        }
+
+        @Override
+        public Optional<com.ligarecord.domain.Boca> buscarPorId(UUID id) {
+            return jpa.findById(id);
+        }
+
+        @Override
+        public List<com.ligarecord.domain.Boca> listarDaJornada(UUID jornadaId) {
+            return jpa.findByJornadaIdOrderByCriadaEmAsc(jornadaId);
+        }
+
+        @Override
+        public long contarDoAutorDesde(UUID autorId, Instant desde) {
+            return jpa.countByAutorIdAndCriadaEmGreaterThanEqual(autorId, desde);
+        }
+
+        @Override
+        public void apagar(com.ligarecord.domain.Boca boca) {
+            reacoes.apagarDaBoca(boca.getId());
+            jpa.delete(boca);
+        }
+
+        @Override
+        public com.ligarecord.domain.ReacaoBoca guardarReacao(com.ligarecord.domain.ReacaoBoca reacao) {
+            return reacoes.saveAndFlush(reacao);
+        }
+
+        @Override
+        public Optional<com.ligarecord.domain.ReacaoBoca> buscarReacao(UUID bocaId, UUID autorId, String codigo) {
+            return reacoes.findByBocaIdAndAutorIdAndCodigo(bocaId, autorId, codigo);
+        }
+
+        @Override
+        public List<com.ligarecord.domain.ReacaoBoca> listarReacoes(java.util.Collection<UUID> bocaIds) {
+            return bocaIds.isEmpty() ? List.of() : reacoes.findByBocaIdIn(bocaIds);
+        }
+
+        @Override
+        public void apagarReacao(com.ligarecord.domain.ReacaoBoca reacao) {
+            reacoes.delete(reacao);
         }
     }
 }

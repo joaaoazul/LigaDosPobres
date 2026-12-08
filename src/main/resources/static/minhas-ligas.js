@@ -470,7 +470,12 @@ function desenharJornadaSelecionada() {
                 <tbody>${linhas || `<tr><td colspan="3" class="ajuda">Sem equipas ativas.</td></tr>`}</tbody>
             </table>
         </div>
-        ${desenharHistoricoCorrecoes(jornada)}`;
+        ${desenharHistoricoCorrecoes(jornada)}
+        ${fechada ? `<section class="bocas" id="bocas-jornada"></section>` : ""}`;
+    // A conversa da jornada (bocas.js): só nas fechadas.
+    if (fechada) {
+        Bocas.desenhar($("#bocas-jornada"), estado.detalhe.liga.id, jornada.id);
+    }
 }
 
 /* As correções que o gestor fez a esta jornada depois de fechada. O treinador

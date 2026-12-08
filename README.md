@@ -279,5 +279,5 @@ correm em segundos e não precisam de base de dados.
 ## Por implementar
 
 - Nada de momento. A verificação de email no registo (V27) e as notificações
-  push (V28) e as épocas (V29) foram feitas em dezembro de 2026: ver
-  `docs/API.md`.
+  push (V28), as épocas (V29), as medalhas, o frente a frente e as bocas
+  (V30) foram feitas em dezembro de 2026: ver `docs/API.md`.

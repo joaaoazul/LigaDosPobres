@@ -772,6 +772,38 @@ outra conta (nesse caso não é tocado).
 
 ---
 
+## Bocas
+
+Comentários curtos numa jornada fechada, entre o gestor da liga e os
+treinadores com conta ligada a uma equipa dela. Quem não está na liga recebe
+`404`, como se ela não existisse; o link público não as mostra.
+
+### `GET /api/bocas/{ligaId}/jornadas/{jornadaId}`
+```json
+{ "podeEscrever": true,
+  "bocas": [{ "id": "…", "autor": "Rui", "papel": "Bairro FC", "texto": "…",
+              "criadaEm": "2026-12-08T20:00:00Z", "minha": false, "podeApagar": true,
+              "reacoes": [{ "codigo": "riso", "total": 2, "minha": true }] }] }
+```
+Da mais antiga para a mais recente. `papel` é o nome das equipas que a pessoa
+treina na liga, ou `Gestor`. `podeEscrever` é falso com a liga terminada (as
+bocas ficam para ler). `409` se a jornada não estiver fechada.
+
+### `POST /api/bocas/{ligaId}/jornadas/{jornadaId}`
+`{ "texto": "…" }`, entre 1 e 280 caracteres (um emoji conta um), sem
+caracteres de controlo. `201` com a boca. `409` com a jornada por fechar ou a
+liga terminada; `429` depois de 20 bocas na última hora pela mesma conta.
+
+### `DELETE /api/bocas/{ligaId}/bocas/{bocaId}`
+Apaga a boca e as reações. Só quem a escreveu ou o gestor da liga (`400` aos
+outros). `204`.
+
+### `PUT /api/bocas/{ligaId}/bocas/{bocaId}/reacoes/{codigo}`
+Liga ou desliga a reação desta conta e devolve as reações da boca como
+ficaram. Códigos: `riso`, `fogo`, `palmas`, `choro`, `palhaco`, `olhos` (os
+emojis são postos pelo browser). `400` com outro código, `409` com a liga
+terminada.
+
 ## Administração
 
 Tudo abaixo requer papel `ADMIN`.

@@ -1285,7 +1285,12 @@ function desenharJornadaSelecionada() {
                 ${eAUltima ? `<button class="botao" data-reabrir="${jornada.id}">Reabrir jornada</button>` : ""}
                 <span class="ajuda">Corrigir serve para qualquer jornada fechada, mesmo já cobrada: o dinheiro é acertado sozinho.${eAUltima ? " Reabrir só funciona enquanto o dinheiro desta jornada ainda não tiver saído." : ""}</span>
             </div>` : ""}
-        ${desenharHistoricoCorrecoes(jornada)}`;
+        ${desenharHistoricoCorrecoes(jornada)}
+        ${fechada ? `<section class="bocas" id="bocas-jornada"></section>` : ""}`;
+    // A conversa da jornada (bocas.js): só nas fechadas.
+    if (fechada) {
+        Bocas.desenhar($("#bocas-jornada"), estado.detalhe.liga.id, jornada.id);
+    }
 }
 
 /* ------------------------------------------------------------ desempate --- */

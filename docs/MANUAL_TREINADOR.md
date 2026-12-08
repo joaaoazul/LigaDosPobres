@@ -90,6 +90,14 @@ Para deixares de os receber, tira o visto em **Avisos por email**, na página
 da tua conta (carrega no teu nome, no canto do topo). Vale para todas as ligas onde treinas, e
 só tu o podes voltar a ligar.
 
+**Medalhas, frente a frente e bocas.** Na página de estatísticas de uma
+equipa estão as medalhas da época (ganhar uma jornada, três seguidas, o
+recorde, a colher de pau por ficar em último...). Por baixo da classificação
+escolhes duas equipas e vês o frente a frente, a começar pela tua contra a que
+está logo acima. E em cada jornada fechada, no separador **Jornadas**, podes
+mandar uma boca aos outros treinadores e reagir às deles; só quem está na liga
+as vê.
+
 ![Página As minhas ligas, com a classificação da liga onde treinas](screenshots/minhas-ligas.jpg)
 
 ![Página As minhas dívidas, com o resumo e o detalhe por equipa e por bloco](screenshots/minhas-dividas.jpg)

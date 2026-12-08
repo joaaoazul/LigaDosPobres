@@ -426,6 +426,17 @@ Cada correção fica registada por baixo da jornada, em **Correções**: que
 pontuações mudaram e os acertos lançados. Os treinadores veem este registo
 também, por isso fica claro porque é que uma posição ou um valor mudaram.
 
+### 5.7 Bocas
+
+Por baixo de cada jornada fechada há a conversa da jornada: as **bocas**. Tu e
+os treinadores com conta ligada escrevem comentários curtos (até 280
+caracteres) e reagem aos dos outros com um de seis emojis. Ninguém de fora da
+liga as vê, nem quem abre o link público.
+
+Cada um apaga as suas; tu, como gestor, podes apagar qualquer uma, se a coisa
+passar das marcas. Quando a liga termina, as bocas ficam para ler, mas já não
+se escreve nem se reage.
+
 ---
 
 ## 6. Classificação
