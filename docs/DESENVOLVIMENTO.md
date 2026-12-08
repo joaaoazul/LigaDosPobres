@@ -470,6 +470,37 @@ A `convite.html` é a única que decide o que mostrar depois de falar com o
 servidor: lê o convite pelo código do endereço e, conforme haja ou não sessão
 aberta, oferece criar conta ou juntar a equipa à conta que já existe.
 
+### PWA (aplicação instalável)
+
+Desde dezembro de 2026 o Quota instala-se no telemóvel. As peças:
+
+- `manifest.webmanifest`: nome, cores e ícones (`static/icones/`, desenhados
+  em SVG a partir do emblema e passados a PNG; `quota-maskable-512.png` tem o
+  emblema dentro da zona segura para o Android poder recortar o ícone).
+- `pwa.js`, em todas as páginas (a pública `/l/...` incluída): regista o
+  service worker, mostra a faixa "Sem rede" quando o aparelho não tem rede ou
+  o `/actuator/health` não responde, e guarda o convite para instalar
+  (`beforeinstallprompt`), que a `conta.html` usa no botão "Instalar o Quota".
+- `sw.js`: **rede primeiro, sempre**. Com rede vê-se o que o servidor diz e a
+  cópia só é atualizada; a cópia só aparece quando a rede falha. Assim um
+  deploy nunca deixa um telemóvel preso a JavaScript antigo. Só guarda GET.
+  Nunca guarda a autenticação (exceto o `/api/auth/estado`, sem o qual nenhuma
+  página abria sem rede), a administração nem nada com `/convites` (os códigos
+  valem por uma credencial). Fontes e ícones vêm primeiro da cópia.
+- Os dados da API (cache `quota-dados-*`) apagam-se em qualquer POST que mude
+  a sessão (entrar, sair, registo, password, email) e em qualquer 401, para um
+  telemóvel partilhado nunca mostrar sem rede o que era da conta anterior.
+- `CabecalhosDaPwa` manda o `sw.js` e o manifest com `Cache-Control: no-cache`:
+  a Cloudflare guarda `.js` por extensão, e um service worker velho na
+  Cloudflare é um service worker velho em todos os telemóveis.
+
+Não se usa o `Cache-Control` das respostas para decidir o que guardar: o
+Spring Security põe `no-store` em tudo, o CSS incluído, por isso não distingue
+nada. A lista do que nunca se guarda está no `sw.js` (`nuncaGuardar`).
+
+**Ao mudar o que o `sw.js` guarda, ou como, sobe a `VERSAO`** no topo dele: é
+o que faz os aparelhos deitarem fora as cópias antigas.
+
 ### Folha de estilos
 
 Tema escuro, com um sistema de tokens no topo do `styles.css` (cores, escala

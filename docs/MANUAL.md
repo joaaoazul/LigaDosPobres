@@ -124,6 +124,22 @@ Alguns pormenores que valem a pena saber:
 > Com sessão aberta corriges tu em **A tua conta**; sem sessão, só um
 > administrador o pode corrigir (secção 9.2).
 
+### 2.6 Instalar no telemóvel
+
+O Quota instala-se como uma aplicação: fica com um ícone no ecrã principal e
+abre em ecrã inteiro, sem a barra do browser.
+
+- **Android (Chrome):** em **A tua conta** carrega em **Instalar o Quota**. Se o
+  botão não aparecer, usa o menu do Chrome (os três pontos) e **Instalar
+  aplicação**.
+- **iPhone (Safari):** carrega em **Partilhar** e depois em **Adicionar ao ecrã
+  principal**.
+
+Sem rede, o Quota mostra o que já tinhas aberto nesse telemóvel (a
+classificação, as dívidas) com uma faixa em cima a dizer **Sem rede**. Para
+alterar alguma coisa é preciso rede. Quando sais da conta, o que estava
+guardado no telemóvel é apagado.
+
 ---
 
 ## 3. Criar e gerir uma liga

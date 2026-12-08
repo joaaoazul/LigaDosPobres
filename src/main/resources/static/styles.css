@@ -1997,3 +1997,13 @@ td.numero .previa { display: block; font-size: 0.75rem; }
 }
 .aviso-email .botao-texto,
 .aviso-email a { color: inherit; font-size: inherit; text-decoration: underline; }
+
+/* Sem rede: uma faixa fina no topo da página, acima de tudo. */
+.aviso-sem-rede {
+    background: var(--painel-alto);
+    border-bottom: 1px solid var(--regua-forte);
+    color: var(--tinta-media);
+    font-size: var(--t-min);
+    padding: var(--e2) var(--pad-x);
+    text-align: center;
+}

@@ -164,3 +164,43 @@ document.getElementById("form-ligar-treinador").addEventListener("submit", (even
         }
     });
 })();
+
+/* Instalar a aplicação. Só aparece a quem ainda não a abriu instalada: no
+   Android com o botão (o evento chega pelo pwa.js), no iPhone com as
+   instruções, porque o Safari não deixa instalar a partir da página. */
+(() => {
+    const instalada = window.matchMedia("(display-mode: standalone)").matches
+        || window.navigator.standalone === true;
+    if (instalada) {
+        return;
+    }
+    const seccao = document.getElementById("instalar");
+    const botao = document.getElementById("btn-instalar");
+
+    const mostrarBotao = () => {
+        seccao.classList.remove("oculto");
+        botao.classList.remove("oculto");
+    };
+    if (window.quotaInstalar) {
+        mostrarBotao();
+    }
+    document.addEventListener("quota-pode-instalar", mostrarBotao);
+
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+        seccao.classList.remove("oculto");
+        document.getElementById("instalar-iphone").classList.remove("oculto");
+    }
+
+    botao.addEventListener("click", async () => {
+        const convite = window.quotaInstalar;
+        if (!convite) {
+            return;
+        }
+        convite.prompt();
+        const escolha = await convite.userChoice;
+        window.quotaInstalar = null;
+        if (escolha.outcome === "accepted") {
+            seccao.classList.add("oculto");
+        }
+    });
+})();
