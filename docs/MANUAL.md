@@ -426,6 +426,17 @@ Cada correção fica registada por baixo da jornada, em **Correções**: que
 pontuações mudaram e os acertos lançados. Os treinadores veem este registo
 também, por isso fica claro porque é que uma posição ou um valor mudaram.
 
+### 5.7 Bocas
+
+Por baixo de cada jornada fechada há a conversa da jornada: as **bocas**. Tu e
+os treinadores com conta ligada escrevem comentários curtos (até 280
+caracteres) e reagem aos dos outros com um de seis emojis. Ninguém de fora da
+liga as vê, nem quem abre o link público.
+
+Cada um apaga as suas; tu, como gestor, podes apagar qualquer uma, se a coisa
+passar das marcas. Quando a liga termina, as bocas ficam para ler, mas já não
+se escreve nem se reage.
+
 ---
 
 ## 6. Classificação
@@ -468,6 +479,25 @@ gráficos jornada a jornada (posição na geral e pontos contra a média da liga
 que se percorrem a arrastar o dedo ou a tocar numa jornada. Os treinadores da
 liga veem a mesma página.
 
+Na mesma página estão as **medalhas** da equipa nesta época. Ganham-se
+sozinhas, com as jornadas fechadas:
+
+| Medalha | Como se ganha |
+| --- | --- |
+| Vencedor de jornada | Ganhar uma jornada |
+| Em série | Ganhar 3 jornadas seguidas |
+| Sempre no pódio | 5 jornadas seguidas nos três primeiros |
+| Acima da média | 5 jornadas seguidas acima da média da liga |
+| Recorde da época | A maior pontuação numa jornada, entre todas as equipas |
+| Na frente | Estar em 1.º na geral depois de uma jornada |
+| Foguete | Subir 3 ou mais lugares na geral de uma só vez |
+| Fuga ao jantar | Estar na zona do jantar e sair dela |
+| Colher de pau | Ficar em último numa jornada (a da vergonha) |
+
+As conquistadas aparecem acesas, com a jornada em que se ganharam; as outras
+ficam apagadas, a dizer o que falta. Só contam as jornadas que contam para a
+tabela, e corrigir uma jornada pode dar ou tirar uma medalha.
+
 No telemóvel, a navegação fica numa barra em baixo: **Gerir**, **Equipa** e
 **Dívidas**.
 
@@ -507,6 +537,17 @@ o nome da liga.
 
 O link continua a funcionar depois de terminares a liga, com a classificação
 final. Os motores de busca não o indexam.
+
+### Frente a frente
+
+Por baixo da classificação (na tua página, na dos treinadores e no link
+público) escolhes duas equipas e vês o confronto direto: em cada jornada em
+que jogaram as duas, ganha quem fez mais pontos. Aparece o resultado
+(vitórias de cada uma e empates), um bloco por jornada da cor de quem a
+ganhou, os pontos somados, a maior vitória de cada lado e quem ganhou os
+últimos duelos seguidos. Na página dos treinadores começa na tua equipa contra
+a que está logo acima. Só contam as jornadas fechadas que contam para a
+tabela, e nada disto mexe na classificação nem no dinheiro.
 
 ### 6.3 Exportar a classificação como imagem
 

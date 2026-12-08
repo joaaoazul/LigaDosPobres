@@ -247,6 +247,21 @@ duas vezes.
 
 ---
 
+### Medalhas, frente a frente e bocas
+
+As medalhas (`MedalhasService`) e o frente a frente (`RivalidadeService`) são
+calculados a cada pedido a partir das jornadas fechadas que contam para a
+tabela: nada se guarda, e corrigir uma jornada dá ou tira medalhas sozinho. O
+link público só tem nomes, por isso lá o frente a frente pede as equipas pelo
+nome (único na liga).
+
+As bocas (V30, `BocasService`) têm um endereço só, `/api/bocas/{ligaId}`, para
+o gestor e para os treinadores: a pertença à liga é verificada no serviço
+(`participa`), não por dono como nas outras rotas de `/api/ligas`. O texto é
+guardado tal como vem, tirando controlo e marcas de direção; o browser escapa-o
+ao desenhar. As reações têm unicidade na base (`boca`, `autor`, `codigo`).
+Testes: `BocasServiceTest` e `testes-e2e/bocas.py`.
+
 ### Épocas
 
 Uma época é uma liga normal. `EpocaService.novaEpoca` cria a seguinte e liga as

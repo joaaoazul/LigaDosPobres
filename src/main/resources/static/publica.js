@@ -75,6 +75,11 @@ function desenhar() {
 
     $("#bloco-classificacao").classList.remove("oculto");
     desenharClassificacao();
+    // Sem ids na página pública: as equipas vão pelo nome, único na liga.
+    Rivalidade.desenhar($("#painel-rivalidade"), {
+        equipas: liga.classificacao.map((linha) => ({ chave: linha.equipa, nome: linha.equipa })),
+        url: (a, b) => `/api/publico/ligas/${encodeURIComponent(codigo)}/rivalidade?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`
+    });
 
     if (jornadas) {
         $("#escolher-jornada").innerHTML = liga.jornadas.map((j) => `

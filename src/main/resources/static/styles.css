@@ -2083,3 +2083,196 @@ td.numero .previa { display: block; font-size: 0.75rem; }
     font-size: var(--t-min);
     margin-top: var(--e1);
 }
+
+/* ------------------------------------------------------------ medalhas --- */
+
+.medalhas h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+
+.lista-medalhas {
+    display: grid;
+    gap: 1px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--regua);
+    border: 1px solid var(--regua);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.medalha {
+    align-items: center;
+    background: #111214;
+    display: flex;
+    gap: var(--e3);
+    padding: 12px 14px;
+}
+
+.medalha div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.medalha strong { font-size: 13.5px; font-weight: 700; }
+.medalha span { color: var(--tinta-media); font-size: var(--t-micro); }
+
+.icone-medalha {
+    fill: none;
+    flex: none;
+    height: 26px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+    width: 26px;
+}
+
+/* A cor fica no ícone: dourado nas conquistadas, vermelho na da vergonha. */
+.medalha.conquistada .icone-medalha { color: #e0b04a; }
+.medalha.conquistada.vergonha .icone-medalha { color: var(--fim); }
+
+.medalha.por-conquistar strong { color: var(--tinta-media); font-weight: 600; }
+.medalha.por-conquistar span { color: var(--tinta-fraca); }
+.medalha.por-conquistar .icone-medalha { color: var(--regua-forte); }
+
+@media (max-width: 760px) {
+    .lista-medalhas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+    .lista-medalhas { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --------------------------------------------------------- frente a frente --- */
+
+.rival-escolha {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2) var(--e3);
+    margin: var(--e3) 0 var(--e4);
+}
+.rival-escolha select { flex: 1 1 160px; width: auto; }
+.rival-contra { color: var(--tinta-fraca); font-size: var(--t-min); }
+
+.rival-placar {
+    align-items: center;
+    display: grid;
+    gap: var(--e3);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.rival-lado { align-items: baseline; display: flex; gap: var(--e3); justify-content: space-between; min-width: 0; }
+.rival-lado.direita { justify-content: space-between; }
+.rival-lado strong { font-size: 40px; font-weight: 800; line-height: 1; }
+.rival-nome { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rival-meio { color: var(--tinta-fraca); font-size: var(--t-min); text-align: center; }
+.rival-legenda { margin: var(--e2) 0 var(--e3); }
+
+/* Os duelos: um bloco por jornada, da cor de quem a ganhou. A cor de cada
+   lado é a do nome no placar. */
+.lado-a { color: var(--sinal); }
+.lado-b { color: var(--frio); }
+
+.rival-duelos {
+    display: grid;
+    gap: 4px;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    list-style: none;
+    margin: 0 0 var(--e3);
+    padding: 0;
+}
+.rival-duelos li { display: flex; flex-direction: column; gap: 3px; text-align: center; }
+.duelo-bloco { background: var(--regua-forte); border-radius: 3px; display: block; height: 14px; }
+.ganhou-a .duelo-bloco { background: var(--sinal); }
+.ganhou-b .duelo-bloco { background: var(--frio); }
+.duelo-jornada { color: var(--tinta-fraca); font-family: "JetBrains Mono", monospace; font-size: 10.5px; }
+
+.rival-factos {
+    color: var(--tinta-media);
+    font-size: var(--t-min);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.rival-factos li { padding: 3px 0; }
+.rival-factos strong { color: var(--tinta); }
+
+@media (max-width: 520px) {
+    .rival-lado { flex-direction: column; gap: 2px; }
+    .rival-lado.direita { align-items: flex-end; flex-direction: column-reverse; }
+    .rival-lado strong { font-size: 32px; }
+}
+
+/* --------------------------------------------------------------- bocas --- */
+
+.bocas {
+    border-top: 1px solid var(--regua);
+    margin-top: var(--e5);
+    padding-top: var(--e4);
+}
+.titulo-bocas { align-items: baseline; display: flex; font-size: 15px; font-weight: 700; gap: var(--e2); margin: 0 0 2px; }
+.titulo-bocas span { color: var(--tinta-fraca); font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 500; }
+
+.lista-bocas { display: grid; gap: 2px; list-style: none; margin: var(--e3) 0; padding: 0; }
+.boca { border-bottom: 1px solid var(--regua); padding: 10px 0; }
+.boca:last-child { border-bottom: 0; }
+.boca-cabeca { align-items: baseline; display: flex; flex-wrap: wrap; gap: 2px var(--e2); font-size: 13px; }
+.boca-papel { color: var(--tinta-media); font-size: var(--t-micro); }
+.boca-cabeca time { color: var(--tinta-fraca); font-size: var(--t-micro); }
+.boca-apagar {
+    background: none;
+    border: 0;
+    color: var(--tinta-fraca);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--t-micro);
+    margin-left: auto;
+    padding: 0;
+    text-decoration: underline;
+}
+.boca-apagar:hover { color: var(--fim); }
+.boca-texto { margin: 4px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.boca-reacoes { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.reacao, .reagir summary {
+    align-items: center;
+    background: #16181b;
+    border: 1px solid var(--regua);
+    border-radius: 999px;
+    color: var(--tinta-media);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: 12.5px;
+    gap: 4px;
+    height: 28px;
+    padding: 0 10px;
+}
+.reacao.minha { border-color: var(--sinal); color: var(--tinta); }
+.reacao:disabled { cursor: default; }
+/* O "+" abre as seis reações na própria linha: um menu a flutuar tapava a
+   boca de baixo e saía do ecrã nos telemóveis estreitos. */
+.reagir[open] { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; }
+.reagir summary { list-style: none; font-size: 15px; padding: 0 11px; }
+.reagir summary::-webkit-details-marker { display: none; }
+.escolha-reacoes {
+    background: #16181b;
+    border: 1px solid var(--regua-forte);
+    border-radius: 999px;
+    display: flex;
+    gap: 2px;
+    padding: 2px 4px;
+}
+.escolha-reacoes button {
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 17px;
+    height: 30px;
+    width: 30px;
+}
+.escolha-reacoes button:hover { background: var(--regua); }
+
+.escrever-boca textarea { font-family: inherit; min-height: 64px; resize: vertical; width: 100%; }
+.escrever-boca-rodape { align-items: center; display: flex; gap: var(--e3); margin-top: var(--e2); }
+.contador-boca { color: var(--tinta-fraca); font-family: "JetBrains Mono", monospace; font-size: 11.5px; }
+.contador-boca.excedido { color: var(--fim); }
+.erro-boca { color: var(--fim); flex: 1; font-size: var(--t-micro); }
+.escrever-boca-rodape .botao { margin-left: auto; }

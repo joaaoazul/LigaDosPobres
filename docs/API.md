@@ -278,6 +278,36 @@ como estava. `404` se a equipa não for da liga.
 O mesmo em `GET /api/minhas-ligas/{ligaId}/equipas/{equipaId}/epoca`, para quem
 treina na liga: de qualquer equipa dela, porque são só pontos e lugares.
 
+### `GET /api/ligas/{ligaId}/rivalidade?a={equipaId}&b={equipaId}`
+Frente a frente entre duas equipas da liga: em cada jornada fechada que conta
+para a tabela e em que jogaram as duas, ganha o duelo quem fez mais pontos.
+```json
+{ "equipaA": "Bairro FC", "equipaB": "Real Sofá", "jornadas": 5,
+  "vitoriasA": 5, "vitoriasB": 0, "empates": 0, "pontosA": 30, "pontosB": 25,
+  "maiorVitoriaA": { "jornada": "T1", "diferenca": 1 }, "maiorVitoriaB": null,
+  "serie": { "quem": "A", "jornadas": 5 },
+  "duelos": [{ "jornada": "T1", "pontosA": 6, "pontosB": 5, "vencedor": "A" }] }
+```
+`vencedor` é `A`, `B` ou `E` (empate); `serie` é nula sem duelos ou se o último
+foi empate. `400` com a mesma equipa dos dois lados ou sem uma delas, `404` se
+uma não for da liga. Nada se guarda. O mesmo em
+`GET /api/minhas-ligas/{ligaId}/rivalidade` para quem treina na liga.
+
+### `GET /api/ligas/{ligaId}/equipas/{equipaId}/medalhas`
+As nove medalhas da equipa nesta época, conquistadas ou não:
+```json
+[{ "codigo": "recorde", "nome": "Recorde da época",
+   "descricao": "A maior pontuação numa jornada, entre todas as equipas.",
+   "conquistada": true, "daVergonha": false, "detalhe": "30 pontos na T4" }]
+```
+Códigos: `vencedor`, `serie` (3 seguidas em 1.º), `podio` (5 seguidas no top 3),
+`regular` (5 seguidas acima da média), `recorde`, `lider` (1.º na geral),
+`foguete` (subir 3 lugares na geral de uma vez), `fuga` (sair da zona do
+jantar), `colher` (último numa jornada, `daVergonha`). Calculadas a partir das
+jornadas fechadas que contam para a tabela; nada fica guardado. Nenhuma fala de
+dinheiro. `detalhe` é nulo nas por conquistar. O mesmo em
+`GET /api/minhas-ligas/{ligaId}/equipas/{equipaId}/medalhas`.
+
 ### `POST /api/ligas/{ligaId}/terminar`
 Fecha a liga. Sem corpo. `409` se já estivesse terminada. Não tem volta.
 
@@ -323,6 +353,9 @@ a partilhar é `/l/{codigo}`. `DELETE` desliga-o (`204`). O código atual vem em
   mesmos do gestor (a barra do jantar e a seta); aqui tudo vem só de jornadas
   fechadas.
 - `GET /api/publico/ligas/{codigo}/logo`.
+- `GET /api/publico/ligas/{codigo}/rivalidade?a={nome}&b={nome}`: o frente a
+  frente, com as equipas pelo nome (sem distinguir maiúsculas), porque a página
+  pública não mostra identificadores.
 
 Só a classificação das jornadas fechadas e os seus resultados: nada de
 treinadores, emails, dinheiro, ids ou da jornada aberta. Um código que não
@@ -738,6 +771,38 @@ máximo 10 aparelhos; ao passar, sai o mais antigo.
 outra conta (nesse caso não é tocado).
 
 ---
+
+## Bocas
+
+Comentários curtos numa jornada fechada, entre o gestor da liga e os
+treinadores com conta ligada a uma equipa dela. Quem não está na liga recebe
+`404`, como se ela não existisse; o link público não as mostra.
+
+### `GET /api/bocas/{ligaId}/jornadas/{jornadaId}`
+```json
+{ "podeEscrever": true,
+  "bocas": [{ "id": "…", "autor": "Rui", "papel": "Bairro FC", "texto": "…",
+              "criadaEm": "2026-12-08T20:00:00Z", "minha": false, "podeApagar": true,
+              "reacoes": [{ "codigo": "riso", "total": 2, "minha": true }] }] }
+```
+Da mais antiga para a mais recente. `papel` é o nome das equipas que a pessoa
+treina na liga, ou `Gestor`. `podeEscrever` é falso com a liga terminada (as
+bocas ficam para ler). `409` se a jornada não estiver fechada.
+
+### `POST /api/bocas/{ligaId}/jornadas/{jornadaId}`
+`{ "texto": "…" }`, entre 1 e 280 caracteres (um emoji conta um), sem
+caracteres de controlo. `201` com a boca. `409` com a jornada por fechar ou a
+liga terminada; `429` depois de 20 bocas na última hora pela mesma conta.
+
+### `DELETE /api/bocas/{ligaId}/bocas/{bocaId}`
+Apaga a boca e as reações. Só quem a escreveu ou o gestor da liga (`400` aos
+outros). `204`.
+
+### `PUT /api/bocas/{ligaId}/bocas/{bocaId}/reacoes/{codigo}`
+Liga ou desliga a reação desta conta e devolve as reações da boca como
+ficaram. Códigos: `riso`, `fogo`, `palmas`, `choro`, `palhaco`, `olhos` (os
+emojis são postos pelo browser). `400` com outro código, `409` com a liga
+terminada.
 
 ## Administração
 

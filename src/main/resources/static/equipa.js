@@ -324,6 +324,37 @@ function desenharDinheiro() {
         <a href="/minhas-dividas.html">Ver os blocos e como pagar</a>`;
 }
 
+/* ------------------------------------------------------------ medalhas --- */
+
+/* Um desenho por medalha, no traço dos ícones da navegação. */
+const ICONES_MEDALHA = {
+    vencedor: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5c0 2.5 1.3 4 3 4M16 6h3c0 2.5-1.3 4-3 4M12 13v4M8 20h8M10 17h4",
+    serie: "M12 3c.8 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2.6 1.6-3.8 2-5.6 1 .9 1.7 1.8 2.8 2.1C12.2 7.6 11.4 5.2 12 3z",
+    podio: "M3 20h18M5 20v-5h4v5M10 20V9h4v11M15 20v-3h4v3",
+    regular: "M3 17l5-5 4 3 8-8M15 7h5v5",
+    recorde: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5l-5.3 2.9 1.2-6-4.5-4.1 6-.7z",
+    lider: "M4 19h16M5 16 4 7l5 4 3-6 3 6 5-4-1 9z",
+    foguete: "M12 20V5M6 11l6-6 6 6",
+    fuga: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
+    colher: "M15 3.5c2.5 0 4 1.8 3.4 4.2-.6 2.4-3.3 4.4-5.6 3.9L5 19.4 3.6 18l7.8-7.8c-.4-2.4 1.2-6.7 3.6-6.7z"
+};
+
+function desenharMedalhas() {
+    const medalhas = estado.medalhas || [];
+    $("#medalhas").classList.toggle("oculto", !medalhas.length);
+    // As conquistadas primeiro, e a da vergonha no fim das conquistadas.
+    const ordenadas = [...medalhas].sort((a, b) =>
+        (b.conquistada - a.conquistada) || (a.daVergonha - b.daVergonha));
+    $("#lista-medalhas").innerHTML = ordenadas.map((m) => `
+        <li class="medalha ${m.conquistada ? "conquistada" : "por-conquistar"} ${m.daVergonha ? "vergonha" : ""}">
+            <svg class="icone-medalha" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICONES_MEDALHA[m.codigo] || ICONES_MEDALHA.recorde}"/></svg>
+            <div>
+                <strong>${texto(m.nome)}</strong>
+                <span>${texto(m.conquistada ? m.detalhe : m.descricao)}</span>
+            </div>
+        </li>`).join("");
+}
+
 /* ------------------------------------------------------------- arranque --- */
 
 function desenhar() {
@@ -350,6 +381,7 @@ function desenhar() {
     if (temEpoca) {
         escolher(estado.epoca.length - 1);
     }
+    desenharMedalhas();
     desenharDinheiro();
 }
 
@@ -385,9 +417,11 @@ function naoEncontrada() {
             return;
         }
         const base = GESTOR ? `/api/ligas/${encodeURIComponent(LIGA)}` : `/api/minhas-ligas/${encodeURIComponent(LIGA)}`;
-        const [detalhe, epoca] = await Promise.all([
+        const [detalhe, epoca, medalhas] = await Promise.all([
             api(base),
-            api(`${base}/equipas/${encodeURIComponent(EQUIPA)}/epoca`)
+            api(`${base}/equipas/${encodeURIComponent(EQUIPA)}/epoca`),
+            // Sem medalhas a página abre na mesma: são um extra.
+            api(`${base}/equipas/${encodeURIComponent(EQUIPA)}/medalhas`).catch(() => [])
         ]);
         const linha = detalhe.classificacao.find((l) => l.equipaId === EQUIPA);
         if (!linha) {
@@ -397,6 +431,7 @@ function naoEncontrada() {
         estado.detalhe = detalhe;
         estado.linha = linha;
         estado.epoca = epoca;
+        estado.medalhas = medalhas;
         // O dinheiro, só da equipa de quem a treina.
         if (!GESTOR && (detalhe.minhasEquipas || []).includes(EQUIPA)) {
             const dividas = await api("/api/minhas-dividas").catch(() => null);

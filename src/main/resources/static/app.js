@@ -458,6 +458,10 @@ function desenharDetalhe() {
     desenharPote(detalhe.pote);
     desenharParaTratar(detalhe);
     desenharClassificacao(detalhe.classificacao);
+    Rivalidade.desenhar($("#painel-rivalidade"), {
+        equipas: detalhe.classificacao.map((linha) => ({ chave: linha.equipaId, nome: linha.equipa })),
+        url: (a, b) => `/api/ligas/${encodeURIComponent(liga.id)}/rivalidade?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`
+    });
     desenharLinkPublico(detalhe);
     desenharEquipas(detalhe.equipas, desativada);
     desenharJornadas(detalhe.jornadas);
@@ -1281,7 +1285,12 @@ function desenharJornadaSelecionada() {
                 ${eAUltima ? `<button class="botao" data-reabrir="${jornada.id}">Reabrir jornada</button>` : ""}
                 <span class="ajuda">Corrigir serve para qualquer jornada fechada, mesmo já cobrada: o dinheiro é acertado sozinho.${eAUltima ? " Reabrir só funciona enquanto o dinheiro desta jornada ainda não tiver saído." : ""}</span>
             </div>` : ""}
-        ${desenharHistoricoCorrecoes(jornada)}`;
+        ${desenharHistoricoCorrecoes(jornada)}
+        ${fechada ? `<section class="bocas" id="bocas-jornada"></section>` : ""}`;
+    // A conversa da jornada (bocas.js): só nas fechadas.
+    if (fechada) {
+        Bocas.desenhar($("#bocas-jornada"), estado.detalhe.liga.id, jornada.id);
+    }
 }
 
 /* ------------------------------------------------------------ desempate --- */

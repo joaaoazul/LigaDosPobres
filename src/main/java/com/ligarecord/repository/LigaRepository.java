@@ -21,6 +21,12 @@ public interface LigaRepository {
     Optional<Liga> buscarPorIdEGestor(UUID id, UUID gestorId);
 
     /**
+     * Sem filtro de dono: só para quem verifica a seguir se a conta está na
+     * liga por outra via (as bocas, onde também entram os treinadores).
+     */
+    Optional<Liga> buscarPorId(UUID id);
+
+    /**
      * Marca o lembrete de dívidas desta liga como feito agora, só se o último
      * tiver sido antes de {@code limite}. Devolve se marcou.
      *

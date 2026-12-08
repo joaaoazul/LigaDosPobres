@@ -46,6 +46,11 @@ public class LigaRepositoryImpl extends RepositorioEmMemoria<Liga> implements Li
     }
 
     @Override
+    public Optional<Liga> buscarPorId(UUID id) {
+        return super.buscarPorId(id);
+    }
+
+    @Override
     public Optional<Liga> buscarPorIdEGestor(UUID id, UUID gestorId) {
         return entidades.stream()
                 .filter(liga -> liga.getId().equals(id)
