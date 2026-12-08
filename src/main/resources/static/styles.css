@@ -2276,3 +2276,10 @@ td.numero .previa { display: block; font-size: 0.75rem; }
 .contador-boca.excedido { color: var(--fim); }
 .erro-boca { color: var(--fim); flex: 1; font-size: var(--t-micro); }
 .escrever-boca-rodape .botao { margin-left: auto; }
+
+/* Auto save das pontuações: o estado de cada linha, em texto pequeno no
+   lugar onde estava o botão Guardar. */
+.estado-gravacao { font-size: var(--t-micro); color: var(--tinta-fraca); white-space: nowrap; }
+.estado-gravacao.pendente { color: var(--espera); }
+.estado-gravacao.ok { color: var(--ok); }
+.estado-gravacao.erro { color: var(--fim); }
