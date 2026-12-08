@@ -237,9 +237,12 @@ a partilhar é `/l/{codigo}`. `DELETE` desliga-o (`204`). O código atual vem em
 - `GET /l/{codigo}`: a página, com título e pré-visualização para quem partilha
   o link, `X-Robots-Tag: noindex` e sem cache.
 - `GET /api/publico/ligas/{codigo}`: `{ "nome", "terminada", "temLogo",
-  "classificacao": [ { "posicao", "equipa", "pontos", "desistente" } ],
+  "zonaJantar", "classificacao": [ { "posicao", "equipa", "pontos", "desistente",
+  "ultima", "variacao" } ],
   "jornadas": [ { "numero", "treino", "corrigida", "resultados": [ { "posicao",
-  "equipa", "pontuacao" } ] } ] }`.
+  "equipa", "pontuacao" } ] } ] }`. `zonaJantar`, `ultima` e `variacao` são os
+  mesmos do gestor (a barra do jantar e a seta); aqui tudo vem só de jornadas
+  fechadas.
 - `GET /api/publico/ligas/{codigo}/logo`.
 
 Só a classificação das jornadas fechadas e os seus resultados: nada de
@@ -604,6 +607,9 @@ O mesmo `LigaDetalheDto` do gestor, incluindo o pote, que é um valor agregado d
 liga — mas sem o estado de conta das equipas (`treinadorEmail`,
 `treinadorTemConta` e os campos de convite vêm a `null`): isso é assunto de quem gere a liga. `404` se a conta não
 treinar lá nada.
+
+`minhasEquipas` traz os ids das equipas desta liga que a conta treina (é a linha
+que a página realça). Para o gestor vem sempre `[]`.
 
 ### `GET /api/minhas-dividas`
 ```json

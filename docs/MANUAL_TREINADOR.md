@@ -22,6 +22,12 @@ Duas páginas, na navegação do topo (a que estás a ver fica sublinhada):
 uma equipa. Vês também o pote da liga (quanto já entrou no total), mas não
 quanto a tua equipa em particular deve — isso está na outra página.
 
+A classificação é a mesma que o gestor vê: o pódio a ouro, prata e bronze, a
+seta de quem subiu ou desceu na última jornada fechada, os pontos dessa jornada
+(**Última**) e a distância para o 1.º. A tua equipa aparece a laranja, com a
+etiqueta **a tua**. Se o gestor tiver a zona do jantar ligada, uma barra
+vermelha marca os últimos: **Estes pagam o jantar todo**.
+
 **As minhas dívidas.** O que a tua equipa deve, em todas as ligas onde
 treinas, com o detalhe bloco a bloco (inscrição, jornadas, cobranças de época)
 e um total geral no topo. Quem marca um bloco como pago é sempre o gestor.
@@ -53,7 +59,8 @@ o gestor corrige-a depois de a jornada fechar. Quando isso acontece:
 
 **Exportar imagem.** Em **As minhas ligas**, o botão **Exportar imagem**
 descarrega um PNG com a classificação geral, ou com os resultados da jornada
-que tens aberta, para mandares para o grupo.
+que tens aberta, para mandares para o grupo. A imagem tem o mesmo pódio, as
+setas e a barra do jantar.
 
 **Avisos por email.** Se o gestor os ligar na liga, recebes um email sempre que
 sai um bloco para a tua equipa, com o total que a equipa deve e, se o gestor os

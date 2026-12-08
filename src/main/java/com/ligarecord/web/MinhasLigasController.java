@@ -73,18 +73,21 @@ public class MinhasLigasController {
                                   @PathVariable UUID ligaId) {
         Gestor conta = conta(autenticado);
 
-        Liga liga = equipasTreinadas(conta).stream()
-                .map(Equipa::getLiga)
-                .filter(l -> l.getId().equals(ligaId))
-                .findFirst()
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Liga não encontrada."));
+        List<Equipa> minhas = equipasTreinadas(conta).stream()
+                .filter(equipa -> equipa.getLiga().getId().equals(ligaId))
+                .toList();
+        if (minhas.isEmpty()) {
+            throw new RecursoNaoEncontradoException("Liga não encontrada.");
+        }
+        Liga liga = minhas.get(0).getLiga();
 
         List<ClassificacaoDto> classificacao = ClassificacaoDto.de(
                 classificacaoService.calcularClassificacao(liga),
                 classificacaoService.movimentoDaUltimaJornada(liga));
         // O pote é da liga toda, não das equipas desta conta: são valores
         // agregados, não dizem quanto cada equipa deve.
-        return LigaDetalheDto.de(liga, classificacao, dividaService.calcularPoteDaLiga(liga));
+        return LigaDetalheDto.de(liga, classificacao, dividaService.calcularPoteDaLiga(liga),
+                minhas.stream().map(Equipa::getId).toList());
     }
 
     private List<Equipa> equipasTreinadas(Gestor conta) {

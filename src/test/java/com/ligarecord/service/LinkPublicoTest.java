@@ -119,7 +119,8 @@ class LinkPublicoTest {
         jogar(3, 8, true);
         jogar(99, 0, false); // aberta: não se publica
 
-        LigaPublicaDto dto = LigaPublicaDto.de(liga, new ClassificacaoService().calcularClassificacaoFechada(liga));
+        LigaPublicaDto dto = LigaPublicaDto.de(liga, new ClassificacaoService().calcularClassificacaoFechada(liga),
+                new ClassificacaoService().movimentoDaUltimaJornada(liga));
 
         // Os 99 da jornada aberta não contam: Alfa fica com 10 + 3.
         assertEquals(13, dto.classificacao().stream().filter(l -> l.equipa().equals("Alfa")).findFirst()
@@ -136,7 +137,8 @@ class LinkPublicoTest {
         jogar(10, 5, true);
         beta.setEstado(EstadoEquipa.DESISTENTE);
 
-        LigaPublicaDto dto = LigaPublicaDto.de(liga, new ClassificacaoService().calcularClassificacao(liga));
+        LigaPublicaDto dto = LigaPublicaDto.de(liga, new ClassificacaoService().calcularClassificacao(liga),
+                new ClassificacaoService().movimentoDaUltimaJornada(liga));
 
         LigaPublicaDto.Linha linhaBeta = dto.classificacao().stream()
                 .filter(l -> l.equipa().equals("Beta")).findFirst().orElseThrow();
@@ -150,9 +152,11 @@ class LinkPublicoTest {
      */
     @Test
     void dtoPublicoSoTemCamposConhecidos() {
-        assertEquals(Set.of("nome", "terminada", "temLogo", "classificacao", "jornadas"),
+        // zonaJantar e, nas linhas, ultima e variacao: a barra do jantar e a
+        // seta, que todos veem na liga. Pontos e lugares, nada de pessoas.
+        assertEquals(Set.of("nome", "terminada", "temLogo", "zonaJantar", "classificacao", "jornadas"),
                 campos(LigaPublicaDto.class));
-        assertEquals(Set.of("posicao", "equipa", "pontos", "desistente"), campos(LigaPublicaDto.Linha.class));
+        assertEquals(Set.of("posicao", "equipa", "pontos", "desistente", "ultima", "variacao"), campos(LigaPublicaDto.Linha.class));
         assertEquals(Set.of("numero", "treino", "corrigida", "resultados"),
                 campos(LigaPublicaDto.JornadaPublica.class));
         assertEquals(Set.of("posicao", "equipa", "pontuacao"), campos(LigaPublicaDto.Resultado.class));
@@ -161,7 +165,8 @@ class LinkPublicoTest {
     @Test
     void nomeDoTreinadorNaoSaiEmLadoNenhum() {
         jogar(10, 5, true);
-        LigaPublicaDto dto = LigaPublicaDto.de(liga, new ClassificacaoService().calcularClassificacao(liga));
+        LigaPublicaDto dto = LigaPublicaDto.de(liga, new ClassificacaoService().calcularClassificacao(liga),
+                new ClassificacaoService().movimentoDaUltimaJornada(liga));
 
         assertFalse(dto.toString().contains("Pessoa Real"), dto.toString());
         assertFalse(dto.toString().contains("gestora@"), dto.toString());

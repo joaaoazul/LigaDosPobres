@@ -233,35 +233,18 @@ function desenharClassificacao(classificacao) {
         return;
     }
 
+    // A mesma tabela do gestor (classificacao.js), com a linha da equipa
+    // desta conta realçada.
     $("#tabela-classificacao").innerHTML = `
         <div class="barra-exportar">
             <button class="botao pequeno" data-exportar-png="geral" type="button">Exportar imagem</button>
         </div>
-        <div class="tabela-rolavel">
-            <table class="marcador">
-                <thead>
-                    <tr>
-                        <th class="col-pos">Pos</th>
-                        <th>Equipa</th>
-                        <th class="col-estado">Estado</th>
-                        <th class="col-pts">Pts</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${classificacao.map((linha) => `
-                        <tr class="${linha.posicao === 1 && linha.estado !== "DESISTENTE" ? "lider" : ""}${linha.estado === "DESISTENTE" ? " linha-desistente" : ""}">
-                            <td class="col-pos"><span class="pos">${linha.posicao}</span></td>
-                            <td class="col-equipa">
-                                <span class="equipa">${texto(linha.equipa)}</span>
-                                <span class="treinador">${texto(linha.treinador)}</span>
-                            </td>
-                            <td class="col-estado">${badgeEstado(linha.estado)}</td>
-                            <td class="col-pts"><span class="pts">${linha.pontos}</span></td>
-                        </tr>
-                    `).join("")}
-                </tbody>
-            </table>
-        </div>`;
+        ${tabelaClassificacao(classificacao, {
+            zonaJantar: estado.detalhe.liga.zonaJantar,
+            comTreinador: true,
+            minhas: estado.detalhe.minhasEquipas,
+            badgeDesistente: (linha) => badgeEstado(linha.estado)
+        })}`;
 }
 
 function desenharEquipas(equipas) {
@@ -460,7 +443,7 @@ document.addEventListener("click", (evento) => {
     const detalhe = estado.detalhe;
     botao.disabled = true;
     const trabalho = botao.dataset.exportarPng === "geral"
-        ? exportarGeralPng(detalhe.liga.nome, detalhe.classificacao, detalhe.jornadas, null)
+        ? exportarGeralPng(detalhe.liga.nome, detalhe.classificacao, detalhe.jornadas, null, detalhe.liga.zonaJantar)
         : exportarJornadaPng(detalhe.liga.nome, detalhe.jornadas.find((j) => j.id === estado.jornadaId), null);
     trabalho
         .catch(() => mostrarAlerta("Não foi possível criar a imagem."))

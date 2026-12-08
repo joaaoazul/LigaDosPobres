@@ -19,8 +19,18 @@ const PNG_CORES = {
     media: "#a0a7b0",
     fraca: "#6e757e",
     sinal: "#ff5a1f",
-    sinalFundo: "#2a1409"
+    ouro: "#e8b931",
+    prata: "#c3c8cf",
+    bronze: "#c98a52",
+    liderFundo: "#1f1c12",
+    zona: "#f08a8d",
+    zonaFundo: "#1a1517",
+    sobe: "#35b36b",
+    desce: "#e0484d"
 };
+
+const PNG_MEDALHA = { ouro: "ouro", prata: "prata", bronze: "bronze" };
+const PNG_BARRA_ZONA = 64;
 
 const PNG_LARGURA = 1080;
 const PNG_MARGEM = 64;
@@ -74,7 +84,8 @@ function pngEmblema(ctx, x, y, raio) {
  *   titulo: "Classificação geral" | "Jornada 5",
  *   nota: texto pequeno por baixo do título (opcional),
  *   coluna: "Pts" | "Pontos",
- *   linhas: [{ posicao, equipa, valor, desistente }],
+ *   linhas: [{ posicao, equipa, valor, desistente, variacao }],
+ *   zonaJantar: 0 | 2 | 3 (só na geral; a barra "Estes pagam o jantar todo"),
  *   logoUrl: endereço do logo da liga, ou null,
  *   ficheiro: nome do ficheiro, sem extensão
  * }
@@ -85,7 +96,8 @@ async function exportarClassificacaoPng(pedido) {
     if (document.fonts) {
         await Promise.all([
             document.fonts.load('700 40px "Outfit"'),
-            document.fonts.load('500 30px "Outfit"')
+            document.fonts.load('500 30px "Outfit"'),
+            document.fonts.load('700 36px "JetBrains Mono"')
         ]).catch(() => null);
     }
     const logo = await pngCarregarImagem(pedido.logoUrl);
@@ -93,19 +105,22 @@ async function exportarClassificacaoPng(pedido) {
     const topo = 200;
     const cabecalhoTabela = 56;
     const rodape = 96;
-    const altura = topo + cabecalhoTabela + Math.max(pedido.linhas.length, 1) * PNG_LINHA + rodape;
+    // O mesmo pódio e a mesma zona do jantar que o ecrã (classificacao.js).
+    const lugares = lugaresDaClassificacao(pedido.linhas, pedido.zonaJantar || 0);
+    const comZona = lugares.some((l) => l.inicioZona);
+    const altura = topo + cabecalhoTabela + Math.max(pedido.linhas.length, 1) * PNG_LINHA
+        + (comZona ? PNG_BARRA_ZONA : 0) + rodape;
 
     const canvas = document.createElement("canvas");
     canvas.width = PNG_LARGURA;
     canvas.height = altura;
     const ctx = canvas.getContext("2d");
     const letra = (peso, tamanho) => `${peso} ${tamanho}px "Outfit", system-ui, sans-serif`;
+    const mono = (peso, tamanho) => `${peso} ${tamanho}px "JetBrains Mono", ui-monospace, monospace`;
     const direita = PNG_LARGURA - PNG_MARGEM;
 
     ctx.fillStyle = PNG_CORES.fundo;
     ctx.fillRect(0, 0, PNG_LARGURA, altura);
-    ctx.fillStyle = PNG_CORES.sinal;
-    ctx.fillRect(0, 0, PNG_LARGURA, 6);
 
     // Cabeçalho: logo (ou emblema), nome da liga, título e nota.
     const ladoLogo = 88;
@@ -122,7 +137,7 @@ async function exportarClassificacaoPng(pedido) {
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = PNG_CORES.tinta;
     ctx.font = letra(700, 44);
-    ctx.fillText(pngCaber(ctx, pedido.liga.toUpperCase(), larguraTexto), xTexto, 100);
+    ctx.fillText(pngCaber(ctx, pedido.liga, larguraTexto), xTexto, 100);
     ctx.fillStyle = PNG_CORES.sinal;
     ctx.font = letra(600, 28);
     ctx.fillText(pngCaber(ctx, pedido.titulo, larguraTexto), xTexto, 140);
@@ -137,11 +152,11 @@ async function exportarClassificacaoPng(pedido) {
     const xEquipa = PNG_MARGEM + 120;
     let y = topo;
     ctx.fillStyle = PNG_CORES.fraca;
-    ctx.font = letra(700, 20);
-    ctx.fillText("POS", xPos, y + 34);
-    ctx.fillText("EQUIPA", xEquipa, y + 34);
+    ctx.font = letra(600, 22);
+    ctx.fillText("#", xPos, y + 34);
+    ctx.fillText("Equipa", xEquipa, y + 34);
     ctx.textAlign = "right";
-    ctx.fillText(pedido.coluna.toUpperCase(), direita - 20, y + 34);
+    ctx.fillText(pedido.coluna, direita - 20, y + 34);
     ctx.textAlign = "left";
     y += cabecalhoTabela;
     ctx.fillStyle = PNG_CORES.regua;
@@ -154,35 +169,65 @@ async function exportarClassificacaoPng(pedido) {
     }
 
     pedido.linhas.forEach((linha, i) => {
-        const lider = linha.posicao === 1 && !linha.desistente;
+        const { lugar, medalha, naZona, inicioZona } = lugares[i];
+        const lider = lugar === 0;
+
+        if (inicioZona) {
+            pngBarraZona(ctx, y, direita, letra);
+            y += PNG_BARRA_ZONA;
+        }
         if (lider) {
-            const gradiente = ctx.createLinearGradient(PNG_MARGEM, 0, direita, 0);
-            gradiente.addColorStop(0, PNG_CORES.sinalFundo);
-            gradiente.addColorStop(0.6, PNG_CORES.fundo);
-            ctx.fillStyle = gradiente;
+            ctx.fillStyle = PNG_CORES.liderFundo;
             ctx.fillRect(PNG_MARGEM, y, direita - PNG_MARGEM, PNG_LINHA);
-            ctx.fillStyle = PNG_CORES.sinal;
-            ctx.fillRect(PNG_MARGEM, y, 4, PNG_LINHA);
+        } else if (naZona) {
+            ctx.fillStyle = PNG_CORES.zonaFundo;
+            ctx.fillRect(PNG_MARGEM, y, direita - PNG_MARGEM, PNG_LINHA);
         } else if (i % 2 === 1) {
             ctx.fillStyle = PNG_CORES.painel;
             ctx.fillRect(PNG_MARGEM, y, direita - PNG_MARGEM, PNG_LINHA);
         }
-        const base = y + PNG_LINHA / 2 + 12;
+        const meio = y + PNG_LINHA / 2;
+        const base = meio + 11;
         ctx.globalAlpha = linha.desistente ? 0.45 : 1;
 
-        ctx.fillStyle = lider ? PNG_CORES.sinal : (linha.posicao <= 3 ? PNG_CORES.tinta : PNG_CORES.fraca);
-        ctx.font = letra(700, 36);
-        ctx.fillText(String(linha.posicao), xPos, base + 2);
+        // A posição num quadrado: ouro, prata e bronze no pódio, como no ecrã.
+        const lado = lider ? 50 : 44;
+        const xQuadrado = xPos - 6;
+        if (PNG_MEDALHA[medalha]) {
+            ctx.fillStyle = PNG_CORES[medalha];
+            pngRetangulo(ctx, xQuadrado, meio - lado / 2, lado, lado, 8);
+            ctx.fill();
+            ctx.fillStyle = PNG_CORES.fundo;
+        } else {
+            ctx.strokeStyle = PNG_CORES.regua;
+            ctx.lineWidth = 2;
+            pngRetangulo(ctx, xQuadrado + 1, meio - lado / 2 + 1, lado - 2, lado - 2, 8);
+            ctx.stroke();
+            ctx.fillStyle = PNG_CORES.media;
+        }
+        ctx.font = mono(700, lider ? 26 : 22);
+        ctx.textAlign = "center";
+        ctx.fillText(String(linha.posicao), xQuadrado + lado / 2, meio + (lider ? 9 : 8));
+        ctx.textAlign = "left";
+
+        // A seta de quem subiu ou desceu na última jornada fechada.
+        if (linha.variacao) {
+            const sobe = linha.variacao > 0;
+            ctx.fillStyle = sobe ? PNG_CORES.sobe : PNG_CORES.desce;
+            ctx.font = mono(700, 18);
+            ctx.fillText(`${sobe ? "▲" : "▼"}${Math.abs(linha.variacao)}`, xQuadrado + lado + 6, meio + 7);
+        }
 
         const valor = String(linha.valor);
-        ctx.font = letra(700, 36);
+        ctx.font = mono(700, lider ? 40 : 34);
         const larguraValor = ctx.measureText(valor).width;
         ctx.fillStyle = PNG_CORES.tinta;
-        ctx.font = letra(600, 30);
+        ctx.font = letra(lider ? 700 : 600, lider ? 32 : 30);
         const nome = linha.desistente ? `${linha.equipa} (desistiu)` : linha.equipa;
         ctx.fillText(pngCaber(ctx, nome, direita - 20 - larguraValor - 32 - xEquipa), xEquipa, base);
 
-        ctx.font = letra(700, 36);
+        ctx.fillStyle = lider ? PNG_CORES.ouro : PNG_CORES.tinta;
+        ctx.font = mono(700, lider ? 40 : 34);
         ctx.textAlign = "right";
         ctx.fillText(valor, direita - 20, base + 2);
         ctx.textAlign = "left";
@@ -197,7 +242,7 @@ async function exportarClassificacaoPng(pedido) {
     const data = new Date().toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" });
     ctx.fillStyle = PNG_CORES.fraca;
     ctx.font = letra(500, 20);
-    ctx.fillText(`QUOTA · ${data}`, PNG_MARGEM, altura - 44);
+    ctx.fillText(`Quota · ${data}`, PNG_MARGEM, altura - 44);
 
     const blob = await new Promise((resolver) => canvas.toBlob(resolver, "image/png"));
     const url = URL.createObjectURL(blob);
@@ -209,6 +254,49 @@ async function exportarClassificacaoPng(pedido) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     return blob;
+}
+
+function pngRetangulo(ctx, x, y, w, h, raio) {
+    ctx.beginPath();
+    ctx.moveTo(x + raio, y);
+    ctx.arcTo(x + w, y, x + w, y + h, raio);
+    ctx.arcTo(x + w, y + h, x, y + h, raio);
+    ctx.arcTo(x, y + h, x, y, raio);
+    ctx.arcTo(x, y, x + w, y, raio);
+    ctx.closePath();
+}
+
+/* A barra da zona do jantar, como no ecrã: régua, seta, o texto, seta, régua. */
+function pngBarraZona(ctx, y, direita, letra) {
+    const meio = y + PNG_BARRA_ZONA / 2;
+    const textoZona = "Estes pagam o jantar todo";
+    ctx.font = letra(700, 24);
+    const larguraTexto = ctx.measureText(textoZona).width;
+    const centro = (PNG_MARGEM + direita) / 2;
+    const seta = (x) => {
+        ctx.strokeStyle = PNG_CORES.zona;
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(x, meio - 11);
+        ctx.lineTo(x, meio + 11);
+        ctx.moveTo(x - 7, meio + 4);
+        ctx.lineTo(x, meio + 11);
+        ctx.lineTo(x + 7, meio + 4);
+        ctx.stroke();
+        ctx.lineCap = "butt";
+    };
+    const xSetaEsq = centro - larguraTexto / 2 - 26;
+    const xSetaDir = centro + larguraTexto / 2 + 26;
+    ctx.fillStyle = PNG_CORES.zona;
+    ctx.fillRect(PNG_MARGEM, meio - 1, xSetaEsq - 22 - PNG_MARGEM, 2);
+    ctx.fillRect(xSetaDir + 22, meio - 1, direita - xSetaDir - 22, 2);
+    seta(xSetaEsq);
+    seta(xSetaDir);
+    ctx.textAlign = "center";
+    ctx.fillText(textoZona, centro, meio + 8);
+    ctx.textAlign = "left";
 }
 
 /* "Liga do Bairro – Jornada 5" -> "liga-do-bairro-jornada-5". Sem acentos nem
@@ -225,7 +313,7 @@ function pngNomeFicheiro(texto) {
    pública trazem desistente: true. As jornadas servem para a nota: com uma
    jornada ainda aberta, os pontos dela já estão na tabela do gestor, e a
    imagem tem de o dizer. */
-function exportarGeralPng(nomeLiga, classificacao, jornadas, logoUrl) {
+function exportarGeralPng(nomeLiga, classificacao, jornadas, logoUrl, zonaJantar) {
     const fechadas = jornadas.filter((j) => !j.estado || j.estado === "FECHADA");
     const aberta = jornadas.find((j) => j.estado && j.estado !== "FECHADA");
     const nota = aberta
@@ -242,8 +330,10 @@ function exportarGeralPng(nomeLiga, classificacao, jornadas, logoUrl) {
             posicao: l.posicao,
             equipa: l.equipa,
             valor: l.pontos,
-            desistente: Boolean(l.desistente) || l.estado === "DESISTENTE"
+            desistente: Boolean(l.desistente) || l.estado === "DESISTENTE",
+            variacao: l.variacao
         })),
+        zonaJantar: zonaJantar || 0,
         logoUrl,
         ficheiro: `${nomeLiga} classificacao`
     });

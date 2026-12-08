@@ -1,11 +1,14 @@
-// As partes puras do exportar-png.js (nomes de ficheiro, ordenação, notas),
+// As partes puras do exportar-png.js (nomes de ficheiro, ordenação, notas) e
+// do classificacao.js (pódio e zona do jantar, que o ecrã e a imagem partilham),
 // sem browser: o desenho em si verifica-se a olho, ver LEIA-ME.md.
 //     node testes-e2e/exportar-png.test.mjs
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 const codigo = readFileSync(new URL("../src/main/resources/static/exportar-png.js", import.meta.url), "utf8");
+const partilhada = readFileSync(new URL("../src/main/resources/static/classificacao.js", import.meta.url), "utf8");
 const ctx = { document: {}, URL, setTimeout, console };
 vm.createContext(ctx);
+vm.runInContext(partilhada + "\nthis.lugaresDaClassificacao = lugaresDaClassificacao; this.tamanhoZonaJantar = tamanhoZonaJantar;", ctx);
 vm.runInContext(codigo + "\nthis.pngNomeFicheiro = pngNomeFicheiro; this.exportarGeralPng = exportarGeralPng; this.exportarJornadaPng = exportarJornadaPng;", ctx);
 vm.runInContext("exportarClassificacaoPng = async (p) => { this.__p = p; }", ctx);
 let falhas = 0;
@@ -30,5 +33,24 @@ await ctx.exportarJornadaPng("L", { numero: 4, estado: "FECHADA", treino: true, 
 igual("fechada: pela posição", ctx.__p.linhas.map(l => l.equipa), ["A", "B"]);
 igual("fechada: título de treino", ctx.__p.titulo, "Jornada 4 (treino)");
 igual("corrigida", ctx.__p.nota, "Resultados corrigidos pelo gestor");
+
+// Pódio e zona do jantar.
+const equipas = (n, desistentes = []) => Array.from({ length: n }, (_, i) =>
+    ({ posicao: i + 1, equipa: "E" + i, pontos: 100 - i, estado: desistentes.includes(i) ? "DESISTENTE" : "ATIVA" }));
+const zona = (linhas, z) => ctx.lugaresDaClassificacao(linhas, z).map((l) => l.naZona ? "Z" : (l.medalha ? l.medalha[0] : "."));
+igual("10 equipas, zona de 3", zona(equipas(10), 3).join(""), "opb....ZZZ");
+igual("10 equipas, zona de 2", zona(equipas(10), 2).join(""), "opb.....ZZ");
+igual("zona desligada", zona(equipas(10), 0).join(""), "opb.......");
+igual("6 equipas chegam para 3", zona(equipas(6), 3).join(""), "opbZZZ");
+igual("5 equipas não chegam para 3", zona(equipas(5), 3).join(""), "opb..");
+igual("5 equipas chegam para 2", zona(equipas(5), 2).join(""), "opbZZ");
+igual("desistente fica fora da zona e do pódio", zona(equipas(7, [1, 6]), 2).join(""), "o.pbZZ.");
+igual("a barra começa uma vez", ctx.lugaresDaClassificacao(equipas(10), 3).filter((l) => l.inicioZona).length, 1);
+await ctx.exportarGeralPng("L", equipas(3).map((l) => ({ ...l, variacao: 2 })), [], null, 2);
+igual("a zona chega à imagem", ctx.__p.zonaJantar, 2);
+igual("a seta chega à imagem", ctx.__p.linhas[0].variacao, 2);
+await ctx.exportarGeralPng("L", equipas(3), [], null);
+igual("sem zona, imagem sem barra", ctx.__p.zonaJantar, 0);
+
 console.log(falhas ? `${falhas} FALHAS` : "tudo ok");
 process.exitCode = falhas ? 1 : 0;

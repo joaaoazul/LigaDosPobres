@@ -1,5 +1,7 @@
 package com.ligarecord.web.dto;
 
+import com.ligarecord.service.ClassificacaoService;
+
 import com.ligarecord.domain.ClassificacaoGeral;
 import com.ligarecord.domain.Jornada;
 import com.ligarecord.domain.Liga;
@@ -23,10 +25,17 @@ public record LigaPublicaDto(
         String nome,
         boolean terminada,
         boolean temLogo,
+        int zonaJantar,
         List<Linha> classificacao,
         List<JornadaPublica> jornadas) {
 
-    public record Linha(int posicao, String equipa, int pontos, boolean desistente) {
+    /**
+     * {@code ultima} e {@code variacao}: os pontos na última jornada fechada e
+     * os lugares ganhos com ela (ver {@link ClassificacaoDto}). Aqui já é tudo
+     * de jornadas fechadas, por isso batem com a tabela.
+     */
+    public record Linha(int posicao, String equipa, int pontos, boolean desistente,
+                        Integer ultima, Integer variacao) {
     }
 
     public record JornadaPublica(int numero, boolean treino, boolean corrigida, List<Resultado> resultados) {
@@ -35,15 +44,22 @@ public record LigaPublicaDto(
     public record Resultado(int posicao, String equipa, int pontuacao) {
     }
 
-    public static LigaPublicaDto de(Liga liga, List<ClassificacaoGeral> classificacao) {
+    public static LigaPublicaDto de(Liga liga, List<ClassificacaoGeral> classificacao,
+                                    java.util.Map<java.util.UUID, ClassificacaoService.Movimento> movimentos) {
         return new LigaPublicaDto(
                 liga.getNome(),
                 liga.getEstado() != com.ligarecord.domain.enums.EstadoLiga.ATIVA,
                 liga.temLogo(),
+                liga.getZonaJantar(),
                 classificacao.stream()
-                        .map(linha -> new Linha(linha.getPosicao(), linha.getEquipa().getNome(),
-                                linha.getPontosAcumulados(),
-                                linha.getEquipa().getEstado() != EstadoEquipa.ATIVA))
+                        .map(linha -> {
+                            ClassificacaoService.Movimento m = movimentos.get(linha.getEquipa().getId());
+                            return new Linha(linha.getPosicao(), linha.getEquipa().getNome(),
+                                    linha.getPontosAcumulados(),
+                                    linha.getEquipa().getEstado() != EstadoEquipa.ATIVA,
+                                    m == null ? null : m.ultima(),
+                                    m == null ? null : m.variacao());
+                        })
                         .toList(),
                 liga.getJornadas().stream()
                         .filter(jornada -> jornada.getEstadoJ() == EstadoJornada.FECHADA)

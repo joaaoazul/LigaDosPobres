@@ -436,11 +436,15 @@ classificação geral, pronto a mandar para o grupo. Na aba **Jornadas**, o mesm
 botão ao lado do título exporta os resultados da jornada que tens aberta.
 
 A imagem leva o logo da liga (se tiver), o título, a data de hoje, e só
-posições, equipas e pontos: nada de dinheiro nem nomes de treinadores. Se
+posições, equipas e pontos: nada de dinheiro nem nomes de treinadores. Tem o
+pódio a ouro, prata e bronze, as setas de quem subiu ou desceu e, se a zona do
+jantar estiver ligada, a barra "Estes pagam o jantar todo". Se
 houver uma jornada ainda aberta, os pontos dela já estão na tua classificação,
 e a imagem diz isso por baixo do título ("Inclui a jornada 7, ainda aberta").
 
-O mesmo botão existe na página do link público (6.2) e na dos treinadores.
+O mesmo botão existe na página do link público (6.2) e na dos treinadores. As
+três páginas mostram a mesma tabela, com a zona do jantar incluída; a pública
+sem os nomes dos treinadores.
 
 ---
 

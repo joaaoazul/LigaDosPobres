@@ -113,6 +113,23 @@ def correr(ronda):
     igual("o treinador vê a zona", vista["liga"]["zonaJantar"], 0)
     st, _ = t.pedir("PATCH", "/api/ligas/" + lid, {"zonaJantar": 3}, bruto=True)
     verificar("o treinador não mexe na zona", st in (403, 404), st)
+    igual("o treinador sabe qual é a equipa dele", vista["minhasEquipas"], [eq["Alfa"]])
+    igual("o gestor não leva minhasEquipas",
+          gestor.pedir("GET", "/api/ligas/" + lid)["minhasEquipas"], [])
+
+    # ------------------------------------------------------ página pública ---
+    # A mesma zona e a mesma seta, mas só de jornadas fechadas (a aberta, com
+    # os 500 da Bravo, não entra) e sem ids nem treinadores.
+    gestor.pedir("PATCH", "/api/ligas/" + lid, {"zonaJantar": 2})
+    codigo = gestor.pedir("POST", "/api/ligas/%s/link-publico" % lid)["codigo"]
+    publica = Cliente().pedir("GET", "/api/publico/ligas/" + codigo)
+    igual("pública: a zona da liga", publica["zonaJantar"], 2)
+    p = por_equipa(publica["classificacao"])
+    igual("pública: a seta", p["Charlie"]["variacao"], 2)
+    igual("pública: a última", p["Charlie"]["ultima"], 20)
+    igual("pública: sem a jornada aberta", p["Bravo"]["pontos"], 5)
+    igual("pública: só estes campos", sorted(p["Alfa"].keys()),
+          ["desistente", "equipa", "pontos", "posicao", "ultima", "variacao"])
 
     # "Marcar tudo pago" tira o aviso.
     gestor.pedir("POST", "/api/ligas/%s/equipas/%s/divida/pagar" % (lid, eq["Alfa"]))

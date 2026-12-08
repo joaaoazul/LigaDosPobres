@@ -18,11 +18,13 @@ public record LigaDetalheDto(
         List<ClassificacaoDto> classificacao,
         PoteDto pote,
         String codigoPublico,
-        List<AvisoDePagamentoDto> pagamentosAvisados) {
+        List<AvisoDePagamentoDto> pagamentosAvisados,
+        List<UUID> minhasEquipas) {
 
     /** A vista do treinador: sem estado de convites, que é assunto de quem gere a liga. */
-    public static LigaDetalheDto de(Liga liga, List<ClassificacaoDto> classificacao, PoteDaLiga pote) {
-        return de(liga, classificacao, pote, Map.of(), false, List.of());
+    public static LigaDetalheDto de(Liga liga, List<ClassificacaoDto> classificacao, PoteDaLiga pote,
+                                    List<UUID> minhasEquipas) {
+        return de(liga, classificacao, pote, Map.of(), false, List.of(), minhasEquipas);
     }
 
     /** A vista do gestor, com o estado da conta do treinador de cada equipa. */
@@ -31,7 +33,7 @@ public record LigaDetalheDto(
                                               PoteDaLiga pote,
                                               Map<UUID, ConviteTreinador> pendentesPorEquipa,
                                               List<DividaService.AvisoDePagamento> avisos) {
-        return de(liga, classificacao, pote, pendentesPorEquipa, true, avisos);
+        return de(liga, classificacao, pote, pendentesPorEquipa, true, avisos, List.of());
     }
 
     private static LigaDetalheDto de(Liga liga,
@@ -39,7 +41,8 @@ public record LigaDetalheDto(
                                      PoteDaLiga pote,
                                      Map<UUID, ConviteTreinador> pendentesPorEquipa,
                                      boolean paraGestor,
-                                     List<DividaService.AvisoDePagamento> avisos) {
+                                     List<DividaService.AvisoDePagamento> avisos,
+                                     List<UUID> minhasEquipas) {
         return new LigaDetalheDto(
                 LigaDto.de(liga),
                 liga.getEquipas().stream()
@@ -58,7 +61,11 @@ public record LigaDetalheDto(
                 paraGestor ? liga.getCodigoPublico() : null,
                 // Só o gestor: quem disse que pagou é assunto entre ele e
                 // cada treinador, não dos outros treinadores da liga.
-                paraGestor ? avisos.stream().map(AvisoDePagamentoDto::de).toList() : List.of()
+                paraGestor ? avisos.stream().map(AvisoDePagamentoDto::de).toList() : List.of(),
+                // Na vista do treinador, as equipas desta liga que a conta
+                // treina: é a linha dela que a tabela realça. Vazio para o
+                // gestor, que gere a liga toda.
+                minhasEquipas
         );
     }
 }

@@ -948,6 +948,20 @@ th.numero { font-family: "Outfit", system-ui, sans-serif; }
 .marcador tr.na-zona { background: #1a1517; }
 .marcador tr.na-zona:hover { background: #221a1c; }
 
+/* A equipa de quem está a ver (página do treinador): o nome a laranja e uma
+   etiqueta "a tua". Sem faixa de cor na lateral, como no resto. */
+.marcador tr.minha-equipa .equipa { color: var(--sinal); }
+.a-tua {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: var(--t-micro);
+    font-weight: 600;
+    vertical-align: 2px;
+}
+
 /* A escolha da zona fica por baixo da tabela, ao pé da barra que muda. */
 .opcao-zona {
     display: flex;

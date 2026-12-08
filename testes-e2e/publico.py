@@ -99,6 +99,7 @@ def correr(ronda):
     verificar("fora dos motores de busca (página)", "noindex" in cab.get("X-Robots-Tag", "") and 'name="robots"' in html)
     verificar("o script da página carrega sem sessão", anonimo("/publica.js")[0] == 200)
     verificar("e o da exportação em PNG", anonimo("/exportar-png.js")[0] == 200)
+    verificar("e o da tabela partilhada", anonimo("/classificacao.js")[0] == 200)
     igual("sem logo: 404", anonimo("/api/publico/ligas/%s/logo" % codigo)[0], 404)
 
     # -------------------------------------------------- treinador e intruso ---

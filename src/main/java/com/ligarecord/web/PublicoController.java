@@ -82,7 +82,8 @@ public class PublicoController {
         return ResponseEntity.ok()
                 .cacheControl(SEM_CACHE)
                 .header("X-Robots-Tag", "noindex, nofollow")
-                .body(LigaPublicaDto.de(liga, classificacaoService.calcularClassificacaoFechada(liga)));
+                .body(LigaPublicaDto.de(liga, classificacaoService.calcularClassificacaoFechada(liga),
+                        classificacaoService.movimentoDaUltimaJornada(liga)));
     }
 
     @GetMapping("/api/publico/ligas/{codigo}/logo")

@@ -626,66 +626,22 @@ function desenharClassificacao(classificacao) {
         return;
     }
 
-    // O treinador vive dentro da célula da equipa: é um atributo dela, não um
-    // eixo independente. O estado só aparece quando diz alguma coisa: uma
-    // equipa desistente leva a etiqueta, as ativas não precisam.
+    // A tabela é a de classificacao.js, igual à do treinador e à pública. O
+    // treinador vive dentro da célula da equipa; o estado só aparece em quem
+    // desistiu.
     const liga = estado.detalhe.liga;
-    const ativas = classificacao.filter((linha) => linha.estado !== "DESISTENTE");
-    const pontosLider = ativas.length ? ativas[0].pontos : 0;
-    const zona = tamanhoZonaJantar(liga.zonaJantar, ativas.length);
-    const inicioZona = zona ? ativas[ativas.length - zona].equipaId : null;
-    const naZona = new Set(zona ? ativas.slice(-zona).map((l) => l.equipaId) : []);
-    const medalhas = ["ouro", "prata", "bronze"];
+    const ativas = classificacao.filter((linha) => linha.estado !== "DESISTENTE").length;
+    const zona = tamanhoZonaJantar(liga.zonaJantar, ativas);
 
     $("#tabela-classificacao").innerHTML = `
         <div class="barra-exportar">
             <button class="botao pequeno" data-exportar-png="geral" type="button">Exportar imagem</button>
         </div>
-        <table class="marcador">
-            <thead>
-                <tr>
-                    <th class="col-pos">#</th>
-                    <th>Equipa</th>
-                    <th class="col-ultima numero">Última</th>
-                    <th class="col-atras numero">Para o 1.º</th>
-                    <th class="col-pts">Pontos</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${classificacao.map((linha) => {
-                    const desistente = linha.estado === "DESISTENTE";
-                    const lugar = desistente ? -1 : ativas.indexOf(linha);
-                    const medalha = medalhas[lugar] || "";
-                    const classes = [
-                        lugar === 0 ? "lider" : "",
-                        desistente ? "linha-desistente" : "",
-                        naZona.has(linha.equipaId) ? "na-zona" : ""
-                    ].filter(Boolean).join(" ");
-                    const barra = linha.equipaId === inicioZona ? `
-                    <tr class="linha-zona">
-                        <td colspan="5">
-                            <div class="zona-jantar">
-                                <span class="regua-zona"></span>${SETA_ZONA}<span>Estes pagam o jantar todo</span>${SETA_ZONA}<span class="regua-zona"></span>
-                            </div>
-                        </td>
-                    </tr>` : "";
-                    return `${barra}
-                    <tr class="${classes}">
-                        <td class="col-pos">
-                            <span class="pos ${medalha}">${linha.posicao}</span>${setaMovimento(linha.variacao)}
-                        </td>
-                        <td class="col-equipa">
-                            <span class="equipa">${texto(linha.equipa)}</span>
-                            <span class="treinador">${texto(linha.treinador)}</span>
-                            ${desistente ? badgeEstado(linha.estado) : ""}
-                        </td>
-                        <td class="col-ultima numero">${linha.ultima == null ? "&ndash;" : linha.ultima}</td>
-                        <td class="col-atras numero">${desistente || lugar === 0 ? "&ndash;" : `&minus;${pontosLider - linha.pontos}`}</td>
-                        <td class="col-pts"><span class="pts">${linha.pontos}</span></td>
-                    </tr>`;
-                }).join("")}
-            </tbody>
-        </table>
+        ${tabelaClassificacao(classificacao, {
+            zonaJantar: liga.zonaJantar,
+            comTreinador: true,
+            badgeDesistente: (linha) => badgeEstado(linha.estado)
+        })}
         <div class="opcao-zona">
             <label for="liga-zona-jantar">Zona do jantar</label>
             <select id="liga-zona-jantar" ${liga.estado !== "ATIVA" ? "disabled" : ""}>
@@ -697,25 +653,6 @@ function desenharClassificacao(classificacao) {
                 ? `<span class="ajuda">A barra aparece quando houver equipas que cheguem para o pódio e para ela.</span>` : ""}
         </div>
         ${desenharDesempateGeral(classificacao)}`;
-}
-
-const SETA_ZONA = `<svg class="seta-zona" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M6 14l6 6 6-6"/></svg>`;
-
-/* Quantas equipas ficam por baixo da barra do jantar. Só aparece quando há
-   equipas que cheguem para o pódio e para a zona sem se tocarem: com 5
-   equipas e 3 no jantar, o bronze já estava a pagar. */
-function tamanhoZonaJantar(zonaDaLiga, equipasAtivas) {
-    return zonaDaLiga && equipasAtivas >= zonaDaLiga + 3 ? zonaDaLiga : 0;
-}
-
-/* A seta ao lado da posição: quantos lugares a equipa ganhou ou perdeu com a
-   última jornada fechada. Nada quando ficou igual ou não se sabe. */
-function setaMovimento(variacao) {
-    if (!variacao) {
-        return "";
-    }
-    const sobe = variacao > 0;
-    return `<span class="movimento ${sobe ? "sobe" : "desce"}" title="${sobe ? "Subiu" : "Desceu"} ${plural(Math.abs(variacao), "lugar", "lugares")} na última jornada">${sobe ? "&#9650;" : "&#9660;"}${Math.abs(variacao)}</span>`;
 }
 
 /* ------------------------------------------------------ desempate geral --- */
@@ -1979,7 +1916,7 @@ document.addEventListener("click", (evento) => {
     const logo = detalhe.liga.temLogo ? `/api/ligas/${detalhe.liga.id}/logo?v=${estado.logoV}` : null;
     botao.disabled = true;
     const trabalho = botao.dataset.exportarPng === "geral"
-        ? exportarGeralPng(detalhe.liga.nome, detalhe.classificacao, detalhe.jornadas, logo)
+        ? exportarGeralPng(detalhe.liga.nome, detalhe.classificacao, detalhe.jornadas, logo, detalhe.liga.zonaJantar)
         : exportarJornadaPng(detalhe.liga.nome, detalhe.jornadas.find((j) => j.id === estado.jornadaId), logo);
     trabalho
         .catch(() => mostrarAlerta("Não foi possível criar a imagem."))

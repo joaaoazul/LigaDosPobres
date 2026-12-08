@@ -97,7 +97,7 @@ public class SecurityConfig {
                     // script dela também, porque quem o abre não tem conta.
                     .requestMatchers(HttpMethod.GET, "/l/*", "/api/publico/ligas/*",
                                      "/api/publico/ligas/*/logo", "/publica.js",
-                                     "/exportar-png.js").permitAll()
+                                     "/classificacao.js", "/exportar-png.js").permitAll()
                     // A administração é a única zona com autorização por papel;
                     // todo o resto é isolado por dono, não por perfil — com uma
                     // excepção: criar uma liga exige a permissão explícita
