@@ -21,7 +21,12 @@ python3 testes-e2e/corrida.py 8080 10 # fecho simultâneo da mesma jornada
 python3 testes-e2e/varrimento.py 3    # segurança, validação, upload e administração
 python3 testes-e2e/recuperar.py       # recuperação de password
 python3 testes-e2e/correcao.py 3      # correção de jornadas fechadas
+QUOTA_LOG=/caminho/app.log python3 testes-e2e/avisos.py 3   # avisos por email
 ```
+
+O `avisos.py` precisa de saber onde está o log da aplicação (`QUOTA_LOG`): sem
+chave do Resend os emails são escritos lá, e é por aí que o script sabe o que
+saiu. Arranca a aplicação com a saída redirigida para um ficheiro.
 
 Todos assumem a aplicação em `localhost:8081` (o `corrida.py` recebe a porta) e
 um administrador `admin@teste.pt` / `passwordsegura1`, que é o que o
@@ -45,4 +50,5 @@ O `recuperar.py` lê o link do log da aplicação (`/tmp/app.log`), que é onde 
 | `corrida.py` | só a corrida do fecho, muitas vezes, a contar quantas cobranças saíram a dobrar |
 | `varrimento.py` | CSRF, JSON mal formado, tipos trocados, limites de texto, unicode e HTML nos nomes, upload de logo (PNG, SVG, ficheiro grande), regra alterada a meio da época, precisão dos cêntimos, administração |
 | `recuperar.py` | pedido, link, redefinição, corte das sessões abertas, código de uso único |
+| `avisos.py` | avisos desligados por omissão, ligar na liga, o treinador a desligar na conta, autorização (outro gestor, treinador, sem sessão, sem CSRF), lembrete e o travão de um por dia, seis lembretes em paralelo (um só passa, um email só), lembrete sem ninguém a receber não gasta o travão, liga terminada |
 | `correcao.py` | corrigir uma jornada antiga e uma já cobrada, acertos na dívida e no pote, empates novos, pedidos mal formados, autorização (outro gestor, treinador, sem sessão, sem CSRF), o treinador a ver o histórico, seis correções em paralelo (só uma passa), liga terminada |

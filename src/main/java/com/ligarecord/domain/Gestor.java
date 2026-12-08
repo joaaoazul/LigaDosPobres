@@ -56,6 +56,14 @@ public class Gestor extends EntidadeBase {
     private boolean podeCriarLigas = true;
 
     /**
+     * Se esta conta recebe os avisos de dívida por email das ligas onde
+     * treina. Ligado por omissão; a própria pessoa desliga-o na página da
+     * conta, e um gestor nunca o consegue ligar por ela.
+     */
+    @Column(name = "recebe_avisos", nullable = false)
+    private boolean recebeAvisos = true;
+
+    /**
      * Momento a partir do qual uma sessão desta conta é aceite. Sessões abertas
      * antes disto deixam de servir.
      *
@@ -86,6 +94,14 @@ public class Gestor extends EntidadeBase {
      */
     @Column(name = "licenca_valida_ate")
     private Instant licencaValidaAte;
+
+    public boolean isRecebeAvisos() {
+        return recebeAvisos;
+    }
+
+    public void setRecebeAvisos(boolean recebeAvisos) {
+        this.recebeAvisos = recebeAvisos;
+    }
 
     protected Gestor() {
         // exigido pelo Hibernate

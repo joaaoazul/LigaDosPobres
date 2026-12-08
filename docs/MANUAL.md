@@ -527,6 +527,37 @@ período, e o que as equipas desistentes deixaram por pagar.
 
 Se a liga ainda não cobrou nada, o mostrador não aparece.
 
+### 7.5 Avisos por email aos treinadores
+
+Na aba **Dívidas**, por baixo das cobranças de época, há a caixa **Avisos por
+email**.
+
+**Avisar os treinadores quando sai um bloco.** Com o visto ligado, sempre que
+sai um bloco para uma equipa (o período que fecha, uma cobrança de época, um
+acerto de uma correção, ou um bloco que fechas à mão), o treinador dessa equipa
+recebe um email com o que é o bloco, quanto é, e quanto a equipa deve no total.
+Um bloco de 0,00 € não gera email. O visto grava-se sozinho, não precisa do
+**Guardar regra**.
+
+Vem **desligado** em todas as ligas, incluindo as que já existiam: são
+mensagens sobre dinheiro em teu nome, e és tu que decides começar a mandá-las.
+
+**Lembrar quem deve.** Manda um email a cada treinador cuja equipa tenha alguma
+coisa por pagar, só com o total. Funciona com o visto ligado ou desligado, e
+também numa liga terminada. Pode usar-se **uma vez a cada 20 horas** por liga.
+No fim, a aplicação diz quantos lembretes seguiram e que equipas devem mas
+**não** receberam nada: a essas tens de lembrar à mão.
+
+**Quem recebe.** Só o treinador que já entrou na aplicação com o convite da
+equipa, e para o email **da conta dele**, não o que escreveste no convite. Uma
+equipa sem treinador ligado não recebe avisos. Cada treinador pode desligar os
+avisos na sua página **Password** (a página da conta), e tu não os consegues
+voltar a ligar por ele.
+
+> Os emails saem um a um, pouco depois de o bloco ser lançado, e não atrasam o
+> fecho da jornada. Se a aplicação for reiniciada nesse intervalo, algum pode
+> não sair; o **Lembrar quem deve** serve para isso.
+
 ---
 
 ## 8. Se treinas uma equipa
@@ -597,6 +628,8 @@ Para não haver surpresas:
   (secção 5.6).
 - **Não recalcula cobranças de época já feitas** quando corriges uma jornada.
   Avisa, e o acerto faz-se à mão.
+- **Não manda emails sozinha, a não ser que ligues os avisos** (secção 7.5). E
+  mesmo assim, só a treinadores com conta.
 - **Não desfaz uma liga terminada.**
 - **Não apaga equipas.** Quem sai marca-se como desistente, e o histórico fica.
 

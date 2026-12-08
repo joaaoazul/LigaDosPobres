@@ -15,7 +15,9 @@ public record LigaDto(
         int equipasAtivas,
         int totalJornadas,
         boolean temLogo,
-        boolean pontosTreinoContam) {
+        boolean pontosTreinoContam,
+        boolean avisosEmail,
+        java.time.Instant ultimoLembreteEm) {
 
     public static LigaDto de(Liga liga) {
         int ativas = 0;
@@ -33,7 +35,9 @@ public record LigaDto(
                 ativas,
                 liga.getJornadas().size(),
                 liga.temLogo(),
-                liga.isPontosTreinoContam()
+                liga.isPontosTreinoContam(),
+                liga.isAvisosEmail(),
+                liga.getUltimoLembreteEm()
         );
     }
 }

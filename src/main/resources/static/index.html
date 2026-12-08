@@ -225,6 +225,23 @@
                     </form>
                 </div>
 
+                <!-- Avisos por email: o interruptor guarda-se sozinho, sem
+                     passar pelo "Guardar regra", porque não é da regra. -->
+                <div class="painel-avisos">
+                    <h3 class="titulo-seccao">Avisos por email</h3>
+                    <label class="opcao">
+                        <input id="liga-avisos-email" type="checkbox">
+                        Avisar os treinadores por email quando sai um bloco para a equipa deles
+                    </label>
+                    <p class="ajuda">Só recebem os treinadores que já entraram na aplicação com o convite,
+                        e cada um pode desligar os avisos na sua conta.</p>
+                    <div class="barra-acoes">
+                        <button id="btn-lembrar-dividas" class="botao pequeno" type="button">Lembrar quem deve</button>
+                        <span id="ajuda-lembrete" class="ajuda">Um email a cada treinador com alguma coisa por pagar. Uma vez por dia.</span>
+                    </div>
+                    <div id="resultado-lembrete"></div>
+                </div>
+
                 <div class="grelha-jornadas">
                     <div id="lista-equipas-divida" class="lista-jornadas"></div>
                     <div id="detalhe-divida" class="detalhe-jornada"></div>

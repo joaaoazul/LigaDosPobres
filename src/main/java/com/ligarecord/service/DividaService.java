@@ -13,6 +13,8 @@ import com.ligarecord.domain.enums.EstadoDivida;
 import com.ligarecord.domain.enums.EstadoEquipa;
 import com.ligarecord.repository.DividaRepository;
 import com.ligarecord.web.RecursoNaoEncontradoException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,10 +39,28 @@ public class DividaService {
 
     private final DividaRepository dividaRepository;
     private final ClassificacaoService classificacaoService;
+    private final ApplicationEventPublisher eventos;
 
+    /** Sem avisos: o que os testes de serviço usam, sem Spring à volta. */
     public DividaService(DividaRepository dividaRepository, ClassificacaoService classificacaoService) {
+        this(dividaRepository, classificacaoService, evento -> { });
+    }
+
+    @Autowired
+    public DividaService(DividaRepository dividaRepository, ClassificacaoService classificacaoService,
+                         ApplicationEventPublisher eventos) {
         this.dividaRepository = dividaRepository;
         this.classificacaoService = classificacaoService;
+        this.eventos = eventos;
+    }
+
+    /**
+     * Anuncia um bloco novo, para o aviso ao treinador. O anúncio é ouvido só
+     * depois do commit ({@link AvisosDeDivida}): se esta transação voltar
+     * atrás, nenhum email sai a falar de dinheiro que não ficou registado.
+     */
+    private void anunciar(Divida divida, BlocoDivida bloco) {
+        eventos.publishEvent(new BlocoLancado(divida.getId(), bloco.getId()));
     }
 
     /**
@@ -56,6 +76,7 @@ public class DividaService {
         Divida divida = dividaOuNova(equipa);
         BlocoDivida bloco = divida.registarBloco(valor);
         dividaRepository.guardarDivida(divida);
+        anunciar(divida, bloco);
         return bloco;
     }
 
@@ -89,6 +110,7 @@ public class DividaService {
         Divida divida = dividaOuNova(equipa);
         BlocoDivida bloco = divida.registarCobranca(nome, valor);
         dividaRepository.guardarDivida(divida);
+        anunciar(divida, bloco);
         return bloco;
     }
 
@@ -110,6 +132,7 @@ public class DividaService {
         Divida divida = dividaOuNova(equipa);
         BlocoDivida bloco = divida.registarAcerto(nome, valor);
         dividaRepository.guardarDivida(divida);
+        anunciar(divida, bloco);
         return Optional.of(bloco);
     }
 

@@ -56,3 +56,50 @@ document.getElementById("form-ligar-treinador").addEventListener("submit", (even
         }
     })();
 });
+
+/* Os avisos de dívida por email. Aparece a qualquer conta, mesmo a um gestor
+   que não treina nada: perguntar antes se treina custava um pedido que, com a
+   licença expirada, o servidor recusa, e era precisamente aí que a secção
+   ficava escondida a quem a precisa. */
+(async () => {
+    const caixa = document.getElementById("recebe-avisos");
+    try {
+        const resposta = await fetch("/api/auth/avisos");
+        const avisos = resposta.ok ? await resposta.json() : null;
+        if (!avisos) {
+            return;
+        }
+        caixa.checked = avisos.recebeAvisos;
+        document.getElementById("seccao-avisos").classList.remove("oculto");
+    } catch (erro) {
+        // Sem a secção a página continua a servir para o resto.
+        return;
+    }
+
+    caixa.addEventListener("change", async () => {
+        const receber = caixa.checked;
+        caixa.disabled = true;
+        try {
+            const cabecalhos = { "Content-Type": "application/json" };
+            const token = tokenCsrf();
+            if (token) {
+                cabecalhos["X-XSRF-TOKEN"] = token;
+            }
+            const resposta = await fetch("/api/auth/avisos", {
+                method: "PUT",
+                headers: cabecalhos,
+                body: JSON.stringify({ recebeAvisos: receber })
+            });
+            if (!resposta.ok) {
+                throw new Error();
+            }
+            mostrarAlerta(receber ? "Vais receber os avisos por email." : "Deixas de receber avisos por email.",
+                "sucesso");
+        } catch (erro) {
+            caixa.checked = !receber;
+            mostrarErro("Não foi possível guardar. Tenta outra vez.");
+        } finally {
+            caixa.disabled = false;
+        }
+    });
+})();

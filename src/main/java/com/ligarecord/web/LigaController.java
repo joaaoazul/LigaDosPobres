@@ -164,6 +164,11 @@ public class LigaController {
         Liga liga = liga(autenticado, ligaId);
         if (pedido.pontosTreinoContam() != null) {
             liga.setPontosTreinoContam(pedido.pontosTreinoContam());
+        }
+        if (pedido.avisosEmail() != null) {
+            liga.setAvisosEmail(pedido.avisosEmail());
+        }
+        if (pedido.pontosTreinoContam() != null || pedido.avisosEmail() != null) {
             ligaRepository.guardarLiga(liga);
         }
         return LigaDto.de(liga);

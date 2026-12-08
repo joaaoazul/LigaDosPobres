@@ -31,6 +31,16 @@ public class LinksDaAplicacao {
         return base + "/convite.html?c=" + codigo;
     }
 
+    /** Onde o treinador vê o que a equipa deve: o destino dos avisos de dívida. */
+    public String minhasDividas() {
+        return base + "/minhas-dividas.html";
+    }
+
+    /** Onde cada pessoa desliga os avisos por email. */
+    public String conta() {
+        return base + "/conta.html";
+    }
+
     public String novaPassword(String codigo) {
         return base + "/nova-password.html?codigo=" + codigo;
     }

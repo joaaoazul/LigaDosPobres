@@ -30,6 +30,15 @@ public class LigaRepositoryImpl extends RepositorioEmMemoria<Liga> implements Li
     }
 
     @Override
+    public synchronized boolean reservarLembrete(Liga liga, java.time.Instant agora, java.time.Instant limite) {
+        if (liga.getUltimoLembreteEm() != null && !liga.getUltimoLembreteEm().isBefore(limite)) {
+            return false;
+        }
+        liga.setUltimoLembreteEm(agora);
+        return true;
+    }
+
+    @Override
     public Optional<Liga> buscarPorIdEGestor(UUID id, UUID gestorId) {
         return entidades.stream()
                 .filter(liga -> liga.getId().equals(id)

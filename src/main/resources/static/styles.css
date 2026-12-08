@@ -926,7 +926,8 @@ td.numero, th.numero { text-align: right; }
    própria caixa, acima da lista de equipas, com a mesma moldura dos outros
    painéis interiores. Sem isto o formulário ficava solto por cima da grelha,
    sem nada a dizer onde acabava. */
-.painel-regra-divida {
+.painel-regra-divida,
+.painel-avisos {
     background: var(--ground);
     border: 1px solid var(--regua);
     border-radius: var(--r-g);
@@ -935,6 +936,11 @@ td.numero, th.numero { text-align: right; }
 }
 
 .painel-regra-divida .formulario { margin-bottom: 0; }
+
+/* Os avisos por email: uma caixa à parte da regra, porque não se guardam com
+   ela (o visto grava-se sozinho). */
+.painel-avisos .opcao { margin-bottom: var(--e2); }
+.painel-avisos .barra-acoes { margin-top: var(--e3); }
 
 /* Duas secções na mesma caixa: a regra e as cobranças de época. O botão de
    guardar a primeira ficava colado ao título da segunda, e lia-se como se

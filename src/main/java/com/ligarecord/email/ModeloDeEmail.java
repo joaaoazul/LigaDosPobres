@@ -1,5 +1,8 @@
 package com.ligarecord.email;
 
+import java.math.BigDecimal;
+import java.util.Locale;
+
 /**
  * Os textos e o desenho das mensagens que a aplicação envia.
  *
@@ -296,6 +299,127 @@ public final class ModeloDeEmail {
                 + "text-decoration:none;\">"
                 + escapar(texto)
                 + "</a></td></tr></table>";
+    }
+
+    /**
+     * O aviso ao treinador de que saiu um bloco novo para a equipa dele.
+     *
+     * <p>Diz três coisas, por esta ordem: o que é o bloco, quanto é, e quanto a
+     * equipa deve no total. A última é a que interessa para pagar, e é a que
+     * o assunto leva. Um acerto negativo (um crédito) diz-se como tal, e não
+     * como "deves -1,50 €".
+     *
+     * <p>{@code comoPagar} são as instruções que o gestor deixou na liga (IBAN,
+     * MB Way), ou nulo; {@code linkConta} é onde se desligam estes avisos — tem
+     * de estar em todos, porque é a pessoa, e não o gestor, quem decide se os
+     * quer receber.
+     */
+    public static Mensagem avisoDeBloco(String nomeTreinador, String nomeEquipa, String nomeLiga,
+                                        String nomeBloco, BigDecimal valor, BigDecimal totalPendente,
+                                        String comoPagar, String linkDividas, String linkConta) {
+        boolean credito = valor.signum() < 0;
+        String assunto = nomeLiga + ": " + (totalPendente.signum() > 0
+                ? nomeEquipa + " deve " + euros(totalPendente)
+                : nomeBloco + " lançado para " + nomeEquipa);
+        String frase = credito
+                ? "Foi lançado um acerto a favor de " + nomeEquipa + ": " + nomeBloco + ", " + euros(valor.negate())
+                        + " a descontar no que a equipa deve."
+                : "Foi lançado um bloco novo para " + nomeEquipa + ": " + nomeBloco + ", " + euros(valor) + ".";
+
+        String texto = "Olá " + nomeTreinador + ",\n\n"
+                + frase + "\n"
+                + linhaDoTotal(totalPendente) + "\n"
+                + (comoPagar == null || comoPagar.isBlank() ? "" : "\nComo pagar:\n" + comoPagar + "\n")
+                + "\nVê o detalhe em " + linkDividas + "\n\n"
+                + rodapeDeAviso(nomeLiga, linkConta) + "\n";
+
+        String html = pagina(
+                frase,
+                bloco(paragrafo("Olá " + escapar(nomeTreinador) + ",", TINTA)
+                        + paragrafo(escapar(frase), TINTA_MEDIA)
+                        + total(totalPendente)
+                        + comoPagarHtml(comoPagar)
+                        + botao(linkDividas, "Ver as minhas dívidas")),
+                rodapeDeAviso(nomeLiga, linkConta));
+
+        return new Mensagem(assunto, texto, html);
+    }
+
+    /**
+     * O lembrete que o gestor pede com "Lembrar quem deve": só o total, que é
+     * o que há a pagar. Não repete os blocos um a um: estão a um clique.
+     */
+    public static Mensagem lembreteDeDivida(String nomeTreinador, String nomeEquipa, String nomeLiga,
+                                            String nomeGestor, BigDecimal totalPendente,
+                                            String comoPagar, String linkDividas, String linkConta) {
+        String assunto = nomeLiga + ": lembrete, " + nomeEquipa + " deve " + euros(totalPendente);
+        String frase = nomeGestor + " pediu para te lembrar do que " + nomeEquipa + " ainda tem por pagar na "
+                + nomeLiga + ".";
+
+        String texto = "Olá " + nomeTreinador + ",\n\n"
+                + frase + "\n"
+                + linhaDoTotal(totalPendente) + "\n"
+                + (comoPagar == null || comoPagar.isBlank() ? "" : "\nComo pagar:\n" + comoPagar + "\n")
+                + "\nVê o detalhe em " + linkDividas + "\n\n"
+                + rodapeDeAviso(nomeLiga, linkConta) + "\n";
+
+        String html = pagina(
+                frase,
+                bloco(paragrafo("Olá " + escapar(nomeTreinador) + ",", TINTA)
+                        + paragrafo(escapar(frase), TINTA_MEDIA)
+                        + total(totalPendente)
+                        + comoPagarHtml(comoPagar)
+                        + botao(linkDividas, "Ver as minhas dívidas")),
+                rodapeDeAviso(nomeLiga, linkConta));
+
+        return new Mensagem(assunto, texto, html);
+    }
+
+    private static String linhaDoTotal(BigDecimal totalPendente) {
+        if (totalPendente.signum() < 0) {
+            return "A tua equipa tem " + euros(totalPendente.negate()) + " de crédito na liga.";
+        }
+        return "Total por pagar: " + euros(totalPendente) + ".";
+    }
+
+    private static String rodapeDeAviso(String nomeLiga, String linkConta) {
+        return "Recebes isto porque treinas uma equipa na " + nomeLiga + ". "
+                + "Para deixares de receber avisos por email, desliga-os na tua conta: " + linkConta;
+    }
+
+    private static String paragrafo(String htmlJaEscapado, String cor) {
+        return "<p style=\"margin:0 0 16px;font-size:15px;line-height:1.55;color:" + cor + ";\">"
+                + htmlJaEscapado + "</p>";
+    }
+
+    /** O número grande: é a única coisa que a pessoa precisa de ver de relance. */
+    private static String total(BigDecimal totalPendente) {
+        boolean credito = totalPendente.signum() < 0;
+        return "<p style=\"margin:8px 0 4px;font-size:12px;line-height:1.5;color:" + TINTA_FRACA
+                + ";text-transform:uppercase;letter-spacing:0.08em;\">"
+                + (credito ? "Crédito da equipa" : "Total por pagar")
+                + "</p>"
+                + "<p style=\"margin:0 0 24px;font-family:" + LETRA_ESTREITA + ";font-size:30px;font-weight:bold;"
+                + "line-height:1.2;color:" + TINTA + ";\">"
+                + escapar(euros(credito ? totalPendente.negate() : totalPendente))
+                + "</p>";
+    }
+
+    private static String comoPagarHtml(String comoPagar) {
+        if (comoPagar == null || comoPagar.isBlank()) {
+            return "";
+        }
+        return "<p style=\"margin:0 0 6px;font-size:12px;line-height:1.5;color:" + TINTA_FRACA
+                + ";text-transform:uppercase;letter-spacing:0.08em;\">Como pagar</p>"
+                + "<pre style=\"margin:0 0 24px;font-family:" + LETRA + ";font-size:14px;line-height:1.55;"
+                + "color:" + TINTA_MEDIA + ";white-space:pre-wrap;word-break:break-word;\">"
+                + escapar(comoPagar)
+                + "</pre>";
+    }
+
+    /** "4,50 €", como se escreve em Portugal. */
+    static String euros(BigDecimal valor) {
+        return String.format(Locale.forLanguageTag("pt-PT"), "%.2f €", valor);
     }
 
     /**

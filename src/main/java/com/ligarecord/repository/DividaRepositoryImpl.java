@@ -17,6 +17,11 @@ public class DividaRepositoryImpl extends RepositorioEmMemoria<Divida> implement
     }
 
     @Override
+    public Optional<Divida> buscarPorId(java.util.UUID id) {
+        return super.buscarPorId(id);
+    }
+
+    @Override
     public Optional<Divida> buscarPorEquipa(Equipa equipa) {
         return entidades.stream().filter(divida -> divida.getEquipa().equals(equipa)).findFirst();
     }

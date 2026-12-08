@@ -7,9 +7,11 @@ import com.ligarecord.domain.enums.EstadoDivida;
 import com.ligarecord.repository.EquipaRepository;
 import com.ligarecord.repository.LigaRepository;
 import com.ligarecord.security.GestorAutenticado;
+import com.ligarecord.service.AvisosDeDivida;
 import com.ligarecord.service.DividaService;
 import com.ligarecord.web.dto.BlocoDividaDto;
 import com.ligarecord.web.dto.DividaDto;
+import com.ligarecord.web.dto.ResultadoLembreteDto;
 import com.ligarecord.web.dto.RegistarBlocoRequest;
 import com.ligarecord.web.dto.RemoverBlocosRequest;
 import org.springframework.http.HttpStatus;
@@ -40,13 +42,29 @@ public class DividaController {
     private final DividaService dividaService;
     private final LigaRepository ligaRepository;
     private final EquipaRepository equipaRepository;
+    private final AvisosDeDivida avisos;
 
     public DividaController(DividaService dividaService,
                             LigaRepository ligaRepository,
-                            EquipaRepository equipaRepository) {
+                            EquipaRepository equipaRepository,
+                            AvisosDeDivida avisos) {
         this.dividaService = dividaService;
         this.ligaRepository = ligaRepository;
         this.equipaRepository = equipaRepository;
+        this.avisos = avisos;
+    }
+
+    /**
+     * "Lembrar quem deve": um email a cada treinador com conta cuja equipa
+     * tenha alguma coisa por pagar. Um por dia por liga — ver
+     * {@link AvisosDeDivida#lembrarQuemDeve}. Funciona também numa liga
+     * terminada: as dívidas não terminam com ela.
+     */
+    @PostMapping("/lembrete-dividas")
+    @Transactional
+    public ResultadoLembreteDto lembrarQuemDeve(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                                @PathVariable UUID ligaId) {
+        return ResultadoLembreteDto.de(avisos.lembrarQuemDeve(liga(autenticado, ligaId)));
     }
 
     @GetMapping("/dividas")

@@ -39,6 +39,15 @@ o gestor corrige-a depois de a jornada fechar. Quando isso acontece:
   pago. Positivo, passas a dever mais; negativo, é um crédito a teu favor, que
   desconta no que deves.
 
+**Avisos por email.** Se o gestor os ligar na liga, recebes um email sempre que
+sai um bloco para a tua equipa, com o total que a equipa deve. O gestor também
+pode mandar um lembrete de quem tem coisas por pagar, no máximo uma vez por dia.
+Os emails vão para o email com que entras na aplicação.
+
+Para deixares de os receber, tira o visto em **Avisos por email**, na página
+**Password** (a página da tua conta). Vale para todas as ligas onde treinas, e
+só tu o podes voltar a ligar.
+
 ![Página As minhas ligas, com a classificação da liga onde treinas](screenshots/minhas-ligas.jpg)
 
 ![Página As minhas dívidas, com o resumo e o detalhe por equipa e por bloco](screenshots/minhas-dividas.jpg)

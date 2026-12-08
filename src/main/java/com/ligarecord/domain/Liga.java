@@ -79,6 +79,18 @@ public class Liga extends EntidadeBase {
     @Column(name = "pontos_treino_contam", nullable = false)
     private boolean pontosTreinoContam = true;
 
+    /**
+     * Se os treinadores desta liga recebem um email quando um bloco de dívida
+     * fecha. Desligado por omissão: são mensagens sobre dinheiro em nome do
+     * gestor, e é ele que decide começar a mandá-las.
+     */
+    @Column(name = "avisos_email", nullable = false)
+    private boolean avisosEmail = false;
+
+    /** O último "Lembrar quem deve" desta liga, para o travão de um por dia. */
+    @Column(name = "ultimo_lembrete_em")
+    private java.time.Instant ultimoLembreteEm;
+
     protected Liga() {
         // exigido pelo Hibernate
     }
@@ -91,6 +103,22 @@ public class Liga extends EntidadeBase {
         this.maxEquipas = maxEquipas;
         this.estado = estado;
         this.gestor = gestor;
+    }
+
+    public boolean isAvisosEmail() {
+        return avisosEmail;
+    }
+
+    public void setAvisosEmail(boolean avisosEmail) {
+        this.avisosEmail = avisosEmail;
+    }
+
+    public java.time.Instant getUltimoLembreteEm() {
+        return ultimoLembreteEm;
+    }
+
+    public void setUltimoLembreteEm(java.time.Instant ultimoLembreteEm) {
+        this.ultimoLembreteEm = ultimoLembreteEm;
     }
 
     public boolean isPontosTreinoContam() {

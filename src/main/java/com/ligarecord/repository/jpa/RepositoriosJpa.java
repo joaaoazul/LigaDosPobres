@@ -67,6 +67,18 @@ public final class RepositoriosJpa {
         public Optional<Liga> buscarPorIdEGestor(UUID id, UUID gestorId) {
             return jpa.findByIdAndGestorId(id, gestorId);
         }
+
+        @Override
+        public boolean reservarLembrete(Liga liga, java.time.Instant agora, java.time.Instant limite) {
+            boolean reservou = jpa.reservarLembrete(liga.getId(), agora, limite) == 1;
+            if (reservou) {
+                // O update passou ao lado da entidade já carregada. Sem isto,
+                // se alguma coisa mais tarde nesta transação gravasse a liga,
+                // escrevia por cima a data antiga que ela tem em memória.
+                liga.setUltimoLembreteEm(agora);
+            }
+            return reservou;
+        }
     }
 
     @Repository
@@ -212,6 +224,11 @@ public final class RepositoriosJpa {
         @Override
         public Optional<Divida> buscarPorEquipa(Equipa equipa) {
             return jpa.findByEquipaId(equipa.getId());
+        }
+
+        @Override
+        public Optional<Divida> buscarPorId(UUID id) {
+            return jpa.findById(id);
         }
 
         @Override

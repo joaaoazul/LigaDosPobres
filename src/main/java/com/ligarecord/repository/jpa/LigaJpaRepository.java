@@ -19,4 +19,12 @@ public interface LigaJpaRepository extends JpaRepository<Liga, UUID> {
      * dentro da transação de leitura do controller.
      */
     Optional<Liga> findByIdAndGestorId(UUID id, UUID gestorId);
+
+    /** Ver {@link com.ligarecord.repository.LigaRepository#reservarLembrete}. */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("update Liga l set l.ultimoLembreteEm = :agora "
+            + "where l.id = :id and (l.ultimoLembreteEm is null or l.ultimoLembreteEm < :limite)")
+    int reservarLembrete(@org.springframework.data.repository.query.Param("id") UUID id,
+                         @org.springframework.data.repository.query.Param("agora") java.time.Instant agora,
+                         @org.springframework.data.repository.query.Param("limite") java.time.Instant limite);
 }

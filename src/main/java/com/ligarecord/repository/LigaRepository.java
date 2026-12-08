@@ -19,4 +19,14 @@ public interface LigaRepository {
      * obtém um resultado vazio, não os dados de outro gestor.
      */
     Optional<Liga> buscarPorIdEGestor(UUID id, UUID gestorId);
+
+    /**
+     * Marca o lembrete de dívidas desta liga como feito agora, só se o último
+     * tiver sido antes de {@code limite}. Devolve se marcou.
+     *
+     * <p>Verificar e marcar numa operação só, na base de dados: a liga não tem
+     * versão, e ler a data, compará-la e gravá-la depois deixava dois pedidos
+     * simultâneos passar o travão os dois.
+     */
+    boolean reservarLembrete(Liga liga, java.time.Instant agora, java.time.Instant limite);
 }

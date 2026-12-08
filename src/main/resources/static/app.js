@@ -1212,8 +1212,27 @@ function desenharRegraDivida() {
     $("#liga-pontos-treino").checked = estado.detalhe
         ? estado.detalhe.liga.pontosTreinoContam
         : true;
+    desenharAvisos();
     mostrarCamposDaEscala();
     desenharCobrancas();
+}
+
+/* O interruptor e o lembrete. O lembrete continua a funcionar numa liga
+   terminada (as dívidas não terminam com ela); o interruptor não, porque numa
+   liga terminada já não sai bloco nenhum. */
+function desenharAvisos() {
+    const liga = estado.detalhe ? estado.detalhe.liga : null;
+    const caixa = $("#liga-avisos-email");
+    caixa.checked = Boolean(liga && liga.avisosEmail);
+    caixa.disabled = !liga || liga.estado !== "ATIVA";
+
+    const ultimo = liga && liga.ultimoLembreteEm ? new Date(liga.ultimoLembreteEm) : null;
+    $("#ajuda-lembrete").textContent = ultimo
+        ? `Último lembrete: ${ultimo.toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}. Uma vez por dia.`
+        : "Um email a cada treinador com alguma coisa por pagar. Uma vez por dia.";
+    if (estado.lembreteDaLiga !== (liga && liga.id)) {
+        $("#resultado-lembrete").innerHTML = "";
+    }
 }
 
 /* As cobranças de época e o que falta a cada uma. A que estiver travada por um
@@ -1652,6 +1671,58 @@ $("#form-liga").addEventListener("submit", (evento) => {
         await recarregar();
         mostrarAlerta(`Liga "${liga.nome}" criada.`, "sucesso");
     });
+});
+
+$("#liga-avisos-email").addEventListener("change", (evento) => {
+    const caixa = evento.currentTarget;
+    const ligar = caixa.checked;
+    caixa.disabled = true;
+    executar(async () => {
+        try {
+            await api(`/api/ligas/${estado.ligaId}`, {
+                method: "PATCH",
+                body: JSON.stringify({ avisosEmail: ligar })
+            });
+        } catch (erro) {
+            // O visto tem de voltar a dizer a verdade, que é o que ficou gravado.
+            caixa.checked = !ligar;
+            throw erro;
+        } finally {
+            caixa.disabled = false;
+        }
+        await recarregar();
+        mostrarAlerta(ligar
+            ? "Avisos ligados: o próximo bloco desta liga já segue por email."
+            : "Avisos desligados.", "sucesso");
+    });
+});
+
+$("#btn-lembrar-dividas").addEventListener("click", async (evento) => {
+    const botao = evento.currentTarget;
+    if (botao.disabled || !confirm("Enviar um email a cada treinador desta liga que tenha alguma coisa por pagar?")) {
+        return;
+    }
+    botao.disabled = true;
+    try {
+        const ligaId = estado.ligaId;
+        const resultado = await api(`/api/ligas/${ligaId}/lembrete-dividas`, { method: "POST" });
+        estado.lembreteDaLiga = ligaId;
+        await recarregar();
+        $("#resultado-lembrete").innerHTML = resultado.semAviso.length
+            ? `<p class="ajuda">Sem aviso por email (sem conta, ou com os avisos desligados), lembra à mão:
+                ${resultado.semAviso.map(texto).join(", ")}.</p>`
+            : "";
+        mostrarAlerta(resultado.aCaminho === 0
+            ? (resultado.semAviso.length
+                ? "Nenhum email enviado: quem deve não recebe avisos por email."
+                : "Ninguém tem nada por pagar nesta liga.")
+            : `${plural(resultado.aCaminho, "lembrete", "lembretes")} a caminho.`,
+            resultado.aCaminho === 0 ? "aviso" : "sucesso");
+    } catch (erro) {
+        mostrarAlerta(erro.message);
+    } finally {
+        botao.disabled = false;
+    }
 });
 
 $("#btn-convidar-todos").addEventListener("click", (evento) => {

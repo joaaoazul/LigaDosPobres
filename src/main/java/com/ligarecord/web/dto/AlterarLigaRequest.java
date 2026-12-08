@@ -3,6 +3,9 @@ package com.ligarecord.web.dto;
 /**
  * O que se pode mudar numa liga já criada. Campos a null ficam como estão — um
  * cliente que só quer mexer numa coisa não tem de reenviar as outras.
+ *
+ * <p>{@code avisosEmail}: se os treinadores recebem um email quando sai um
+ * bloco de dívida para a equipa deles.
  */
-public record AlterarLigaRequest(Boolean pontosTreinoContam) {
+public record AlterarLigaRequest(Boolean pontosTreinoContam, Boolean avisosEmail) {
 }

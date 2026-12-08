@@ -27,6 +27,8 @@ public interface DividaRepository {
      */
     List<Divida> listarPorLiga(Liga liga);
 
+    Optional<Divida> buscarPorId(java.util.UUID id);
+
     /** Todas as dívidas das equipas que esta conta treina, em qualquer liga. */
     List<Divida> buscarPorTreinador(Gestor conta);
 }
