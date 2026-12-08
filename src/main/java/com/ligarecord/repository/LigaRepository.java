@@ -28,5 +28,8 @@ public interface LigaRepository {
      * versão, e ler a data, compará-la e gravá-la depois deixava dois pedidos
      * simultâneos passar o travão os dois.
      */
+    /** A liga do link público com este código, se estiver ligado. */
+    Optional<Liga> buscarPorCodigoPublico(String codigo);
+
     boolean reservarLembrete(Liga liga, java.time.Instant agora, java.time.Instant limite);
 }

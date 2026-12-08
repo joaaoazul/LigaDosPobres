@@ -20,6 +20,8 @@ public interface LigaJpaRepository extends JpaRepository<Liga, UUID> {
      */
     Optional<Liga> findByIdAndGestorId(UUID id, UUID gestorId);
 
+    Optional<Liga> findByCodigoPublico(String codigoPublico);
+
     /** Ver {@link com.ligarecord.repository.LigaRepository#reservarLembrete}. */
     @org.springframework.data.jpa.repository.Modifying
     @org.springframework.data.jpa.repository.Query("update Liga l set l.ultimoLembreteEm = :agora "

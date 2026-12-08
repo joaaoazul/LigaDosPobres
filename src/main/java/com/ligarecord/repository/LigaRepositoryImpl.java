@@ -30,6 +30,13 @@ public class LigaRepositoryImpl extends RepositorioEmMemoria<Liga> implements Li
     }
 
     @Override
+    public Optional<Liga> buscarPorCodigoPublico(String codigo) {
+        return entidades.stream()
+                .filter(liga -> codigo != null && codigo.equals(liga.getCodigoPublico()))
+                .findFirst();
+    }
+
+    @Override
     public synchronized boolean reservarLembrete(Liga liga, java.time.Instant agora, java.time.Instant limite) {
         if (liga.getUltimoLembreteEm() != null && !liga.getUltimoLembreteEm().isBefore(limite)) {
             return false;

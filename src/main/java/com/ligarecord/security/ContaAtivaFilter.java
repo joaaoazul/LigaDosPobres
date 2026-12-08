@@ -161,6 +161,11 @@ public class ContaAtivaFilter extends OncePerRequestFilter {
         if (caminho.endsWith(".css") || caminho.endsWith(".js") || caminho.endsWith(".html")) {
             return true;
         }
+        // O link público não depende de conta nenhuma: um gestor com a licença
+        // expirada que o abra no mesmo browser tem de o ver como toda a gente.
+        if (caminho.startsWith("/l/") || caminho.startsWith("/api/publico/")) {
+            return true;
+        }
         return caminho.equals("/api/auth/registo")
                 || caminho.equals("/api/auth/registo-treinador")
                 || caminho.equals("/api/auth/login")

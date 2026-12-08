@@ -69,6 +69,11 @@ public final class RepositoriosJpa {
         }
 
         @Override
+        public Optional<Liga> buscarPorCodigoPublico(String codigo) {
+            return jpa.findByCodigoPublico(codigo);
+        }
+
+        @Override
         public boolean reservarLembrete(Liga liga, java.time.Instant agora, java.time.Instant limite) {
             boolean reservou = jpa.reservarLembrete(liga.getId(), agora, limite) == 1;
             if (reservou) {

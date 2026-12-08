@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Título e descrição preenchidos pelo PublicoController: é o que a
+         pré-visualização do link mostra no WhatsApp, que não corre scripts. -->
+    <title>{{titulo}} &middot; Quota</title>
+    <meta name="description" content="{{descricao}}">
+    <meta property="og:title" content="{{titulo}}">
+    <meta property="og:description" content="{{descricao}}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Quota">
+    <!-- Quem tem o link vê; os motores de busca não. -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='none' stroke='%23f0f1f3' stroke-width='3'/><path d='M16 4a12 12 0 0 1 10.392 6' fill='none' stroke='%23ff5a1f' stroke-width='3' stroke-linecap='round'/></svg>">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="pagina-publica">
+
+<header class="topo">
+    <div class="marca">
+        <img id="liga-logo" class="logo-publico oculto" alt="">
+        <svg id="emblema" class="emblema" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.5" opacity="0.28"/><path class="arco" d="M16 4a12 12 0 0 1 10.392 6" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <div>
+            <h1 id="liga-nome">Classificação</h1>
+            <p id="liga-sub">A carregar&hellip;</p>
+        </div>
+    </div>
+</header>
+
+<main class="publico">
+    <div id="indisponivel" class="vazio oculto">
+        <h2>Link indisponível</h2>
+        <p>Este link de classificação não existe ou foi desligado pelo gestor da liga. Pede-lhe o link novo.</p>
+    </div>
+
+    <section id="bloco-classificacao" class="oculto">
+        <h2 class="titulo-seccao">Classificação geral</h2>
+        <div id="tabela-classificacao"></div>
+    </section>
+
+    <section id="bloco-jornadas" class="oculto">
+        <div class="cabecalho-jornadas-publico">
+            <h2 class="titulo-seccao">Jornadas</h2>
+            <label class="oculto-visual" for="escolher-jornada">Jornada</label>
+            <select id="escolher-jornada"></select>
+        </div>
+        <div id="tabela-jornada"></div>
+    </section>
+</main>
+
+<p class="rodape-publico">Quota &middot; gestão de ligas amadoras</p>
+
+<script src="/publica.js"></script>
+</body>
+</html>

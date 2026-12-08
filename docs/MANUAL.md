@@ -380,6 +380,27 @@ pontos e vier a empatar de novo, mas com outra equipa ou noutro total, tens de
 ordenar outra vez: o critério antigo só se aplica ao empate exacto para que foi
 definido.
 
+### 6.2 Partilhar a classificação
+
+Na aba **Classificação**, a caixa **Partilhar a classificação** cria um link
+para pôr no grupo da liga. Quem o abre vê, sem conta:
+
+- a classificação geral;
+- os resultados de cada jornada fechada, à escolha numa lista.
+
+Não mostra dinheiro (nem o pote), nem nomes ou emails de treinadores, nem as
+jornadas ainda abertas: os pontos de uma jornada aberta só entram na
+classificação do link quando a fechas. Na pré-visualização do WhatsApp aparece
+o nome da liga.
+
+- **Copiar** põe o link na área de transferência.
+- **Gerar novo** cria outro link e mata o anterior no mesmo instante. Usa-o se
+  o link for parar onde não devia.
+- **Desligar** mata o link sem criar outro.
+
+O link continua a funcionar depois de terminares a liga, com a classificação
+final. Os motores de busca não o indexam.
+
 ---
 
 ## 7. O dinheiro

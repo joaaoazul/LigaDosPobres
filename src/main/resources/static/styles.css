@@ -1390,3 +1390,65 @@ td.numero, th.numero { text-align: right; }
 /* O campo da pontuação corrigida e, por baixo, o que lá estava. */
 td.numero input[data-correcao-pontos] { width: 5.5rem; }
 td.numero .previa { display: block; font-size: 0.75rem; }
+
+/* ------------------------------------------------------ link público --- */
+
+/* A página que o link da classificação abre: uma coluna só, porque quase
+   sempre é aberta num telemóvel, a partir de um grupo de conversa. */
+.publico {
+    margin: 0 auto;
+    max-width: 720px;
+    padding: var(--e5) var(--e4) var(--e6);
+}
+
+.publico section + section { margin-top: var(--e6); }
+
+.logo-publico {
+    border-radius: var(--r-g);
+    height: 40px;
+    object-fit: contain;
+    width: 40px;
+}
+
+.cabecalho-jornadas-publico {
+    align-items: center;
+    display: flex;
+    gap: var(--e3);
+    justify-content: space-between;
+    margin-bottom: var(--e3);
+}
+
+.cabecalho-jornadas-publico .titulo-seccao { margin: 0; }
+.cabecalho-jornadas-publico select { width: auto; }
+
+.rodape-publico {
+    color: var(--tinta-fraca);
+    font-size: var(--t-micro);
+    padding-bottom: var(--e5);
+    text-align: center;
+}
+
+/* Para leitores de ecrã, sem ocupar lugar. */
+.oculto-visual {
+    clip: rect(0 0 0 0);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+/* No painel do gestor: o link, pronto a copiar. */
+.link-publico {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+    margin-top: var(--e3);
+}
+
+.link-publico input {
+    flex: 1 1 260px;
+    font-family: inherit;
+    min-width: 0;
+}

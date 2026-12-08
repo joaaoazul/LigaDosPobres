@@ -32,6 +32,20 @@ public class ClassificacaoService {
      * quando as oficiais arrancam (ver {@link Liga#isPontosTreinoContam()}).
      */
     public List<ClassificacaoGeral> calcularClassificacao (Liga liga){
+        return calcularClassificacao(liga, false);
+    }
+
+    /**
+     * A mesma conta, só com jornadas fechadas. É a que se pode mostrar a quem
+     * está de fora (o link público): uma jornada aberta tem pontuações a meio
+     * de serem lançadas, ou erradas e por corrigir. O gestor e os treinadores
+     * continuam a ver o total ao vivo, com a {@link #calcularClassificacao(Liga)}.
+     */
+    public List<ClassificacaoGeral> calcularClassificacaoFechada(Liga liga) {
+        return calcularClassificacao(liga, true);
+    }
+
+    private List<ClassificacaoGeral> calcularClassificacao(Liga liga, boolean soFechadas){
         if (liga == null){
             throw new IllegalArgumentException("A liga é obrigatória.");
         }
@@ -43,6 +57,9 @@ public class ClassificacaoService {
 
         for (Jornada jornada : liga.getJornadas()){
             if (jornada.iseTreino() && !liga.isPontosTreinoContam()){
+                continue;
+            }
+            if (soFechadas && jornada.getEstadoJ() != com.ligarecord.domain.enums.EstadoJornada.FECHADA){
                 continue;
             }
             for (ResultadoJornada resultado : jornada.getResultadoJ()){

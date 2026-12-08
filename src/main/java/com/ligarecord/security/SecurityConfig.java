@@ -92,6 +92,11 @@ public class SecurityConfig {
                     // continuam atrás da autorização por dono da liga.
                     .requestMatchers(HttpMethod.GET, "/api/convites-treinador/*").permitAll()
                     .requestMatchers("/actuator/health").permitAll()
+                    // O link público da classificação: só leitura, e o que o
+                    // protege é o código, como no convite. A página e o
+                    // script dela também, porque quem o abre não tem conta.
+                    .requestMatchers(HttpMethod.GET, "/l/*", "/api/publico/ligas/*",
+                                     "/api/publico/ligas/*/logo", "/publica.js").permitAll()
                     // A administração é a única zona com autorização por papel;
                     // todo o resto é isolado por dono, não por perfil — com uma
                     // excepção: criar uma liga exige a permissão explícita

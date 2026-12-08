@@ -419,6 +419,7 @@ function desenharDetalhe() {
 
     desenharPote(detalhe.pote);
     desenharClassificacao(detalhe.classificacao);
+    desenharLinkPublico(detalhe);
     desenharEquipas(detalhe.equipas, desativada);
     desenharJornadas(detalhe.jornadas);
     desenharJornadaSelecionada();
@@ -468,6 +469,74 @@ function desenharLogo(liga, desativada) {
         remover.classList.add("oculto");
     }
 }
+
+/* O link público da classificação: desligado, ou o endereço pronto a copiar
+   com "Gerar novo" (o antigo deixa de servir) e "Desligar". Funciona também
+   numa liga terminada: a classificação final é a que mais se partilha. */
+function desenharLinkPublico(detalhe) {
+    const painel = $("#painel-link-publico");
+    const codigo = detalhe.codigoPublico;
+    if (!codigo) {
+        painel.innerHTML = `
+            <h3 class="titulo-seccao">Partilhar a classificação</h3>
+            <p class="ajuda">Um link para pôr no grupo da liga: quem o abre vê a classificação e as
+                jornadas, sem conta. Não mostra dinheiro nem nomes de treinadores.</p>
+            <div class="barra-acoes">
+                <button class="botao pequeno" data-link-publico="gerar" type="button">Criar link</button>
+            </div>`;
+        return;
+    }
+    const url = `${location.origin}/l/${encodeURIComponent(codigo)}`;
+    painel.innerHTML = `
+        <h3 class="titulo-seccao">Partilhar a classificação</h3>
+        <p class="ajuda">Quem tiver este link vê a classificação e as jornadas, sem conta. Se ele andar
+            onde não devia, gera um novo: o antigo deixa de funcionar.</p>
+        <div class="link-publico">
+            <input id="link-publico-url" type="text" readonly value="${texto(url)}" aria-label="Link público">
+            <button class="botao pequeno primario" data-link-publico="copiar" type="button">Copiar</button>
+            <a class="botao pequeno" href="${texto(url)}" target="_blank" rel="noopener">Abrir</a>
+            <button class="botao pequeno" data-link-publico="gerar" type="button">Gerar novo</button>
+            <button class="botao pequeno perigo" data-link-publico="desligar" type="button">Desligar</button>
+        </div>`;
+}
+
+$("#painel-link-publico").addEventListener("click", (evento) => {
+    const botao = evento.target.closest("[data-link-publico]");
+    if (!botao) {
+        return;
+    }
+    const acao = botao.dataset.linkPublico;
+    if (acao === "copiar") {
+        const campo = $("#link-publico-url");
+        campo.select();
+        // A API do clipboard só existe em HTTPS (ou localhost); fora disso o
+        // campo fica selecionado e chega um Ctrl+C.
+        (navigator.clipboard ? navigator.clipboard.writeText(campo.value) : Promise.reject())
+            .then(() => mostrarAlerta("Link copiado.", "sucesso"))
+            .catch(() => mostrarAlerta("Seleciona o link e copia-o à mão.", "aviso"));
+        return;
+    }
+    const temLink = Boolean(estado.detalhe && estado.detalhe.codigoPublico);
+    if (acao === "gerar" && temLink
+        && !confirm("Gerar um link novo? O link atual deixa de funcionar para quem já o tem.")) {
+        return;
+    }
+    if (acao === "desligar"
+        && !confirm("Desligar o link? Quem o tiver deixa de ver a classificação.")) {
+        return;
+    }
+    botao.disabled = true;
+    executar(async () => {
+        try {
+            await api(`/api/ligas/${estado.ligaId}/link-publico`, { method: acao === "gerar" ? "POST" : "DELETE" });
+            await recarregar();
+            mostrarAlerta(acao === "desligar" ? "Link desligado."
+                : (temLink ? "Link novo criado. O antigo já não funciona." : "Link criado."), "sucesso");
+        } finally {
+            botao.disabled = false;
+        }
+    });
+});
 
 function desenharClassificacao(classificacao) {
     if (!classificacao.length) {

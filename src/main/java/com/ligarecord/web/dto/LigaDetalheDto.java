@@ -14,7 +14,8 @@ public record LigaDetalheDto(
         List<EquipaDto> equipas,
         List<JornadaDto> jornadas,
         List<ClassificacaoDto> classificacao,
-        PoteDto pote) {
+        PoteDto pote,
+        String codigoPublico) {
 
     /** A vista do treinador: sem estado de convites, que é assunto de quem gere a liga. */
     public static LigaDetalheDto de(Liga liga, List<ClassificacaoDto> classificacao, PoteDaLiga pote) {
@@ -45,7 +46,11 @@ public record LigaDetalheDto(
                         .map(jornada -> paraGestor ? JornadaDto.paraGestor(jornada) : JornadaDto.de(jornada))
                         .toList(),
                 classificacao,
-                PoteDto.de(pote)
+                PoteDto.de(pote),
+                // Só para o gestor: é ele que decide onde o link anda. Um
+                // treinador que o tivesse aqui podia continuar a espalhá-lo
+                // depois de o gestor o ter desligado e gerado outro.
+                paraGestor ? liga.getCodigoPublico() : null
         );
     }
 }

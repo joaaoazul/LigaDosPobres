@@ -87,6 +87,13 @@ public class Liga extends EntidadeBase {
     @Column(name = "avisos_email", nullable = false)
     private boolean avisosEmail = false;
 
+    /**
+     * O código do link público da classificação, ou {@code null} com o link
+     * desligado. Ver {@link com.ligarecord.service.LinkPublicoService}.
+     */
+    @Column(name = "codigo_publico", unique = true)
+    private String codigoPublico;
+
     /** O último "Lembrar quem deve" desta liga, para o travão de um por dia. */
     @Column(name = "ultimo_lembrete_em")
     private java.time.Instant ultimoLembreteEm;
@@ -103,6 +110,14 @@ public class Liga extends EntidadeBase {
         this.maxEquipas = maxEquipas;
         this.estado = estado;
         this.gestor = gestor;
+    }
+
+    public String getCodigoPublico() {
+        return codigoPublico;
+    }
+
+    public void setCodigoPublico(String codigoPublico) {
+        this.codigoPublico = codigoPublico;
     }
 
     public boolean isAvisosEmail() {
