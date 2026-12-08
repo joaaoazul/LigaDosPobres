@@ -26,8 +26,21 @@ Android. Por isso fica tudo em `C:\gh\quota-android`:
 
 1. Subir `appVersionCode` (inteiro, +1 sempre) e `appVersionName` aqui.
 2. Copiar para `C:\gh\quota-android\twa\` e lá dentro:
-   `bubblewrap update --skipVersionUpgrade` e depois `bubblewrap build`.
-3. Carregar `app-release-bundle.aab` na Play Console.
+   `bubblewrap update --skipVersionUpgrade` e depois `bubblewrap build`, com
+   `BUBBLEWRAP_KEYSTORE_PASSWORD`/`BUBBLEWRAP_KEY_PASSWORD`,
+   `GRADLE_USER_HOME=C:\gh\quota-android\gradle-home` e a pasta `twa` no
+   `PATH` (este Windows tem `NoDefaultCurrentDirectoryInExePath`, e sem isso o
+   `gradlew.bat` não é encontrado).
+3. O `jarsigner` não está no PATH, por isso o Bubblewrap pára depois do APK.
+   Assinar o bundle à mão com o do JDK 17:
+   `jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore
+   C:/gh/quota-android/chave/quota-upload.jks -signedjar app-release-bundle.aab
+   app/build/outputs/bundle/release/app-release.aab quota-upload`
+4. Carregar `app-release-bundle.aab` na Play Console.
+
+O Bubblewrap procura `tools\bin\sdkmanager.bat` dentro do SDK: `tools` é uma
+ligação (junction) para `cmdline-tools\latest`. As licenças do SDK foram
+aceites pelo João a 2026-12-08.
 
 ## A ligação site–app
 
