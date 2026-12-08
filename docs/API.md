@@ -38,6 +38,7 @@ curl -b cookies -c cookies \
 |---|---|
 | `/api/auth/login`, `/registo`, `/registo-treinador`, `/estado` | público |
 | `/api/auth/recuperar`, `/api/auth/recuperar/confirmar` | público |
+| `/api/auth/email/confirmar` | público |
 | `/actuator/health` | público |
 | `/api/admin/**` | papel `ADMIN` |
 | `POST /api/ligas` | permissão `PODE_CRIAR_LIGAS` |
@@ -107,7 +108,43 @@ equipa, sem um segundo login.
 
 ### `GET /api/auth/estado`
 Devolve o `GestorDto` de quem tem sessão, ou `401`. É por aqui que o frontend
-decide se mostra a aplicação ou a página de entrada.
+decide se mostra a aplicação ou a página de entrada. O campo `emailVerificado`
+diz se a conta já confirmou o email (ver a seguir).
+
+### Confirmação do email
+
+Depois do registo sai um email com um link para `/verificar-email.html?codigo=...`.
+A conta entra e usa tudo sem confirmar; o que muda é que **os avisos de dívida
+por email só saem para emails confirmados**, para uma gralha no registo não os
+mandar para um desconhecido. O código vale três dias e na base de dados fica
+só o SHA-256 dele, com o email para onde foi.
+
+Já nascem confirmadas: as contas que existiam antes da V27, o administrador
+criado pelo `ADMIN_EMAIL`, e o treinador que se regista com o mesmo email para
+onde o gestor mandou o convite.
+
+#### `POST /api/auth/email/confirmar`
+Público: o link abre muitas vezes no telemóvel, sem sessão.
+```json
+{ "codigo": "o-codigo-do-link" }
+```
+`204`. Abrir o mesmo link outra vez também dá `204`. `400` se o código for
+inventado, expirado, ou de um email que a conta já não tem.
+
+#### `POST /api/auth/email/reenviar`
+Manda outro link. Devolve `{ "resultado": "..." }`: `ENVIADO`, `FALHOU`,
+`JA_CONFIRMADO` ou `LIMITE_ATINGIDO` (três links enviados por conta por hora;
+os que falharam não contam).
+
+#### `POST /api/auth/email`
+Muda o email da própria conta e manda o link para o novo.
+```json
+{ "email": "novo@exemplo.pt", "password": "apasswordtoda" }
+```
+Devolve o mesmo `{ "resultado": "..." }`. `400` com a password errada, um email
+mal escrito ou o mesmo que já tem; `409` se outra conta já o usar. O email novo
+fica por confirmar, e se o antigo estava confirmado recebe um aviso da mudança.
+O login passa a ser com o email novo.
 
 ### `GET /api/auth/avisos` e `PUT /api/auth/avisos`
 ```json

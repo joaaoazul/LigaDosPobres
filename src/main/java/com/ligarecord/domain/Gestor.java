@@ -95,6 +95,13 @@ public class Gestor extends EntidadeBase {
     @Column(name = "licenca_valida_ate")
     private Instant licencaValidaAte;
 
+    /**
+     * Quando a conta confirmou que o email é dela, pelo link que lá recebeu.
+     * Nulo até lá, e volta a nulo sempre que o email muda.
+     */
+    @Column(name = "email_verificado_em")
+    private Instant emailVerificadoEm;
+
     public boolean isRecebeAvisos() {
         return recebeAvisos;
     }
@@ -132,6 +139,27 @@ public class Gestor extends EntidadeBase {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public boolean isEmailVerificado() {
+        return emailVerificadoEm != null;
+    }
+
+    public Instant getEmailVerificadoEm() {
+        return emailVerificadoEm;
+    }
+
+    public void marcarEmailVerificado() {
+        this.emailVerificadoEm = Instant.now();
+    }
+
+    /**
+     * Troca o email. O novo ainda não foi confirmado por ninguém, por isso a
+     * confirmação do antigo não passa para ele.
+     */
+    public void mudarEmail(String novo) {
+        this.email = novo;
+        this.emailVerificadoEm = null;
     }
 
     public String getPasswordHash() {

@@ -103,3 +103,64 @@ document.getElementById("form-ligar-treinador").addEventListener("submit", (even
         }
     });
 })();
+
+/* O email da conta: mostra se está confirmado e deixa corrigi-lo. Existe
+   sobretudo para quem se enganou a escrevê-lo no registo e nunca recebeu o
+   link: sem isto, precisava do suporte para uma coisa que resolve sozinho. */
+(async () => {
+    const seccao = document.getElementById("email");
+    const mostrar = (gestor) => {
+        document.getElementById("email-atual").textContent = gestor.email;
+        document.getElementById("email-estado").textContent = gestor.emailVerificado
+            ? "(confirmado)"
+            : "(por confirmar: vê a caixa de correio, e a pasta de spam)";
+    };
+    try {
+        const resposta = await fetch("/api/auth/estado");
+        if (!resposta.ok) {
+            return;
+        }
+        mostrar(await resposta.json());
+        seccao.classList.remove("oculto");
+    } catch (e) {
+        return;
+    }
+
+    document.getElementById("form-email").addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const botao = evento.target.querySelector("button[type=submit]");
+        botao.disabled = true;
+        try {
+            const cabecalhos = { "Content-Type": "application/json" };
+            const token = tokenCsrf();
+            if (token) {
+                cabecalhos["X-XSRF-TOKEN"] = token;
+            }
+            const novo = document.getElementById("email-novo").value.trim();
+            const resposta = await fetch("/api/auth/email", {
+                method: "POST",
+                headers: cabecalhos,
+                body: JSON.stringify({ email: novo, password: document.getElementById("email-password").value })
+            });
+            if (!resposta.ok) {
+                const erro = await resposta.json().catch(() => null);
+                mostrarErro((erro && erro.mensagem) || "Não foi possível mudar o email.");
+                return;
+            }
+            const envio = await resposta.json();
+            evento.target.reset();
+            const estado = await fetch("/api/auth/estado");
+            if (estado.ok) {
+                mostrar(await estado.json());
+            }
+            mostrarAlerta(envio.resultado === "ENVIADO"
+                ? `Email mudado. Mandámos um link para ${novo}.`
+                : "Email mudado, mas o link não saiu. Pede outro no aviso do topo daqui a pouco.",
+            envio.resultado === "ENVIADO" ? "sucesso" : "aviso");
+        } catch (e) {
+            mostrarErro("Não foi possível contactar o servidor.");
+        } finally {
+            botao.disabled = false;
+        }
+    });
+})();

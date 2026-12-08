@@ -90,6 +90,61 @@ public final class ModeloDeEmail {
     }
 
     /**
+     * O link para confirmar o email, logo a seguir ao registo ou a uma troca
+     * de email. A última linha diz a quem não criou conta nenhuma o que fazer:
+     * nada, porque sem o clique a conta nunca fica com este endereço confirmado.
+     */
+    public static Mensagem confirmacaoDeEmail(String nome, String link, String validade) {
+        String assunto = "Confirma o teu email na Quota";
+
+        String texto = "Olá " + nome + ",\n\n"
+                + "Para confirmares que este email é teu, abre este link:\n\n"
+                + link + "\n\n"
+                + "O link expira " + validade + ". É para aqui que vão os avisos de dívida\n"
+                + "e o link para recuperar a password, por isso vale a pena.\n\n"
+                + "Se não criaste conta nenhuma na Quota, ignora este email.\n";
+
+        String html = pagina(
+                "Confirma que este email é teu.",
+                bloco(paragrafo("Olá " + escapar(nome) + ",", TINTA)
+                        + paragrafo("Carrega no botão para confirmares que este email é teu. "
+                                + "É para aqui que vão os avisos de dívida e o link para recuperar a password. "
+                                + "O link expira " + escapar(validade) + ".", TINTA_MEDIA)
+                        + botao(link, "Confirmar email")
+                        + "<p style=\"margin:24px 0 6px;font-size:12px;line-height:1.5;color:" + TINTA_FRACA + ";\">"
+                        + "Se o botão não funcionar, copia este endereço para o browser:"
+                        + "</p>"
+                        + "<p style=\"margin:0;font-size:12px;line-height:1.5;word-break:break-all;\">"
+                        + "<a href=\"" + escapar(link) + "\" style=\"color:" + SINAL + ";text-decoration:none;\">"
+                        + escapar(link) + "</a>"
+                        + "</p>"),
+                "Se não criaste conta nenhuma na Quota, ignora este email.");
+
+        return new Mensagem(assunto, texto, html);
+    }
+
+    /**
+     * Vai para o email antigo quando uma conta confirmada muda de email. Se
+     * não foi a pessoa, é por aqui que fica a saber, e o que tem de fazer é
+     * falar com o suporte: a conta já não está no email dela.
+     */
+    public static Mensagem emailAlterado(String nome, String emailNovo, String linkSuporte) {
+        String assunto = "O email da tua conta na Quota mudou";
+        String frase = "O email da tua conta na Quota passou a ser " + emailNovo + ".";
+        String depois = "Se foste tu, não tens de fazer nada. Se não foste, escreve-nos já: " + linkSuporte;
+
+        String texto = "Olá " + nome + ",\n\n" + frase + "\n\n" + depois + "\n";
+        String html = pagina(
+                frase,
+                bloco(paragrafo("Olá " + escapar(nome) + ",", TINTA)
+                        + paragrafo(escapar(frase), TINTA_MEDIA)
+                        + paragrafo("Se foste tu, não tens de fazer nada. Se não foste, escreve-nos já.", TINTA_MEDIA)
+                        + botao(linkSuporte, "Falar com o suporte")),
+                "Este aviso vai para o email antigo de propósito, para quem lá estava saber da mudança.");
+        return new Mensagem(assunto, texto, html);
+    }
+
+    /**
      * O convite para treinar uma equipa.
      *
      * <p>Diz sempre quem convidou e para que equipa, e a última linha diz a

@@ -265,6 +265,5 @@ correm em segundos e não precisam de base de dados.
 
 ## Por implementar
 
-- Verificação de email no registo: o convite já trava o registo aberto, mas
-  ninguém confirma que o email escrito está certo, e só se dá por isso quando
-  faz falta recuperar a password
+- Nada de momento. A verificação de email no registo foi feita em dezembro de
+  2026 (V27): ver `docs/API.md`, secção da autenticação.

@@ -10,6 +10,7 @@ import os, sys, uuid, time, threading
 
 _aqui = os.path.dirname(os.path.abspath(__file__))
 exec(open(os.path.join(_aqui, "e2e.py"), encoding="utf-8").read().split("def correr(")[0])
+exec(open(os.path.join(_aqui, "correio.py"), encoding="utf-8").read())
 
 LOG = os.environ.get("QUOTA_LOG")
 if not LOG or not os.path.exists(LOG):
@@ -25,7 +26,9 @@ def emails_para(endereco):
     saidas = []
     for pedaco in texto.split("Email por enviar")[1:]:
         linhas = pedaco.splitlines()
-        if len(linhas) > 2 and linhas[1].strip() == "para: " + endereco:
+        # O link de confirmação do registo não é um aviso: fica de fora da conta.
+        if (len(linhas) > 2 and linhas[1].strip() == "para: " + endereco
+                and linhas[2].strip() != "assunto: Confirma o teu email na Quota"):
             saidas.append((linhas[2].strip().removeprefix("assunto: "), "\n".join(linhas[3:])))
     return saidas
 
@@ -50,6 +53,7 @@ def novo_gestor(admin, sufixo, nome):
     gestor.pedir("POST", "/api/auth/registo",
                  {"codigo": convite["codigo"], "nome": nome + " " + sufixo, "email": email,
                   "password": "passwordsegura1"})
+    confirmar_email(email)
     return gestor, email
 
 
@@ -60,6 +64,7 @@ def treinador(gestor, lid, equipa_id, email):
     t.pedir("POST", "/api/auth/registo-treinador",
             {"codigo": convite["codigo"], "nome": "Treinador " + email.split("@")[0], "email": email,
              "password": "passwordsegura1"})
+    confirmar_email(email)
     return t
 
 

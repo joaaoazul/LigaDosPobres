@@ -1,7 +1,11 @@
 package com.ligarecord.service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.HexFormat;
 
 /**
  * Geração dos códigos que valem por uma credencial: convites de gestor, de
@@ -25,5 +29,19 @@ final class CodigosAleatorios {
         byte[] bytes = new byte[BYTES];
         ALEATORIO.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    /**
+     * SHA-256 em hexadecimal, para os códigos que só se guardam em resumo
+     * (recuperação de password, confirmação de email). Não é BCrypt porque o
+     * código tem 24 bytes aleatórios e é procurado pelo resumo.
+     */
+    static String resumo(String codigo) {
+        try {
+            MessageDigest sha = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(sha.digest(codigo.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 tem de existir em qualquer JVM.", e);
+        }
     }
 }

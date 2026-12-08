@@ -72,8 +72,11 @@ public class AdminBootstrap implements ApplicationRunner {
                 })
                 .orElseGet(() -> {
                     log.info("Criado o primeiro administrador a partir de ADMIN_EMAIL.");
-                    return new Gestor(UUID.randomUUID(), email,
+                    Gestor novo = new Gestor(UUID.randomUUID(), email,
                             passwordEncoder.encode(password), "Administrador", PapelGestor.ADMIN);
+                    // Quem pôs o email no ambiente do servidor é o dono dele.
+                    novo.marcarEmailVerificado();
+                    return novo;
                 });
 
         gestorRepository.guardar(gestor);

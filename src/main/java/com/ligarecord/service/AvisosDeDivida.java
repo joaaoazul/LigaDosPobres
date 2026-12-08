@@ -197,7 +197,8 @@ public class AvisosDeDivida {
         Equipa equipa = divida.getEquipa();
         Liga liga = equipa.getLiga();
         Gestor gestor = liga.getGestor();
-        if (!liga.isAvisosEmail() || gestor == null || !gestor.isAtivo() || !gestor.isRecebeAvisos()) {
+        if (!liga.isAvisosEmail() || gestor == null || !gestor.isAtivo() || !gestor.isRecebeAvisos()
+                || !gestor.isEmailVerificado()) {
             return Optional.empty();
         }
         List<BlocoDivida> porConfirmar = divida.getBlocos().stream()
@@ -301,7 +302,9 @@ public class AvisosDeDivida {
             return Optional.empty();
         }
         Gestor conta = treinador.getConta();
-        if (!conta.isAtivo() || !conta.isRecebeAvisos()) {
+        // Um email por confirmar pode ser uma gralha no registo: os avisos
+        // levam nomes e valores da liga, e não vão para a caixa de um estranho.
+        if (!conta.isAtivo() || !conta.isRecebeAvisos() || !conta.isEmailVerificado()) {
             return Optional.empty();
         }
         return Optional.of(conta);

@@ -53,6 +53,10 @@ Precisas de um código de convite dado por um administrador.
 2. Preenche o código do convite, o nome, o email e uma password com pelo menos
    10 caracteres.
 3. Carrega em **Criar conta**. Ficas logo com sessão aberta.
+4. Abre o email que te mandámos e carrega em **Confirmar email**. Até lá vês um
+   aviso no topo, e não recebes avisos de dívida por email. Se o email não
+   chegar, o aviso tem um botão para o mandar outra vez; se te enganaste a
+   escrevê-lo, corrige-o em **A tua conta** (carrega no teu nome, em cima).
 
 Cada código serve uma vez só. Se te enganares a escrever, pede outro.
 
@@ -116,8 +120,9 @@ Alguns pormenores que valem a pena saber:
   precisamente porque desconfias que alguém entrou na tua conta, é isto que
   põe essa pessoa fora.
 
-> **Se o email da tua conta estiver mal escrito**, a mensagem nunca chega, e
-> nesse caso só um administrador pode corrigir o email (secção 9.2).
+> **Se o email da tua conta estiver mal escrito**, a mensagem nunca chega.
+> Com sessão aberta corriges tu em **A tua conta**; sem sessão, só um
+> administrador o pode corrigir (secção 9.2).
 
 ---
 

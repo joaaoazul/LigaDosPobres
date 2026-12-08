@@ -7,6 +7,7 @@ import com.ligarecord.service.GestorService;
 import com.ligarecord.service.LimiteDeLoginService;
 import com.ligarecord.service.RecuperacaoService;
 import com.ligarecord.service.TreinadorContaService;
+import com.ligarecord.service.VerificacaoEmailService;
 import com.ligarecord.web.dto.AlterarPasswordRequest;
 import com.ligarecord.web.dto.GestorDto;
 import com.ligarecord.web.dto.LigarTreinadorRequest;
@@ -44,6 +45,7 @@ public class AuthController {
     private final TreinadorContaService treinadorContaService;
     private final LimiteDeLoginService limiteDeLoginService;
     private final GestorRepository gestorRepository;
+    private final VerificacaoEmailService verificacaoEmailService;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
 
@@ -52,7 +54,9 @@ public class AuthController {
                           TreinadorContaService treinadorContaService,
                           LimiteDeLoginService limiteDeLoginService,
                           GestorRepository gestorRepository,
+                          VerificacaoEmailService verificacaoEmailService,
                           AuthenticationManager authenticationManager) {
+        this.verificacaoEmailService = verificacaoEmailService;
         this.gestorService = gestorService;
         this.recuperacaoService = recuperacaoService;
         this.treinadorContaService = treinadorContaService;
@@ -70,6 +74,7 @@ public class AuthController {
 
         // Regista e inicia sessão de imediato: evita pedir a password duas vezes seguidas.
         autenticar(pedido.email(), pedido.password(), http, resposta);
+        enviarConfirmacaoDepoisDoRegisto(gestor.getId());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(GestorDto.de(gestor));
     }
@@ -83,6 +88,7 @@ public class AuthController {
                 pedido.email(), pedido.password(), pedido.nome(), pedido.codigo());
 
         autenticar(pedido.email(), pedido.password(), http, resposta);
+        enviarConfirmacaoDepoisDoRegisto(conta.getId());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(GestorDto.de(conta));
     }
@@ -162,6 +168,39 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    public record EnvioDto(String resultado) {
+        static EnvioDto de(VerificacaoEmailService.Envio envio) {
+            return new EnvioDto(envio.name());
+        }
+    }
+
+    public record ConfirmarEmailRequest(String codigo) {
+    }
+
+    public record AlterarEmailRequest(String email, String password) {
+    }
+
+    /** Volta a mandar o link de confirmação para o email da conta. */
+    @PostMapping("/email/reenviar")
+    public EnvioDto reenviarConfirmacao(@AuthenticationPrincipal GestorAutenticado autenticado) {
+        return EnvioDto.de(verificacaoEmailService.enviar(autenticado.getId()));
+    }
+
+    /** Confirma o email a partir do código do link. Público: o link abre sem sessão. */
+    @PostMapping("/email/confirmar")
+    public ResponseEntity<Void> confirmarEmail(@RequestBody ConfirmarEmailRequest pedido) {
+        verificacaoEmailService.confirmar(pedido.codigo());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Corrige o email da conta e manda o link de confirmação para o novo. */
+    @PostMapping("/email")
+    public EnvioDto alterarEmail(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                 @RequestBody AlterarEmailRequest pedido) {
+        return EnvioDto.de(verificacaoEmailService.alterarEmail(
+                autenticado.getId(), pedido.password(), pedido.email()));
+    }
+
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletRequest http) {
         HttpSession sessao = http.getSession(false);
@@ -179,6 +218,20 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         return ResponseEntity.ok(GestorDto.de(gestor));
+    }
+
+    /**
+     * A conta já está gravada quando isto corre: uma falha aqui não pode
+     * transformar um registo que correu bem numa resposta de erro. A pessoa
+     * vê o aviso no topo e pede outro link.
+     */
+    private void enviarConfirmacaoDepoisDoRegisto(java.util.UUID contaId) {
+        try {
+            verificacaoEmailService.enviar(contaId);
+        } catch (RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger(AuthController.class)
+                    .warn("Não foi possível enviar a confirmação de email da conta {}.", contaId, e);
+        }
     }
 
     private Authentication autenticar(String email, String password,

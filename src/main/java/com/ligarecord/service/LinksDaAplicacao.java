@@ -49,4 +49,12 @@ public class LinksDaAplicacao {
     public String novaPassword(String codigo) {
         return base + "/nova-password.html?codigo=" + codigo;
     }
+
+    public String verificarEmail(String codigo) {
+        return base + "/verificar-email.html?codigo=" + codigo;
+    }
+
+    public String suporte() {
+        return base + "/suporte.html";
+    }
 }

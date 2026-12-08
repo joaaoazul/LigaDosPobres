@@ -83,6 +83,35 @@ class TreinadorContaServiceTest {
         assertTrue(conta.isAtivo());
     }
 
+    @Test
+    void quemChegaPeloConviteEnviadoParaOMesmoEmailFicaComOEmailConfirmado() {
+        ConviteTreinador convite = conviteService.emitir(gestor, equipa, null).convite();
+        convite.marcarEnviado("joao@exemplo.pt");
+        conviteRepository.guardar(convite);
+
+        Gestor conta = contaService.registar("Joao@Exemplo.PT", "passwordsegura1", "João", convite.getCodigo());
+
+        assertTrue(conta.isEmailVerificado());
+    }
+
+    @Test
+    void quemSeRegistaComOutroEmailTemDeOConfirmar() {
+        ConviteTreinador convite = conviteService.emitir(gestor, equipa, null).convite();
+        convite.marcarEnviado("joao@exemplo.pt");
+        conviteRepository.guardar(convite);
+
+        Gestor conta = contaService.registar("outro@exemplo.pt", "passwordsegura1", "João", convite.getCodigo());
+
+        assertFalse(conta.isEmailVerificado());
+    }
+
+    @Test
+    void conviteEntregueEmMaoNaoConfirmaOEmail() {
+        Gestor conta = contaService.registar("joao@exemplo.pt", "passwordsegura1", "João", convite());
+
+        assertFalse(conta.isEmailVerificado());
+    }
+
     /**
      * Quem só foi convidado para treinar não fica, de brinde, a poder criar
      * ligas próprias — isso exige um administrador a conceder isso depois.

@@ -25,6 +25,7 @@ python3 testes-e2e/correcao.py 3      # correção de jornadas fechadas
 QUOTA_LOG=/caminho/app.log python3 testes-e2e/avisos.py 3   # avisos por email
 QUOTA_LOG=/caminho/app.log python3 testes-e2e/pagamentos.py 3   # IBAN, MB Way e "já paguei"
 python3 testes-e2e/publico.py 3       # link público da classificação
+QUOTA_LOG=/caminho/app.log python3 testes-e2e/verificar_email.py 3   # confirmar e mudar o email
 node testes-e2e/exportar-png.test.mjs # exportar a classificação em PNG (sem aplicação)
 ```
 
@@ -57,5 +58,6 @@ O `recuperar.py` lê o link do log da aplicação (`/tmp/app.log`), que é onde 
 | `classificacao.py` | a seta e a coluna "Última" (só jornadas fechadas), a zona do jantar (0, 2 ou 3, recusa o resto, só o gestor), quem disse que pagou (só o gestor vê, sai ao pagar) |
 | `publico.py` | o que a página pública NÃO mostra (treinadores, emails, dinheiro, jornada aberta, ids), nome com HTML escapado no título e na pré-visualização, `noindex`, autorização (treinador, outro gestor, sem CSRF), gerar novo mata o antigo na página e na API, códigos inventados, liga terminada, desligar |
 | `avisos.py` | avisos desligados por omissão, ligar na liga, o treinador a desligar na conta, autorização (outro gestor, treinador, sem sessão, sem CSRF), lembrete e o travão de um por dia, seis lembretes em paralelo (um só passa, um email só), lembrete sem ninguém a receber não gasta o travão, liga terminada |
+| `verificar_email.py` | o link no registo, confirmar sem sessão (código inventado, sem CSRF, duas vezes), reenviar, mudar o email (password errada, email de outra conta, mal escrito), o link antigo deixa de servir, o aviso ao email antigo, o login segue o email novo |
 | `pagamentos.py` | IBAN e MB Way normalizados, IBAN com um algarismo trocado, MB Way fixo e nota grande recusados sem apagar nada, autorização (outro gestor, treinador, treinador de outra equipa, dívida inventada, sem CSRF), o aviso de bloco com o IBAN, seis "já paguei" em paralelo (um email só ao gestor), "não recebi" e avisar outra vez, apagar os dados |
 | `correcao.py` | corrigir uma jornada antiga e uma já cobrada, acertos na dívida e no pote, empates novos, pedidos mal formados, autorização (outro gestor, treinador, sem sessão, sem CSRF), o treinador a ver o histórico, seis correções em paralelo (só uma passa), liga terminada |

@@ -28,6 +28,7 @@ public class GestorAutenticado implements UserDetails {
     private final boolean emTrial;
     private final long diasLicencaRestantes;
     private final Instant licencaExpiraEm;
+    private final boolean emailVerificado;
 
     public GestorAutenticado(Gestor gestor) {
         this.id = gestor.getId();
@@ -41,6 +42,7 @@ public class GestorAutenticado implements UserDetails {
         this.emTrial = gestor.emTrial();
         this.diasLicencaRestantes = gestor.diasLicencaRestantes();
         this.licencaExpiraEm = gestor.licencaExpiraEm();
+        this.emailVerificado = gestor.isEmailVerificado();
     }
 
     public boolean isAdmin() {
@@ -65,6 +67,10 @@ public class GestorAutenticado implements UserDetails {
 
     public Instant getLicencaExpiraEm() {
         return licencaExpiraEm;
+    }
+
+    public boolean isEmailVerificado() {
+        return emailVerificado;
     }
 
     public UUID getId() {

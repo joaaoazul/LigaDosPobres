@@ -15,13 +15,15 @@ public record GestorDto(
         boolean licencaAtiva,
         boolean emTrial,
         long diasLicencaRestantes,
-        Instant licencaExpiraEm) {
+        Instant licencaExpiraEm,
+        boolean emailVerificado) {
 
     public static GestorDto de(GestorAutenticado gestor) {
         return new GestorDto(gestor.getId(), gestor.getNome(), gestor.getEmail(),
                 gestor.isAdmin(), gestor.isPodeCriarLigas(),
                 gestor.isLicencaAtiva(), gestor.isEmTrial(),
-                gestor.getDiasLicencaRestantes(), gestor.getLicencaExpiraEm());
+                gestor.getDiasLicencaRestantes(), gestor.getLicencaExpiraEm(),
+                gestor.isEmailVerificado());
     }
 
     /** Para logo a seguir a um registo, antes de existir uma sessão com {@link GestorAutenticado}. */
@@ -29,6 +31,7 @@ public record GestorDto(
         return new GestorDto(gestor.getId(), gestor.getNome(), gestor.getEmail(),
                 gestor.isAdmin(), gestor.isPodeCriarLigas(),
                 gestor.licencaAtiva(), gestor.emTrial(),
-                gestor.diasLicencaRestantes(), gestor.licencaExpiraEm());
+                gestor.diasLicencaRestantes(), gestor.licencaExpiraEm(),
+                gestor.isEmailVerificado());
     }
 }

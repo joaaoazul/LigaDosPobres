@@ -12,6 +12,7 @@ import com.ligarecord.domain.MensagemSuporte;
 import com.ligarecord.domain.PedidoRecuperacao;
 import com.ligarecord.domain.RegraDivida;
 import com.ligarecord.domain.TentativaLoginFalhada;
+import com.ligarecord.domain.VerificacaoEmail;
 import com.ligarecord.domain.Treinador;
 import com.ligarecord.domain.enums.EstadoDivida;
 import com.ligarecord.repository.ConviteRepository;
@@ -27,6 +28,7 @@ import com.ligarecord.repository.PedidoRecuperacaoRepository;
 import com.ligarecord.repository.RegraDividaRepository;
 import com.ligarecord.repository.TentativaLoginRepository;
 import com.ligarecord.repository.TreinadorRepository;
+import com.ligarecord.repository.VerificacaoEmailRepository;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -382,6 +384,31 @@ public final class RepositoriosJpa {
         @Override
         public long contarDoGestorDesde(UUID gestorId, Instant desde) {
             return jpa.countByGestorIdAndCriadoEmAfter(gestorId, desde);
+        }
+    }
+
+    @Repository
+    public static class VerificacoesEmail implements VerificacaoEmailRepository {
+
+        private final VerificacaoEmailJpaRepository jpa;
+
+        public VerificacoesEmail(VerificacaoEmailJpaRepository jpa) {
+            this.jpa = jpa;
+        }
+
+        @Override
+        public VerificacaoEmail guardar(VerificacaoEmail verificacao) {
+            return jpa.save(verificacao);
+        }
+
+        @Override
+        public Optional<VerificacaoEmail> buscarPorCodigoHash(String codigoHash) {
+            return jpa.findByCodigoHash(codigoHash);
+        }
+
+        @Override
+        public long contarEnviadasDoGestorDesde(UUID gestorId, Instant desde) {
+            return jpa.countByGestorIdAndEnviadaTrueAndCriadoEmAfter(gestorId, desde);
         }
     }
 

@@ -68,6 +68,11 @@ public class TreinadorContaService {
         // Só foi convidado para treinar uma equipa — não fica, de brinde, a
         // poder criar ligas próprias. Só um administrador concede isso.
         conta.setPodeCriarLigas(false);
+        // O convite foi por email para este mesmo endereço, e quem o abriu
+        // chegou aqui pelo link: o email já está provado, não há nada a pedir.
+        if (emailNormalizado.equalsIgnoreCase(convite.getEnviadoPara())) {
+            conta.marcarEmailVerificado();
+        }
         conta = gestorRepository.guardar(conta);
 
         ligarTreinador(convite, conta);

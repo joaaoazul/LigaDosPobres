@@ -1986,3 +1986,14 @@ td.numero .previa { display: block; font-size: 0.75rem; }
     .resumo-lugar .numero { font-size: 38px; }
     .jornada-escolhida { gap: var(--e2); padding: 10px 12px; }
 }
+
+/* O aviso de email por confirmar: o texto e as duas ações na mesma linha
+   quando cabem, umas por baixo das outras no telemóvel. */
+.aviso-email {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2) var(--e4);
+}
+.aviso-email .botao-texto,
+.aviso-email a { color: inherit; font-size: inherit; text-decoration: underline; }

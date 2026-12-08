@@ -16,6 +16,7 @@ import os, sys, uuid, time, threading
 
 _aqui = os.path.dirname(os.path.abspath(__file__))
 exec(open(os.path.join(_aqui, "e2e.py"), encoding="utf-8").read().split("def correr(")[0])
+exec(open(os.path.join(_aqui, "correio.py"), encoding="utf-8").read())
 
 LOG = os.environ.get("QUOTA_LOG")
 if not LOG or not os.path.exists(LOG):
@@ -29,7 +30,10 @@ def emails_para(endereco):
     assuntos = []
     for i, linha in enumerate(linhas):
         if linha.strip() == "para: " + endereco and i + 1 < len(linhas):
-            assuntos.append(linhas[i + 1].strip().removeprefix("assunto: "))
+            assunto = linhas[i + 1].strip().removeprefix("assunto: ")
+            # O link de confirmação do registo não é um aviso: fica de fora da conta.
+            if assunto != "Confirma o teu email na Quota":
+                assuntos.append(assunto)
     return assuntos
 
 
@@ -55,6 +59,8 @@ def novo_gestor(admin, sufixo, nome):
     gestor.pedir("POST", "/api/auth/registo",
                  {"codigo": convite["codigo"], "nome": nome + " " + sufixo,
                   "email": "%s-%s@teste.pt" % (nome.lower(), sufixo), "password": "passwordsegura1"})
+    # Os avisos só vão para emails confirmados: abre o link, como o gestor faria.
+    confirmar_email("%s-%s@teste.pt" % (nome.lower(), sufixo))
     return gestor
 
 
@@ -78,6 +84,7 @@ def treinador_com_conta(gestor, lid, equipa_id, email):
     treinador.pedir("POST", "/api/auth/registo-treinador",
                     {"codigo": convite["codigo"], "nome": "Treinador Alfa", "email": email,
                      "password": "passwordsegura1"})
+    confirmar_email(email)
     return treinador
 
 

@@ -85,14 +85,20 @@ class AvisosDeDividaTest {
                 new LinksDaAplicacao("https://quota.exemplo.pt"), TransactionOperations.withoutTransaction(),
                 eventos::add, relogio, esperas::add);
 
-        Gestor dono = new Gestor(UUID.randomUUID(), "gestora@exemplo.pt", "hash", "Marta Gestora");
+        Gestor dono = confirmada(new Gestor(UUID.randomUUID(), "gestora@exemplo.pt", "hash", "Marta Gestora"));
         liga = new Liga(UUID.randomUUID(), "Liga do Bairro", 10, EstadoLiga.ATIVA, dono);
         liga.setAvisosEmail(true);
         ligaRepository.guardarLiga(liga);
 
-        contaAlfa = new Gestor(UUID.randomUUID(), "rui@exemplo.pt", "hash", "Rui Treinador");
+        contaAlfa = confirmada(new Gestor(UUID.randomUUID(), "rui@exemplo.pt", "hash", "Rui Treinador"));
         alfa = equipa("Alfa", contaAlfa);
         beta = equipa("Beta", null);
+    }
+
+    /** Os avisos só vão para emails confirmados; as contas destes testes já o estão. */
+    private static Gestor confirmada(Gestor conta) {
+        conta.marcarEmailVerificado();
+        return conta;
     }
 
     private Equipa equipa(String nome, Gestor conta) {
@@ -136,6 +142,15 @@ class AvisosDeDividaTest {
         assertTrue(ultimo.texto().contains("Total por pagar: 3,50 €"), ultimo.texto());
         assertTrue(ultimo.texto().contains("https://quota.exemplo.pt/minhas-dividas.html"));
         assertTrue(ultimo.texto().contains("https://quota.exemplo.pt/conta.html"), "tem de dizer onde desligar");
+    }
+
+    @Test
+    void contaComEmailPorConfirmarNaoRecebe() {
+        Equipa gama = equipa("Gama", new Gestor(UUID.randomUUID(), "gralha@exemplo.pt", "hash", "Ana"));
+        dividaService.registarBloco(gama, new BigDecimal("1.50"));
+        depoisDoCommit();
+
+        assertTrue(enviados.isEmpty(), "um email por confirmar pode ser uma gralha no registo");
     }
 
     @Test
@@ -219,7 +234,7 @@ class AvisosDeDividaTest {
 
     @Test
     void enviosSeguidosRespeitamOCompasso() {
-        Equipa gama = equipa("Gama", new Gestor(UUID.randomUUID(), "ana@exemplo.pt", "hash", "Ana"));
+        Equipa gama = equipa("Gama", confirmada(new Gestor(UUID.randomUUID(), "ana@exemplo.pt", "hash", "Ana")));
         dividaService.registarBloco(alfa, new BigDecimal("1.00"));
         dividaService.registarBloco(gama, new BigDecimal("1.00"));
         depoisDoCommit();
@@ -240,7 +255,7 @@ class AvisosDeDividaTest {
 
     @Test
     void lembreteSoVaiParaQuemDeveETemConta() {
-        Equipa gama = equipa("Gama", new Gestor(UUID.randomUUID(), "ana@exemplo.pt", "hash", "Ana"));
+        Equipa gama = equipa("Gama", confirmada(new Gestor(UUID.randomUUID(), "ana@exemplo.pt", "hash", "Ana")));
         dividaService.registarBloco(alfa, new BigDecimal("2.00"));
         dividaService.registarBloco(beta, new BigDecimal("1.00"));
         BlocoDivida pago = dividaService.registarBloco(gama, new BigDecimal("1.00"));
