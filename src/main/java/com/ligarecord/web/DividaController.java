@@ -8,9 +8,11 @@ import com.ligarecord.repository.EquipaRepository;
 import com.ligarecord.repository.LigaRepository;
 import com.ligarecord.security.GestorAutenticado;
 import com.ligarecord.service.AvisosDeDivida;
+import com.ligarecord.service.DadosDePagamento;
 import com.ligarecord.service.DividaService;
 import com.ligarecord.web.dto.BlocoDividaDto;
 import com.ligarecord.web.dto.DividaDto;
+import com.ligarecord.web.dto.LigaDto;
 import com.ligarecord.web.dto.ResultadoLembreteDto;
 import com.ligarecord.web.dto.RegistarBlocoRequest;
 import com.ligarecord.web.dto.RemoverBlocosRequest;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -60,6 +63,41 @@ public class DividaController {
      * {@link AvisosDeDivida#lembrarQuemDeve}. Funciona também numa liga
      * terminada: as dívidas não terminam com ela.
      */
+    /** O corpo de PUT /pagamento: tudo opcional, vazio apaga. */
+    public record DefinirPagamentoRequest(String iban, String mbway, String nota) {
+    }
+
+    /**
+     * Como os treinadores pagam a esta liga. Substitui os três campos de uma
+     * vez: um campo vazio apaga-o. Também numa liga terminada, que é quando
+     * se acertam as contas.
+     */
+    @PutMapping("/pagamento")
+    @Transactional
+    public LigaDto definirPagamento(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                    @PathVariable UUID ligaId,
+                                    @RequestBody DefinirPagamentoRequest pedido) {
+        if (pedido == null) {
+            throw new IllegalArgumentException("Faltam os dados de pagamento.");
+        }
+        Liga liga = liga(autenticado, ligaId);
+        DadosDePagamento.Normalizados dados = DadosDePagamento.normalizar(pedido.iban(), pedido.mbway(), pedido.nota());
+        liga.definirPagamento(dados.iban(), dados.mbway(), dados.nota());
+        ligaRepository.guardarLiga(liga);
+        return LigaDto.de(liga);
+    }
+
+    /** "Não recebi": tira a marca de "diz que pagou" de um bloco. */
+    @PostMapping("/equipas/{equipaId}/divida/blocos/{blocoId}/nao-recebi")
+    @Transactional
+    public DividaDto naoRecebi(@AuthenticationPrincipal GestorAutenticado autenticado,
+                               @PathVariable UUID ligaId,
+                               @PathVariable UUID equipaId,
+                               @PathVariable UUID blocoId) {
+        Equipa equipa = equipa(autenticado, ligaId, equipaId);
+        return comTotal(dividaService.limparAvisoDePagamento(equipa, blocoId));
+    }
+
     @PostMapping("/lembrete-dividas")
     @Transactional
     public ResultadoLembreteDto lembrarQuemDeve(@AuthenticationPrincipal GestorAutenticado autenticado,

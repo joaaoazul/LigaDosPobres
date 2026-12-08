@@ -237,6 +237,14 @@ public final class RepositoriosJpa {
         }
 
         @Override
+        public List<UUID> avisarPagamento(Divida divida, java.time.Instant agora) {
+            if (jpa.marcarPagamentoAvisado(divida.getId(), agora) == 0) {
+                return List.of();
+            }
+            return jpa.blocosAvisadosEm(divida.getId(), agora);
+        }
+
+        @Override
         public List<Divida> listarDividas(Liga liga, EstadoDivida estadoDivida) {
             return jpa.findByEquipaLigaIdAndEstado(liga.getId(), estadoDivida);
         }

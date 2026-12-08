@@ -21,6 +21,19 @@ public interface DividaJpaRepository extends JpaRepository<Divida, UUID> {
     @EntityGraph(attributePaths = {"blocos"})
     List<Divida> findByEquipaLigaId(UUID ligaId);
 
+    /** Ver {@link com.ligarecord.repository.DividaRepository#avisarPagamento}. */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
+    @org.springframework.data.jpa.repository.Query("update BlocoDivida b set b.pagamentoAvisadoEm = :agora "
+            + "where b.divida.id = :dividaId and b.estado = com.ligarecord.domain.enums.EstadoDivida.PENDENTE "
+            + "and b.valor > 0 and b.pagamentoAvisadoEm is null")
+    int marcarPagamentoAvisado(@org.springframework.data.repository.query.Param("dividaId") UUID dividaId,
+                               @org.springframework.data.repository.query.Param("agora") java.time.Instant agora);
+
+    @org.springframework.data.jpa.repository.Query("select b.id from BlocoDivida b "
+            + "where b.divida.id = :dividaId and b.pagamentoAvisadoEm = :agora")
+    List<UUID> blocosAvisadosEm(@org.springframework.data.repository.query.Param("dividaId") UUID dividaId,
+                                @org.springframework.data.repository.query.Param("agora") java.time.Instant agora);
+
     @EntityGraph(attributePaths = {"blocos", "equipa", "equipa.liga"})
     List<Divida> findByEquipaTreinadorContaIdOrderByEquipaLigaNomeAscEquipaNomeAsc(UUID contaId);
 }

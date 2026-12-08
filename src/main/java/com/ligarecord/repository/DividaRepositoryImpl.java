@@ -22,6 +22,11 @@ public class DividaRepositoryImpl extends RepositorioEmMemoria<Divida> implement
     }
 
     @Override
+    public synchronized List<java.util.UUID> avisarPagamento(Divida divida, java.time.Instant agora) {
+        return divida.avisarPagamento(agora).stream().map(com.ligarecord.domain.BlocoDivida::getId).toList();
+    }
+
+    @Override
     public Optional<Divida> buscarPorEquipa(Equipa equipa) {
         return entidades.stream().filter(divida -> divida.getEquipa().equals(equipa)).findFirst();
     }

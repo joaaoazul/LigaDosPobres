@@ -484,12 +484,35 @@ Marca um bloco como pago. Sem corpo. `409` se já estivesse pago.
 ### `POST .../divida/pagar`
 Marca tudo o que a equipa deve. Sem corpo. `404` se a equipa não tiver dívida.
 
+### `PUT /api/ligas/{ligaId}/pagamento`
+Os dados para os treinadores pagarem. Substitui os três de uma vez: um campo
+vazio, só com espaços ou `null` apaga-o.
+```json
+{ "iban": "PT50 0002 0123 1234 5678 9015 4", "mbway": "+351 912 345 678",
+  "nota": "Põe o nome da equipa no descritivo" }
+```
+Devolve o `LigaDto`, com `pagamento` já no formato de mostrar
+(`{"iban": "PT50 0002 …", "mbway": "912 345 678", "nota": "…"}`, ou `null` se
+estiver tudo vazio). `400` com um IBAN que não passe o controlo mod 97 (um
+português tem de ter 25 caracteres), um MB Way que não seja um telemóvel
+português (`91`, `92`, `93` ou `96`, mais sete algarismos) ou uma nota com mais
+de 500 caracteres. Um pedido recusado não altera nada. O `DividaDto` do
+treinador traz o mesmo `pagamento`.
+
+### `POST .../divida/blocos/{blocoId}/nao-recebi`
+Tira a marca de "diz que pagou" a um bloco (`pagamentoAvisadoEm` volta a
+`null`). Sem corpo. Devolve o `DividaDto`. O bloco continua pendente, e o
+treinador pode voltar a avisar.
+
+Cada bloco do `DividaDto` traz `pagamentoAvisadoEm`: quando o treinador disse
+que o pagou, ou `null`.
+
 ---
 
 ## Vistas do treinador
 
-Só de leitura. A autorização não é por dono da liga, é por a conta treinar
-alguma equipa lá dentro.
+Só de leitura, tirando o "já paguei". A autorização não é por dono da liga, é
+por a conta treinar alguma equipa lá dentro.
 
 ### `GET /api/minhas-ligas`
 `LigaDto[]` das ligas onde a conta treina alguma equipa, sem repetições.
@@ -507,6 +530,14 @@ treinar lá nada.
 ```
 Parte das equipas que a conta treina, não das dívidas, por isso uma equipa ainda
 sem nada cobrado aparece na mesma, a dever zero.
+
+### `POST /api/minhas-dividas/{dividaId}/ja-paguei`
+O treinador avisa que pagou. Sem corpo. Marca `pagamentoAvisadoEm` nos blocos
+pendentes de valor positivo que ainda não o tinham, e devolve o `DividaDto`.
+Não marca nada como pago. A marcação é uma operação só na base de dados: com
+pedidos ao mesmo tempo, cada bloco é marcado por um deles, e o gestor recebe um
+email só (se a liga tiver os avisos ligados). `404` se a dívida não for de uma
+equipa que a conta treina, `409` se não houver nada por pagar.
 
 ---
 

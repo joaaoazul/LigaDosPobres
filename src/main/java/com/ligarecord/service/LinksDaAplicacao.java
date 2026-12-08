@@ -36,6 +36,11 @@ public class LinksDaAplicacao {
         return base + "/minhas-dividas.html";
     }
 
+    /** O painel do gestor, onde confirma pagamentos. */
+    public String painel() {
+        return base + "/";
+    }
+
     /** Onde cada pessoa desliga os avisos por email. */
     public String conta() {
         return base + "/conta.html";

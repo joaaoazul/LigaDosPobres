@@ -27,6 +27,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -110,6 +111,8 @@ class AvisosDeDividaTest {
         for (Object evento : pendentes) {
             if (evento instanceof BlocoLancado bloco) {
                 avisos.aoLancarBloco(bloco);
+            } else if (evento instanceof PagamentoAvisado pagamento) {
+                avisos.aoAvisarPagamento(pagamento);
             } else if (evento instanceof AvisosDeDivida.LembretesPedidos lembretes) {
                 avisos.aoPedirLembretes(lembretes);
             }
@@ -294,5 +297,72 @@ class AvisosDeDividaTest {
 
         assertEquals(0, resultado.aCaminho());
         assertEquals(2, resultado.semDivida());
+    }
+
+    // ---------------------------------------------------------- pagamentos ---
+
+    @Test
+    void avisoDeBlocoLevaComoPagar() {
+        liga.definirPagamento("PT50000201231234567890154", "912345678", null);
+        dividaService.registarBloco(alfa, new BigDecimal("1.50"));
+        depoisDoCommit();
+
+        String texto = enviados.get(0).texto();
+        assertTrue(texto.contains("Como pagar:\nIBAN: PT50 0002 0123 1234 5678 9015 4\nMB Way: 912 345 678"), texto);
+        assertTrue(enviados.get(0).html().contains("PT50 0002 0123"), "e no HTML");
+    }
+
+    @Test
+    void jaPagueiAvisaOGestorUmaVezSoEComOValorDosBlocosNovos() {
+        BlocoDivida primeiro = dividaService.registarBloco(alfa, new BigDecimal("1.50"));
+        dividaService.registarBloco(alfa, new BigDecimal("2.00"));
+        dividaService.registarAcerto(alfa, "Acerto da jornada 1", new BigDecimal("-0.50"));
+        eventos.clear();
+        com.ligarecord.domain.Divida divida = dividaRepository.buscarPorEquipa(alfa).orElseThrow();
+
+        assertEquals(2, dividaService.avisarPagamento(divida).size(), "o crédito não se paga");
+        assertNotNull(primeiro.getPagamentoAvisadoEm());
+        assertEquals(0, dividaService.avisarPagamento(divida).size(), "duplo clique não marca nada de novo");
+        depoisDoCommit();
+
+        assertEquals(1, enviados.size());
+        assertEquals("gestora@exemplo.pt", enviados.get(0).para());
+        assertEquals("Liga do Bairro: Alfa diz que pagou 3,50 €", enviados.get(0).assunto());
+        assertTrue(enviados.get(0).texto().contains("Rui Treinador, treinador de Alfa, diz que pagou 2 blocos"));
+        // e continua tudo por pagar: só o gestor confirma
+        assertFalse(primeiro.estaResolvido());
+    }
+
+    @Test
+    void jaPagueiSemAvisosNaLigaNaoMandaEmail() {
+        liga.setAvisosEmail(false);
+        dividaService.registarBloco(alfa, new BigDecimal("1.50"));
+        eventos.clear();
+        dividaService.avisarPagamento(dividaRepository.buscarPorEquipa(alfa).orElseThrow());
+        depoisDoCommit();
+
+        assertTrue(enviados.isEmpty());
+    }
+
+    @Test
+    void blocoConfirmadoAntesDeAFilaChegarNaoEntraNoEmail() {
+        BlocoDivida bloco = dividaService.registarBloco(alfa, new BigDecimal("1.50"));
+        eventos.clear();
+        dividaService.avisarPagamento(dividaRepository.buscarPorEquipa(alfa).orElseThrow());
+        dividaService.resolverBloco(alfa, bloco.getId());
+        depoisDoCommit();
+
+        assertTrue(enviados.isEmpty(), "o gestor já confirmou: não há nada a dizer-lhe");
+    }
+
+    @Test
+    void naoRecebiTiraAMarcaEPermiteAvisarOutraVez() {
+        BlocoDivida bloco = dividaService.registarBloco(alfa, new BigDecimal("1.50"));
+        com.ligarecord.domain.Divida divida = dividaRepository.buscarPorEquipa(alfa).orElseThrow();
+        dividaService.avisarPagamento(divida);
+        dividaService.limparAvisoDePagamento(alfa, bloco.getId());
+
+        assertNull(bloco.getPagamentoAvisadoEm());
+        assertEquals(1, dividaService.avisarPagamento(divida).size());
     }
 }

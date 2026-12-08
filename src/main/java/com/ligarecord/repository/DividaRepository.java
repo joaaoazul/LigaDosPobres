@@ -29,6 +29,18 @@ public interface DividaRepository {
 
     Optional<Divida> buscarPorId(java.util.UUID id);
 
+    /**
+     * "Já paguei": marca o aviso nos blocos pendentes a pagar desta dívida
+     * que ainda não o tinham, e devolve os que marcou. Numa operação só, na
+     * base de dados: com dois pedidos ao mesmo tempo, cada bloco é ganho por
+     * um deles, e o outro devolve vazio. Ler, marcar e gravar deixava os dois
+     * marcar os mesmos blocos e mandar dois emails ao gestor.
+     *
+     * <p>{@code agora} tem de vir truncado ao microssegundo, que é o que a
+     * base de dados guarda: é por ele que os marcados são encontrados.
+     */
+    java.util.List<java.util.UUID> avisarPagamento(Divida divida, java.time.Instant agora);
+
     /** Todas as dívidas das equipas que esta conta treina, em qualquer liga. */
     List<Divida> buscarPorTreinador(Gestor conta);
 }

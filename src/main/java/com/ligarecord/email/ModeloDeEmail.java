@@ -375,6 +375,38 @@ public final class ModeloDeEmail {
         return new Mensagem(assunto, texto, html);
     }
 
+    /**
+     * Ao gestor: um treinador diz que pagou. É só um aviso, e o email di-lo:
+     * o dinheiro não conta como recebido até o gestor confirmar na aba
+     * Dívidas.
+     */
+    public static Mensagem pagamentoAvisado(String nomeGestor, String nomeTreinador, String nomeEquipa,
+                                            String nomeLiga, BigDecimal valor, int blocos,
+                                            String linkPainel, String linkConta) {
+        String assunto = nomeLiga + ": " + nomeEquipa + " diz que pagou " + euros(valor);
+        String frase = nomeTreinador + ", treinador de " + nomeEquipa + ", diz que pagou "
+                + (blocos == 1 ? "1 bloco" : blocos + " blocos") + " na " + nomeLiga + ".";
+        String depois = "Quando confirmares que o dinheiro chegou, marca-os como pagos na aba Dívidas. "
+                + "Se não chegou, carrega em \"Não recebi\".";
+        String rodape = "Recebes isto porque geres a " + nomeLiga + " e tens os avisos por email ligados. "
+                + "Para deixares de os receber, desliga-os na liga ou na tua conta: " + linkConta;
+
+        String texto = "Olá " + nomeGestor + ",\n\n" + frase + "\n"
+                + "Valor: " + euros(valor) + ".\n\n" + depois + "\n\n" + linkPainel + "\n\n" + rodape + "\n";
+        String html = pagina(
+                frase,
+                bloco(paragrafo("Olá " + escapar(nomeGestor) + ",", TINTA)
+                        + paragrafo(escapar(frase), TINTA_MEDIA)
+                        + "<p style=\"margin:8px 0 4px;font-size:12px;line-height:1.5;color:" + TINTA_FRACA
+                        + ";text-transform:uppercase;letter-spacing:0.08em;\">Diz que pagou</p>"
+                        + "<p style=\"margin:0 0 24px;font-family:" + LETRA_ESTREITA + ";font-size:30px;"
+                        + "font-weight:bold;line-height:1.2;color:" + TINTA + ";\">" + escapar(euros(valor)) + "</p>"
+                        + paragrafo(escapar(depois), TINTA_MEDIA)
+                        + botao(linkPainel, "Abrir o Quota")),
+                rodape);
+        return new Mensagem(assunto, texto, html);
+    }
+
     private static String linhaDoTotal(BigDecimal totalPendente) {
         if (totalPendente.signum() < 0) {
             return "A tua equipa tem " + euros(totalPendente.negate()) + " de crédito na liga.";

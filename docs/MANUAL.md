@@ -544,6 +544,24 @@ Escolhe a equipa na lista à esquerda e depois:
 - **Marcar pago** numa linha, para um bloco de cada vez.
 - **Marcar tudo pago**, para liquidar tudo o que aquela equipa deve.
 
+**Como os treinadores te pagam.** Na caixa **Como os treinadores pagam**, por
+cima dos avisos, escreve o IBAN, o número de MB Way e uma nota (por exemplo,
+"põe o nome da equipa no descritivo"). Tudo opcional. Aparece aos treinadores
+na página **As minhas dívidas**, com um botão para copiar, e nos avisos por
+email da secção 7.5. A aplicação confere o IBAN (os dois algarismos de
+controlo apanham quase todos os enganos de um algarismo) e o MB Way (um
+telemóvel português, com ou sem +351). Para apagar um campo, deixa-o vazio e
+carrega em **Guardar**.
+
+**"Diz que pagou".** O treinador pode carregar em **Já paguei** na página
+dele. Os blocos que a equipa tem por pagar ganham a etiqueta azul **Diz que
+pagou**, com o dia, e a equipa aparece assim na lista à esquerda. Se tiveres
+os avisos por email ligados, recebes um email. **Nada fica pago por isso**:
+continua a ser preciso tu confirmares, com **Marcar pago**, quando vires o
+dinheiro. Se o dinheiro não chegou, carrega em **Não recebi**, por baixo da
+etiqueta: a marca sai, o bloco continua por pagar, e o treinador pode voltar a
+avisar.
+
 > **Atenção:** "pago" quer dizer que **tu** confirmaste que recebeste. A
 > aplicação não movimenta dinheiro nenhum nem se liga a bancos ou a MB Way. É um
 > registo, não um sistema de pagamentos.
@@ -582,6 +600,14 @@ também numa liga terminada. Pode usar-se **uma vez a cada 20 horas** por liga.
 No fim, a aplicação diz quantos lembretes seguiram e que equipas devem mas
 **não** receberam nada: a essas tens de lembrar à mão.
 
+**Como pagar, no email.** Se preencheste os dados da secção 7.3, os avisos de
+bloco e os lembretes levam o IBAN, o MB Way e a nota.
+
+**Quando um treinador diz que pagou.** Com o visto ligado, recebes tu um email
+quando um treinador carrega em **Já paguei**, com a equipa e o valor. Um email
+por aviso: carregar várias vezes seguidas não manda mais. Desligas estes
+emails com o mesmo visto da liga, ou na tua página **Password**.
+
 **Quem recebe.** Só o treinador que já entrou na aplicação com o convite da
 equipa, e para o email **da conta dele**, não o que escreveste no convite. Uma
 equipa sem treinador ligado não recebe avisos. Cada treinador pode desligar os
@@ -605,11 +631,15 @@ conjunto e não diz quanto cada equipa deve.
 ![Página As minhas ligas, com a classificação de uma liga onde a conta treina uma equipa](screenshots/minhas-ligas.jpg)
 
 **As minhas dívidas.** O que cada equipa que treinas ainda deve, em todas as
-ligas, com o detalhe bloco a bloco e um total geral no topo.
+ligas, com o detalhe bloco a bloco e um total geral no topo. Se o gestor
+preencheu os dados de pagamento, aparece **Como pagar**, com o IBAN e o MB Way
+prontos a copiar. Depois de pagares, carrega em **Já paguei** para o gestor
+saber.
 
 ![Página As minhas dívidas, com o resumo e o detalhe por equipa e por bloco](screenshots/minhas-dividas.jpg)
 
-Quem marca os pagamentos é sempre o gestor da liga.
+Quem marca os pagamentos é sempre o gestor da liga. O **Já paguei** é um
+aviso, não um pagamento.
 
 ---
 
@@ -654,6 +684,8 @@ fora da aplicação por engano.
 Para não haver surpresas:
 
 - **Não movimenta dinheiro.** Marcar como pago é um registo do que recebeste.
+  O IBAN e o MB Way só se mostram, e o **Já paguei** do treinador só te avisa:
+  a aplicação não sabe se o dinheiro chegou.
 - **Não confirma o email no registo.** O registo é por convite, e ninguém se
   regista sem um. Mas também ninguém verifica se o email que escreveste está
   certo, e só dás por isso quando precisares de recuperar a password.

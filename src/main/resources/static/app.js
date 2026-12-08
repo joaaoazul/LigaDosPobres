@@ -187,6 +187,11 @@ function badgeEstado(estadoTexto) {
     return `<span class="badge ${cores[estadoTexto] || ""}">${texto(nomes[estadoTexto] || estadoTexto)}</span>`;
 }
 
+/* "8/12", para as marcas de "diz que pagou". */
+function dataCurta(instante) {
+    return new Date(instante).toLocaleDateString("pt-PT", { day: "numeric", month: "numeric" });
+}
+
 function badgeTipoBloco(tipo, nome) {
     if (tipo === "INSCRICAO") {
         return `<span class="badge azul">Inscrição</span>`;
@@ -1306,6 +1311,17 @@ function desenharAvisos() {
     $("#ajuda-lembrete").textContent = ultimo
         ? `Último lembrete: ${ultimo.toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}. Uma vez por dia.`
         : "Um email a cada treinador com alguma coisa por pagar. Uma vez por dia.";
+    // Os dados de pagamento, a não ser que o gestor esteja a meio de os
+    // escrever: um recarregar por outra razão não lhe pode apagar o que tem
+    // no campo.
+    const formPagamento = $("#form-pagamento");
+    if (!formPagamento.contains(document.activeElement) && estado.pagamentoDaLiga !== (liga && liga.id)) {
+        const pagamento = liga && liga.pagamento;
+        $("#pagamento-iban").value = pagamento && pagamento.iban ? pagamento.iban : "";
+        $("#pagamento-mbway").value = pagamento && pagamento.mbway ? pagamento.mbway : "";
+        $("#pagamento-nota").value = pagamento && pagamento.nota ? pagamento.nota : "";
+        estado.pagamentoDaLiga = liga && liga.id;
+    }
     if (estado.lembreteDaLiga !== (liga && liga.id)) {
         $("#resultado-lembrete").innerHTML = "";
     }
@@ -1411,6 +1427,8 @@ function desenharListaEquipasDivida() {
             <strong>${texto(equipa.nome)}</strong>
             <small>${divida ? formatoMoeda(divida.totalPendente) : ""}</small>
             ${divida ? badgeEstado(divida.estado) : ""}
+            ${divida && divida.blocos.some((b) => b.estado === "PENDENTE" && b.pagamentoAvisadoEm)
+                ? `<span class="badge azul">Diz que pagou</span>` : ""}
         </button>`;
     }).join("");
 }
@@ -1437,7 +1455,12 @@ function desenharDetalheDivida() {
             <td class="numero">${bloco.numeroBloco}</td>
             <td>${badgeTipoBloco(bloco.tipo, bloco.nome)}</td>
             <td class="numero">${formatoMoeda(bloco.valor)}</td>
-            <td>${badgeEstado(bloco.estado)}</td>
+            <td>${badgeEstado(bloco.estado)}${bloco.estado === "PENDENTE" && bloco.pagamentoAvisadoEm
+                ? `<div class="diz-que-pagou">
+                       <span class="badge azul" title="O treinador avisou que pagou. Confirma quando o dinheiro chegar.">Diz que pagou &middot; ${dataCurta(bloco.pagamentoAvisadoEm)}</span>
+                       <button class="botao-texto" data-nao-recebi="${bloco.id}">Não recebi</button>
+                   </div>`
+                : ""}</td>
             <td class="numero">${bloco.estado === "PENDENTE"
                 ? `<button class="botao pequeno" data-pagar-bloco="${bloco.id}">Marcar pago</button>`
                 : ""}</td>
@@ -1749,6 +1772,26 @@ $("#form-liga").addEventListener("submit", (evento) => {
     });
 });
 
+$("#form-pagamento").addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const botao = evento.currentTarget.querySelector("button[type=submit]");
+    executarNoBotao(botao, async () => {
+        await api(`/api/ligas/${estado.ligaId}/pagamento`, {
+            method: "PUT",
+            body: JSON.stringify({
+                iban: $("#pagamento-iban").value,
+                mbway: $("#pagamento-mbway").value,
+                nota: $("#pagamento-nota").value
+            })
+        });
+        // Volta a preencher com o que o servidor guardou (IBAN em grupos de
+        // quatro, MB Way sem indicativo), para o gestor ver o que ficou.
+        estado.pagamentoDaLiga = null;
+        await recarregar();
+        mostrarAlerta("Dados de pagamento guardados.", "sucesso");
+    });
+});
+
 $("#liga-avisos-email").addEventListener("change", (evento) => {
     const caixa = evento.currentTarget;
     const ligar = caixa.checked;
@@ -1912,7 +1955,7 @@ document.querySelectorAll(".separador")
 document.addEventListener("click", (evento) => {
     const alvo = evento.target.closest(
         "[data-liga], [data-jornada], [data-desistencia], [data-guardar], [data-fechar], [data-reabrir], " +
-        "[data-equipa-divida], [data-pagar-bloco], [data-pagar-tudo], [data-convidar-treinador], " +
+        "[data-equipa-divida], [data-pagar-bloco], [data-pagar-tudo], [data-convidar-treinador], [data-nao-recebi], " +
         "[data-selecionar-bloco], [data-remover-bloco], [data-apagar-selecionados], " +
         "[data-revogar-convite], [data-editar-equipa], [data-editar-treinador], [data-desligar-conta], " +
         "[data-copiar-convites], [data-fechar-convites], " +
@@ -1949,6 +1992,19 @@ document.addEventListener("click", (evento) => {
         }
         desenharJornadas(estado.detalhe.jornadas);
         desenharJornadaSelecionada();
+        return;
+    }
+
+    if (alvo.dataset.naoRecebi) {
+        if (!confirm("Tirar a marca de \"diz que pagou\" deste bloco? Continua por pagar.")) {
+            return;
+        }
+        executarNoBotao(alvo, async () => {
+            await api(`/api/ligas/${estado.ligaId}/equipas/${estado.equipaDividaId}/divida/blocos/${alvo.dataset.naoRecebi}/nao-recebi`,
+                { method: "POST" });
+            await recarregar();
+            mostrarAlerta("Marca retirada: o bloco continua por pagar.", "sucesso");
+        });
         return;
     }
 

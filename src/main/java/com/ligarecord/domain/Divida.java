@@ -17,6 +17,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -158,6 +159,22 @@ public class Divida extends EntidadeBase {
      * cobradas e não voltam a gerar bloco sozinhas. Quem apagar um bloco
      * assim tem de lançar o valor certo à mão, à mesma.
      */
+    /**
+     * "Já paguei": marca o aviso em todos os blocos pendentes a pagar que
+     * ainda não o tinham. Devolve os que marcou agora; vazio se não havia
+     * nada de novo, que é o que impede um duplo clique de mandar dois emails
+     * ao gestor.
+     */
+    public List<BlocoDivida> avisarPagamento(Instant agora) {
+        List<BlocoDivida> marcados = new java.util.ArrayList<>();
+        for (BlocoDivida bloco : blocos) {
+            if (bloco.avisarPagamento(agora)) {
+                marcados.add(bloco);
+            }
+        }
+        return marcados;
+    }
+
     public void removerBlocos(Set<UUID> blocoIds) {
         blocos.removeIf(bloco -> blocoIds.contains(bloco.getId()));
         atualizarEstado();

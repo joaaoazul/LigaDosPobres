@@ -14,7 +14,8 @@ public record BlocoDividaDto(
         BigDecimal valor,
         String estado,
         Instant criadoEm,
-        Instant resolvidoEm) {
+        Instant resolvidoEm,
+        Instant pagamentoAvisadoEm) {
 
     public static BlocoDividaDto de(BlocoDivida bloco) {
         return new BlocoDividaDto(
@@ -25,7 +26,8 @@ public record BlocoDividaDto(
                 bloco.getValor(),
                 bloco.getEstado().name(),
                 bloco.getCriadoEm(),
-                bloco.getResolvidoEm()
+                bloco.getResolvidoEm(),
+                bloco.getPagamentoAvisadoEm()
         );
     }
 }

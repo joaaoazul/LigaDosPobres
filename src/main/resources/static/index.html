@@ -228,6 +228,31 @@
                     </form>
                 </div>
 
+                <!-- Como os treinadores pagam: mostrado em "As minhas
+                     dívidas" e nos avisos por email. -->
+                <div class="painel-avisos">
+                    <h3 class="titulo-seccao">Como os treinadores pagam</h3>
+                    <p class="ajuda">Aparece aos treinadores em "As minhas dívidas" e nos avisos por email.
+                        Tudo opcional; um campo vazio apaga-o.</p>
+                    <form id="form-pagamento" class="formulario em-linha">
+                        <div>
+                            <label for="pagamento-iban">IBAN</label>
+                            <input id="pagamento-iban" type="text" autocomplete="off" spellcheck="false"
+                                   placeholder="PT50 0000 0000 0000 0000 0000 0">
+                        </div>
+                        <div>
+                            <label for="pagamento-mbway">MB Way</label>
+                            <input id="pagamento-mbway" type="tel" autocomplete="off" placeholder="912 345 678">
+                        </div>
+                        <div>
+                            <label for="pagamento-nota">Nota</label>
+                            <input id="pagamento-nota" type="text" maxlength="500"
+                                   placeholder="ex.: põe o nome da equipa no descritivo">
+                        </div>
+                        <button type="submit" class="botao">Guardar</button>
+                    </form>
+                </div>
+
                 <!-- Avisos por email: o interruptor guarda-se sozinho, sem
                      passar pelo "Guardar regra", porque não é da regra. -->
                 <div class="painel-avisos">

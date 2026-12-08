@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -197,6 +198,38 @@ public class DividaService {
         bloco.marcarResolvido();
         divida.atualizarEstado();
         return dividaRepository.guardarDivida(divida);
+    }
+
+    /**
+     * "Já paguei", do lado do treinador: marca o aviso nos blocos pendentes a
+     * pagar. Não resolve nada: quem confirma é o gestor. Devolve os blocos
+     * marcados agora; só esses fazem sair o email ao gestor.
+     */
+    @Transactional
+    public List<UUID> avisarPagamento(Divida divida) {
+        List<UUID> marcados = dividaRepository.avisarPagamento(divida,
+                Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS));
+        if (!marcados.isEmpty()) {
+            eventos.publishEvent(new PagamentoAvisado(divida.getId(), marcados));
+        }
+        return marcados;
+    }
+
+    /** "Não recebi": o gestor tira a marca do treinador. */
+    @Transactional
+    public Divida limparAvisoDePagamento(Equipa equipa, UUID blocoId) {
+        Divida divida = buscarDividaOuFalhar(equipa);
+        BlocoDivida bloco = divida.getBlocos().stream()
+                .filter(b -> b.getId().equals(blocoId))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Bloco não encontrado."));
+        bloco.limparAvisoDePagamento();
+        return dividaRepository.guardarDivida(divida);
+    }
+
+    /** A dívida com este id, para o treinador; a autorização é de quem chama. */
+    public Optional<Divida> buscarPorId(UUID dividaId) {
+        return dividaRepository.buscarPorId(dividaId);
     }
 
     /**

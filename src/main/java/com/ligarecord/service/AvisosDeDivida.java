@@ -167,6 +167,55 @@ public class AvisosDeDivida {
                 comoPagar(liga), links.minhasDividas(), links.conta())));
     }
 
+    // ---------------------------------------------------------- já paguei ---
+
+    /**
+     * Um treinador disse que pagou: email ao gestor da liga, se a liga tiver
+     * os avisos ligados e a conta do gestor os receber. O valor é o dos
+     * blocos marcados agora, e só dos que ainda estão por confirmar quando a
+     * fila chega a ele.
+     */
+    @Async(ConfiguracaoDeAvisos.FILA_DE_AVISOS)
+    @TransactionalEventListener(fallbackExecution = true)
+    public void aoAvisarPagamento(PagamentoAvisado evento) {
+        try {
+            Optional<Aviso> aviso = transacao.execute(estado -> prepararAvisoDePagamento(evento));
+            if (aviso != null) {
+                aviso.ifPresent(this::enviar);
+            }
+        } catch (RuntimeException e) {
+            LOG.error("Falhou o aviso de pagamento da dívida {}: {}", evento.dividaId(), e.getMessage());
+        }
+    }
+
+    Optional<Aviso> prepararAvisoDePagamento(PagamentoAvisado evento) {
+        Optional<Divida> talvez = dividaRepository.buscarPorId(evento.dividaId());
+        if (talvez.isEmpty()) {
+            return Optional.empty();
+        }
+        Divida divida = talvez.get();
+        Equipa equipa = divida.getEquipa();
+        Liga liga = equipa.getLiga();
+        Gestor gestor = liga.getGestor();
+        if (!liga.isAvisosEmail() || gestor == null || !gestor.isAtivo() || !gestor.isRecebeAvisos()) {
+            return Optional.empty();
+        }
+        List<BlocoDivida> porConfirmar = divida.getBlocos().stream()
+                .filter(b -> evento.blocoIds().contains(b.getId()))
+                .filter(b -> !b.estaResolvido() && b.getPagamentoAvisadoEm() != null)
+                .toList();
+        if (porConfirmar.isEmpty()) {
+            return Optional.empty();
+        }
+        BigDecimal valor = porConfirmar.stream().map(BlocoDivida::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
+        Treinador treinador = equipa.getTreinador();
+        String quem = treinador != null && treinador.getConta() != null
+                ? treinador.getConta().getNome() : "O treinador";
+        return Optional.of(new Aviso(gestor.getEmail(), ModeloDeEmail.pagamentoAvisado(
+                gestor.getNome(), quem, equipa.getNome(), liga.getNome(), valor, porConfirmar.size(),
+                links.painel(), links.conta())));
+    }
+
     // ------------------------------------------------------------ lembrete ---
 
     /**
@@ -258,9 +307,9 @@ public class AvisosDeDivida {
         return Optional.of(conta);
     }
 
-    /** As instruções de pagamento da liga. Ainda não existem: chegam com os dados de pagamento. */
+    /** As instruções de pagamento da liga, se o gestor as tiver deixado. */
     static String comoPagar(Liga liga) {
-        return null;
+        return DadosDePagamento.comoPagar(liga);
     }
 
     private static BigDecimal totalPendente(Divida divida) {

@@ -60,6 +60,13 @@ public class BlocoDivida extends EntidadeBase {
     @Column(name = "resolvido_em")
     private Instant resolvidoEm;
 
+    /**
+     * Quando o treinador disse que pagou. Só um aviso: o bloco continua
+     * pendente até o gestor o marcar como pago. Ver {@link #avisarPagamento}.
+     */
+    @Column(name = "pagamento_avisado_em")
+    private Instant pagamentoAvisadoEm;
+
     protected BlocoDivida() {
         // exigido pelo Hibernate
     }
@@ -117,6 +124,28 @@ public class BlocoDivida extends EntidadeBase {
 
     public Instant getResolvidoEm() {
         return resolvidoEm;
+    }
+
+    public Instant getPagamentoAvisadoEm() {
+        return pagamentoAvisadoEm;
+    }
+
+    /**
+     * O treinador diz que pagou. Só pega em blocos pendentes, a pagar (um
+     * crédito não se paga) e ainda sem aviso; devolve se marcou, para quem
+     * pergunta saber se há alguma coisa nova a dizer ao gestor.
+     */
+    public boolean avisarPagamento(Instant agora) {
+        if (estaResolvido() || valor.signum() <= 0 || pagamentoAvisadoEm != null) {
+            return false;
+        }
+        this.pagamentoAvisadoEm = agora;
+        return true;
+    }
+
+    /** O gestor não recebeu: o bloco volta a estar só pendente. */
+    public void limparAvisoDePagamento() {
+        this.pagamentoAvisadoEm = null;
     }
 
     public boolean estaResolvido() {

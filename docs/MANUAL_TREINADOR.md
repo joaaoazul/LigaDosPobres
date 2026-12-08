@@ -11,8 +11,9 @@ lado de quem treina.
 
 ## 1. O que vês como treinador
 
-Uma conta de treinador é sempre **de leitura**: vês a liga onde treinas e o
-que a tua equipa deve, mas não alteras nada. Quem cria jornadas, insere
+Uma conta de treinador é **de leitura**: vês a liga onde treinas e o que a
+tua equipa deve, mas não alteras nada. A única coisa que podes fazer é avisar
+o gestor de que já pagaste. Quem cria jornadas, insere
 pontuações e marca pagamentos é sempre o gestor da liga.
 
 Duas páginas, no topo da aplicação:
@@ -23,8 +24,19 @@ quanto a tua equipa em particular deve — isso está na outra página.
 
 **As minhas dívidas.** O que a tua equipa deve, em todas as ligas onde
 treinas, com o detalhe bloco a bloco (inscrição, jornadas, cobranças de época)
-e um total geral no topo. Quem marca um bloco como pago é sempre o gestor —
-aqui só vês o estado.
+e um total geral no topo. Quem marca um bloco como pago é sempre o gestor.
+
+**Como pagar.** Se o gestor preencheu os dados de pagamento da liga, vês em
+**As minhas dívidas** uma caixa **Como pagar** com o IBAN, o número de MB Way e
+uma nota do gestor. O botão **Copiar** ao lado de cada um copia-o sem espaços,
+pronto a colar na aplicação do banco: é mais seguro do que copiar à mão.
+
+**Já paguei.** Depois de pagares, carrega em **Já paguei**. O gestor fica a
+saber (e recebe um email, se tiver os avisos ligados), e os teus blocos ganham
+a etiqueta **Avisaste**, com o dia. Continuam **por pagar** até o gestor
+confirmar que o dinheiro chegou. Se ele não o encontrar, a marca sai e podes
+voltar a avisar. Se, entretanto, sair um bloco novo, o botão volta a aparecer
+para esse.
 
 Se treinas equipas em ligas de gestores diferentes, vês todas juntas nestas
 duas páginas — não precisas de uma conta por liga.
@@ -44,7 +56,8 @@ descarrega um PNG com a classificação geral, ou com os resultados da jornada
 que tens aberta, para mandares para o grupo.
 
 **Avisos por email.** Se o gestor os ligar na liga, recebes um email sempre que
-sai um bloco para a tua equipa, com o total que a equipa deve. O gestor também
+sai um bloco para a tua equipa, com o total que a equipa deve e, se o gestor os
+tiver preenchido, os dados para pagar. O gestor também
 pode mandar um lembrete de quem tem coisas por pagar, no máximo uma vez por dia.
 Os emails vão para o email com que entras na aplicação.
 

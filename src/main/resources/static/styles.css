@@ -1477,3 +1477,51 @@ td.numero .previa { display: block; font-size: 0.75rem; }
 
 .cabecalho-jornadas-publico { flex-wrap: wrap; }
 [data-exportar-png] { white-space: nowrap; }
+
+/* ---------------------------------------------------------- pagamentos --- */
+
+/* "Como pagar", na página do treinador: rótulo, valor e copiar, numa linha
+   que parte em duas num telemóvel estreito. */
+.como-pagar {
+    border-top: 1px solid var(--regua);
+    margin-top: var(--e4);
+    padding-top: var(--e3);
+}
+
+.como-pagar .titulo-seccao { margin: 0 0 var(--e2); }
+
+.dado-pagamento {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2) var(--e3);
+    padding: var(--e1) 0;
+}
+
+.dado-pagamento .ajuda { min-width: 64px; }
+.dado-pagamento strong { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; word-break: break-all; }
+
+/* "Diz que pagou" e o "Não recebi" por baixo do estado do bloco, para a
+   coluna das ações manter a largura e o "Apagar" não sair da tabela. */
+.diz-que-pagou {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) var(--e2);
+    margin-top: var(--e1);
+}
+
+.botao-texto {
+    background: none;
+    border: 0;
+    color: var(--tinta-media);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    padding: 2px 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.botao-texto:hover { color: var(--tinta); }
+.botao-texto:disabled { cursor: default; opacity: 0.5; }

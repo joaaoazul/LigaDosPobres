@@ -15,7 +15,8 @@ public record DividaDto(
         String ligaNome,
         String estado,
         BigDecimal totalPendente,
-        List<BlocoDividaDto> blocos) {
+        List<BlocoDividaDto> blocos,
+        PagamentoDto pagamento) {
 
     public static DividaDto de(Divida divida, BigDecimal totalPendente) {
         Equipa equipa = divida.getEquipa();
@@ -27,7 +28,8 @@ public record DividaDto(
                 equipa.getLiga().getNome(),
                 divida.getEstado().name(),
                 totalPendente,
-                divida.getBlocos().stream().map(BlocoDividaDto::de).toList()
+                divida.getBlocos().stream().map(BlocoDividaDto::de).toList(),
+                PagamentoDto.de(equipa.getLiga())
         );
     }
 
@@ -41,7 +43,8 @@ public record DividaDto(
                 equipa.getLiga().getNome(),
                 "SEM_DIVIDA",
                 BigDecimal.ZERO,
-                List.of()
+                List.of(),
+                PagamentoDto.de(equipa.getLiga())
         );
     }
 }

@@ -81,6 +81,54 @@ function badgeTipoBloco(tipo, nome) {
     return `<span class="badge">Período</span>`;
 }
 
+function dataCurta(instante) {
+    return new Date(instante).toLocaleDateString("pt-PT", { day: "numeric", month: "numeric" });
+}
+
+/* Como pagar a esta liga, com um botão de copiar ao lado do IBAN e do MB
+   Way: copiar à mão um IBAN de 25 caracteres no telemóvel é como se trocam
+   algarismos. */
+function desenharComoPagar(pagamento) {
+    if (!pagamento) {
+        return "";
+    }
+    const linha = (rotulo, valor) => `
+        <div class="dado-pagamento">
+            <span class="ajuda">${rotulo}</span>
+            <strong>${texto(valor)}</strong>
+            <button class="botao pequeno" type="button" data-copiar="${texto(valor.replace(/\s/g, ""))}">Copiar</button>
+        </div>`;
+    return `
+        <div class="como-pagar">
+            <h4 class="titulo-seccao">Como pagar</h4>
+            ${pagamento.iban ? linha("IBAN", pagamento.iban) : ""}
+            ${pagamento.mbway ? linha("MB Way", pagamento.mbway) : ""}
+            ${pagamento.nota ? `<p class="ajuda texto-correcao">${texto(pagamento.nota)}</p>` : ""}
+        </div>`;
+}
+
+/* "Já paguei": aparece enquanto houver blocos por pagar que ainda não foram
+   avisados. Depois de avisar, diz quando, e que falta o gestor confirmar. */
+function desenharJaPaguei(divida) {
+    if (!divida.id) {
+        return "";
+    }
+    const porPagar = divida.blocos.filter((b) => b.estado === "PENDENTE" && Number(b.valor) > 0);
+    if (!porPagar.length) {
+        return "";
+    }
+    const porAvisar = porPagar.filter((b) => !b.pagamentoAvisadoEm);
+    const avisados = porPagar.filter((b) => b.pagamentoAvisadoEm);
+    const ultimo = avisados.map((b) => b.pagamentoAvisadoEm).sort().pop();
+    return `
+        <div class="barra-acoes">
+            ${porAvisar.length
+                ? `<button class="botao pequeno primario" type="button" data-ja-paguei="${divida.id}">Já paguei</button>
+                   <span class="ajuda">Avisa o gestor. Fica por pagar até ele confirmar que recebeu.</span>`
+                : `<span class="ajuda">Avisaste o gestor em ${dataCurta(ultimo)}. Fica por pagar até ele confirmar que recebeu.</span>`}
+        </div>`;
+}
+
 function desenharDividas() {
     const equipas = estado.dividas.equipas;
     $("#total-geral").textContent = formatoMoeda(estado.dividas.totalGeral);
@@ -96,6 +144,8 @@ function desenharDividas() {
             <h3>${texto(divida.equipaNome)} <span class="ajuda">&middot; ${texto(divida.ligaNome)}</span></h3>
             <p class="ajuda">Total pendente: <strong>${formatoMoeda(divida.totalPendente)}</strong> ${badge(divida.estado)}${Number(divida.totalPendente) < 0
                 ? " &middot; tens crédito: é a liga que te deve isto, de um acerto a teu favor." : ""}</p>
+            ${desenharJaPaguei(divida)}
+            ${Number(divida.totalPendente) > 0 ? desenharComoPagar(divida.pagamento) : ""}
             ${divida.blocos.length ? `
                 <div class="tabela-rolavel">
                     <table>
@@ -108,13 +158,42 @@ function desenharDividas() {
                                     <td class="numero">${bloco.numeroBloco}</td>
                                     <td>${badgeTipoBloco(bloco.tipo, bloco.nome)}</td>
                                     <td class="numero">${formatoMoeda(bloco.valor)}</td>
-                                    <td>${badge(bloco.estado)}</td>
+                                    <td>${badge(bloco.estado)}${bloco.estado === "PENDENTE" && bloco.pagamentoAvisadoEm
+                                        ? ` <span class="badge azul">Avisaste &middot; ${dataCurta(bloco.pagamentoAvisadoEm)}</span>` : ""}</td>
                                 </tr>`).join("")}
                         </tbody>
                     </table>
                 </div>` : `<p class="ajuda">Ainda não há blocos.</p>`}
         </div>`).join("");
 }
+
+document.addEventListener("click", (evento) => {
+    const copiar = evento.target.closest("[data-copiar]");
+    if (copiar) {
+        (navigator.clipboard ? navigator.clipboard.writeText(copiar.dataset.copiar) : Promise.reject())
+            .then(() => mostrarAlerta("Copiado.", "sucesso"))
+            .catch(() => mostrarAlerta("Não deu para copiar: seleciona o texto e copia-o à mão."));
+        return;
+    }
+    const botao = evento.target.closest("[data-ja-paguei]");
+    if (!botao || botao.disabled) {
+        return;
+    }
+    if (!confirm("Avisar o gestor de que já pagaste o que esta equipa tem por pagar?")) {
+        return;
+    }
+    botao.disabled = true;
+    executar(async () => {
+        try {
+            await api(`/api/minhas-dividas/${botao.dataset.jaPaguei}/ja-paguei`, { method: "POST" });
+            estado.dividas = await api("/api/minhas-dividas");
+            desenharDividas();
+            mostrarAlerta("Gestor avisado. Os blocos ficam por pagar até ele confirmar.", "sucesso");
+        } finally {
+            botao.disabled = false;
+        }
+    });
+});
 
 $("#btn-sair").addEventListener("click", () => {
     executar(async () => {

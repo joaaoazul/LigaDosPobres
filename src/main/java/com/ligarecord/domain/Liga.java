@@ -94,6 +94,16 @@ public class Liga extends EntidadeBase {
     @Column(name = "codigo_publico", unique = true)
     private String codigoPublico;
 
+    /** Como pagar a esta liga: ver {@link com.ligarecord.service.DadosDePagamento}. */
+    @Column(name = "pagamento_iban", length = 34)
+    private String pagamentoIban;
+
+    @Column(name = "pagamento_mbway", length = 20)
+    private String pagamentoMbway;
+
+    @Column(name = "pagamento_nota", length = 500)
+    private String pagamentoNota;
+
     /** O último "Lembrar quem deve" desta liga, para o travão de um por dia. */
     @Column(name = "ultimo_lembrete_em")
     private java.time.Instant ultimoLembreteEm;
@@ -110,6 +120,25 @@ public class Liga extends EntidadeBase {
         this.maxEquipas = maxEquipas;
         this.estado = estado;
         this.gestor = gestor;
+    }
+
+    public String getPagamentoIban() {
+        return pagamentoIban;
+    }
+
+    public String getPagamentoMbway() {
+        return pagamentoMbway;
+    }
+
+    public String getPagamentoNota() {
+        return pagamentoNota;
+    }
+
+    /** Já validados e normalizados: ver {@link com.ligarecord.service.DadosDePagamento}. */
+    public void definirPagamento(String iban, String mbway, String nota) {
+        this.pagamentoIban = iban;
+        this.pagamentoMbway = mbway;
+        this.pagamentoNota = nota;
     }
 
     public String getCodigoPublico() {

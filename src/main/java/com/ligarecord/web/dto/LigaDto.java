@@ -17,7 +17,8 @@ public record LigaDto(
         boolean temLogo,
         boolean pontosTreinoContam,
         boolean avisosEmail,
-        java.time.Instant ultimoLembreteEm) {
+        java.time.Instant ultimoLembreteEm,
+        PagamentoDto pagamento) {
 
     public static LigaDto de(Liga liga) {
         int ativas = 0;
@@ -37,7 +38,8 @@ public record LigaDto(
                 liga.temLogo(),
                 liga.isPontosTreinoContam(),
                 liga.isAvisosEmail(),
-                liga.getUltimoLembreteEm()
+                liga.getUltimoLembreteEm(),
+                PagamentoDto.de(liga)
         );
     }
 }

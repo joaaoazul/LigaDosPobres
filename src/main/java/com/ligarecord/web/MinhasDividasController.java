@@ -1,5 +1,6 @@
 package com.ligarecord.web;
 
+import com.ligarecord.domain.Divida;
 import com.ligarecord.domain.Equipa;
 import com.ligarecord.domain.Gestor;
 import com.ligarecord.domain.Treinador;
@@ -13,11 +14,14 @@ import com.ligarecord.web.dto.MinhasDividasDto;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * A vista de um treinador sobre as suas próprias dívidas — por equipa e por
@@ -64,6 +68,32 @@ public class MinhasDividasController {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return new MinhasDividasDto(equipas, totalGeral);
+    }
+
+    /**
+     * "Já paguei": o treinador avisa que pagou o que a equipa tem pendente. Só
+     * a dívida de uma equipa que esta conta treina; outra qualquer dá 404,
+     * igual a uma que não existe. Repetir não faz mal: os blocos já avisados
+     * ficam como estão, e o gestor só é avisado dos novos.
+     */
+    @PostMapping("/{dividaId}/ja-paguei")
+    @Transactional
+    public DividaDto jaPaguei(@AuthenticationPrincipal GestorAutenticado autenticado,
+                              @PathVariable UUID dividaId) {
+        Gestor conta = gestorRepository.buscarPorId(autenticado.getId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Conta não encontrada."));
+        Divida divida = dividaService.buscarPorId(dividaId)
+                .filter(d -> d.getEquipa().getTreinador() != null
+                        && conta.equals(d.getEquipa().getTreinador().getConta()))
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Dívida não encontrada."));
+        if (divida.getBlocos().stream().noneMatch(b -> !b.estaResolvido() && b.getValor().signum() > 0)) {
+            throw new IllegalStateException("Não há nada por pagar nesta equipa.");
+        }
+        dividaService.avisarPagamento(divida);
+        // A marcação foi feita na base de dados, ao lado da entidade que está
+        // em memória: relê-se, para a resposta mostrar as marcas.
+        Divida atual = dividaService.buscarPorId(dividaId).orElseThrow();
+        return DividaDto.de(atual, dividaService.calcularTotalDivida(atual));
     }
 
     private DividaDto dividaDe(Equipa equipa) {
