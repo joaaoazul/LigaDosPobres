@@ -155,6 +155,11 @@ public final class RepositoriosJpa {
         public Optional<Jornada> buscarPorIdEGestor(UUID id, UUID gestorId) {
             return jpa.findByIdAndLigaGestorId(id, gestorId);
         }
+
+        @Override
+        public Optional<Jornada> trancarPorIdEGestor(UUID id, UUID gestorId) {
+            return jpa.trancarPorIdEGestor(id, gestorId);
+        }
     }
 
     @Repository

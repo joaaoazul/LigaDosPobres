@@ -19,6 +19,12 @@ public class JornadaRepositoryImpl extends RepositorioEmMemoria<Jornada> impleme
                 .findFirst();
     }
 
+    /** Em memória não há transações nem concorrência: é a busca normal. */
+    @Override
+    public Optional<Jornada> trancarPorIdEGestor(UUID id, UUID gestorId) {
+        return buscarPorIdEGestor(id, gestorId);
+    }
+
     private boolean pertenceAoGestor(Jornada jornada, UUID gestorId) {
         return jornada.getLiga() != null
                 && jornada.getLiga().getGestor() != null

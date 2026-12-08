@@ -113,7 +113,10 @@ public class JornadaController {
     public JornadaDto fechar(@AuthenticationPrincipal GestorAutenticado autenticado,
                              @PathVariable UUID ligaId,
                              @PathVariable UUID jornadaId) {
-        return JornadaDto.paraGestor(jornadaService.fecharJornada(jornada(autenticado, ligaId, jornadaId)));
+        Jornada jornada = jornadaRepository.trancarPorIdEGestor(jornadaId, autenticado.getId())
+                .filter(j -> j.getLiga().getId().equals(ligaId))
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Jornada não encontrada."));
+        return JornadaDto.paraGestor(jornadaService.fecharJornada(jornada));
     }
 
     /**
