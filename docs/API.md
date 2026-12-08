@@ -109,6 +109,15 @@ equipa, sem um segundo login.
 Devolve o `GestorDto` de quem tem sessão, ou `401`. É por aqui que o frontend
 decide se mostra a aplicação ou a página de entrada.
 
+### `GET /api/auth/avisos` e `PUT /api/auth/avisos`
+```json
+{ "recebeAvisos": true }
+```
+Se a conta recebe os avisos por email das ligas (como treinador: blocos e
+lembretes; como gestor: "diz que pagou"). Vale para todas as ligas e só a
+própria conta o muda. Fica em `/api/auth` para funcionar também com a licença
+de gestor expirada: desligar emails não pode depender de pagar.
+
 ### `POST /api/auth/password`
 ```json
 { "atual": "apasswordantiga", "nova": "apasswordnova" }
@@ -199,6 +208,24 @@ nome.
 
 ### `POST /api/ligas/{ligaId}/terminar`
 Fecha a liga. Sem corpo. `409` se já estivesse terminada. Não tem volta.
+
+### `POST /api/ligas/{ligaId}/link-publico` e `DELETE`
+`POST` gera um código novo, que mata o anterior: `{ "codigo": "..." }`. O link
+a partilhar é `/l/{codigo}`. `DELETE` desliga-o (`204`). O código atual vem em
+`codigoPublico` no detalhe da liga, só para o gestor.
+
+### Página pública da classificação (sem sessão)
+- `GET /l/{codigo}`: a página, com título e pré-visualização para quem partilha
+  o link, `X-Robots-Tag: noindex` e sem cache.
+- `GET /api/publico/ligas/{codigo}`: `{ "nome", "terminada", "temLogo",
+  "classificacao": [ { "posicao", "equipa", "pontos", "desistente" } ],
+  "jornadas": [ { "numero", "treino", "corrigida", "resultados": [ { "posicao",
+  "equipa", "pontuacao" } ] } ] }`.
+- `GET /api/publico/ligas/{codigo}/logo`.
+
+Só a classificação das jornadas fechadas e os seus resultados: nada de
+treinadores, emails, dinheiro, ids ou da jornada aberta. Um código que não
+existe, ou com tamanho e caracteres fora do formato, dá `404`.
 
 ### Logo
 
@@ -363,6 +390,28 @@ que o bloco de dívida é cobrado.
 `400` se a lista não corresponder ao conjunto empatado. `409` se a jornada não
 estiver à espera de desempate.
 
+### `POST /api/ligas/{ligaId}/jornadas/{jornadaId}/corrigir`
+Corrige as pontuações de uma jornada **já fechada**, antiga ou já cobrada.
+Basta mandar as equipas cuja pontuação muda.
+```json
+{ "pontuacoes": [ { "equipaId": "...", "pontuacao": 42 } ],
+  "ordem": ["equipaId", "equipaId"] }
+```
+`ordem` é a ordem das equipas que a correção deixar empatadas (vazia ou
+ausente se não ficar nenhuma). Devolve:
+```json
+{ "jornada": { /* JornadaDto */ },
+  "acertos": [ { "equipaId": "...", "equipa": "Bairro FC", "valor": -0.50 } ],
+  "avisos": ["A cobrança de Inverno já foi feita e não foi recalculada."] }
+```
+Se a jornada já tinha sido cobrada, cada equipa cujo valor muda recebe um bloco
+**Acerto da jornada N** com a diferença (positivo, deve mais; negativo, é
+crédito). O histórico fica em `correcoes` no `JornadaDto` (`feitaEm`,
+`descricao`; `detalheGestor` só na vista do gestor). `400` sem pontuações, se nada mudar, com uma pontuação negativa, com
+uma equipa repetida, uma equipa sem resultado nesta jornada, ou uma `ordem`
+que não seja exactamente as equipas empatadas. `409` se a jornada não estiver
+fechada, ou se a liga estiver terminada.
+
 ---
 
 ## Dívidas
@@ -375,7 +424,9 @@ normal**, não é erro: é o estado de uma liga que cobra tudo à mão.
 ```json
 { "pontosTreinoContam": false }
 ```
-Muda o formato da liga. Campos a `null` ficam como estão. `pontosTreinoContam` a
+Muda o formato da liga. Campos a `null` ficam como estão. Também aceita
+`"avisosEmail": true|false`, que liga os avisos por email aos treinadores
+(vem desligado em todas as ligas). `pontosTreinoContam` a
 `false` faz a classificação ignorar os pontos das jornadas de treino — é do
 formato da prova, não da cobrança, e por isso vive aqui e não na regra de dívida.
 `200` devolve `LigaDto`.
@@ -506,6 +557,17 @@ treinador pode voltar a avisar.
 
 Cada bloco do `DividaDto` traz `pagamentoAvisadoEm`: quando o treinador disse
 que o pagou, ou `null`.
+
+### `POST /api/ligas/{ligaId}/lembrete-dividas`
+"Lembrar quem deve": um email a cada treinador cuja equipa tenha alguma coisa
+por pagar, com o total. Sem corpo.
+```json
+{ "aCaminho": 3, "semAviso": ["Real Sofá"], "semDivida": 2 }
+```
+`semAviso` são as equipas que devem mas cujo treinador não recebe (sem conta,
+ou com os avisos desligados): essas lembram-se à mão. `429` se já houve um
+lembrete nas últimas 20 horas. A reserva é atómica: com pedidos em paralelo só
+um passa. Um lembrete que não chegue a ninguém não gasta a vez.
 
 ---
 
