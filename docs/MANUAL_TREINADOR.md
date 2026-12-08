@@ -39,6 +39,10 @@ o gestor corrige-a depois de a jornada fechar. Quando isso acontece:
   pago. Positivo, passas a dever mais; negativo, é um crédito a teu favor, que
   desconta no que deves.
 
+**Exportar imagem.** Em **As minhas ligas**, o botão **Exportar imagem**
+descarrega um PNG com a classificação geral, ou com os resultados da jornada
+que tens aberta, para mandares para o grupo.
+
 **Avisos por email.** Se o gestor os ligar na liga, recebes um email sempre que
 sai um bloco para a tua equipa, com o total que a equipa deve. O gestor também
 pode mandar um lembrete de quem tem coisas por pagar, no máximo uma vez por dia.

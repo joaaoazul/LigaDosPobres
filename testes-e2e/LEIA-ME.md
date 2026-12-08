@@ -23,6 +23,7 @@ python3 testes-e2e/recuperar.py       # recuperação de password
 python3 testes-e2e/correcao.py 3      # correção de jornadas fechadas
 QUOTA_LOG=/caminho/app.log python3 testes-e2e/avisos.py 3   # avisos por email
 python3 testes-e2e/publico.py 3       # link público da classificação
+node testes-e2e/exportar-png.test.mjs # exportar a classificação em PNG (sem aplicação)
 ```
 
 O `avisos.py` precisa de saber onde está o log da aplicação (`QUOTA_LOG`): sem

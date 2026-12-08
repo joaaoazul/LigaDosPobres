@@ -37,7 +37,10 @@
     </div>
 
     <section id="bloco-classificacao" class="oculto">
-        <h2 class="titulo-seccao">Classificação geral</h2>
+        <div class="cabecalho-jornadas-publico">
+            <h2 class="titulo-seccao">Classificação geral</h2>
+            <button class="botao pequeno" data-exportar-png="geral" type="button">Exportar imagem</button>
+        </div>
         <div id="tabela-classificacao"></div>
     </section>
 
@@ -45,7 +48,10 @@
         <div class="cabecalho-jornadas-publico">
             <h2 class="titulo-seccao">Jornadas</h2>
             <label class="oculto-visual" for="escolher-jornada">Jornada</label>
-            <select id="escolher-jornada"></select>
+            <div class="acoes-jornada-publico">
+                <select id="escolher-jornada"></select>
+                <button class="botao pequeno" data-exportar-png="jornada" type="button">Exportar imagem</button>
+            </div>
         </div>
         <div id="tabela-jornada"></div>
     </section>
@@ -53,6 +59,7 @@
 
 <p class="rodape-publico">Quota &middot; gestão de ligas amadoras</p>
 
+<script src="/exportar-png.js"></script>
 <script src="/publica.js"></script>
 </body>
 </html>

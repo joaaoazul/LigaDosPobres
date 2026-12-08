@@ -226,6 +226,9 @@ function desenharClassificacao(classificacao) {
     }
 
     $("#tabela-classificacao").innerHTML = `
+        <div class="barra-exportar">
+            <button class="botao pequeno" data-exportar-png="geral" type="button">Exportar imagem</button>
+        </div>
         <div class="tabela-rolavel">
             <table class="marcador">
                 <thead>
@@ -335,7 +338,11 @@ function desenharJornadaSelecionada() {
         }).join("");
 
     painel.innerHTML = `
-        <h3>Jornada ${jornada.numero} ${badgeEstado(jornada.estado)} ${badgeEstado(jornada.tipo)}</h3>
+        <div class="titulo-com-acao">
+            <h3>Jornada ${jornada.numero} ${badgeEstado(jornada.estado)} ${badgeEstado(jornada.tipo)}</h3>
+            ${jornada.resultados.length
+                ? `<button class="botao pequeno" data-exportar-png="jornada" type="button">Exportar imagem</button>` : ""}
+        </div>
         <p class="ajuda">${emDesempate
             ? "Há equipas empatadas: o gestor tem de desfazer o empate para a jornada fechar."
             : (fechada
@@ -433,4 +440,21 @@ executar(async () => {
     await carregarLigas();
     // A liga escolhida em carregarLigas ainda não tem detalhe nenhum lido.
     await carregarDetalhe();
+});
+
+/* Exportar a classificação geral, ou a jornada escolhida, como PNG (ver
+   exportar-png.js). Sem logo: o logo só é servido a quem gere a liga. */
+document.addEventListener("click", (evento) => {
+    const botao = evento.target.closest("[data-exportar-png]");
+    if (!botao || !estado.detalhe) {
+        return;
+    }
+    const detalhe = estado.detalhe;
+    botao.disabled = true;
+    const trabalho = botao.dataset.exportarPng === "geral"
+        ? exportarGeralPng(detalhe.liga.nome, detalhe.classificacao, detalhe.jornadas, null)
+        : exportarJornadaPng(detalhe.liga.nome, detalhe.jornadas.find((j) => j.id === estado.jornadaId), null);
+    trabalho
+        .catch(() => mostrarAlerta("Não foi possível criar a imagem."))
+        .finally(() => { botao.disabled = false; });
 });

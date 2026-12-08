@@ -1452,3 +1452,28 @@ td.numero .previa { display: block; font-size: 0.75rem; }
     font-family: inherit;
     min-width: 0;
 }
+
+/* ----------------------------------------------------- exportar imagem --- */
+
+.barra-exportar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--e3);
+}
+
+/* Um título com um botão à direita, na mesma linha. */
+.titulo-com-acao {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e3);
+    justify-content: space-between;
+}
+
+.acoes-jornada-publico {
+    display: flex;
+    gap: var(--e2);
+}
+
+.cabecalho-jornadas-publico { flex-wrap: wrap; }
+[data-exportar-png] { white-space: nowrap; }

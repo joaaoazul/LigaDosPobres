@@ -401,6 +401,19 @@ o nome da liga.
 O link continua a funcionar depois de terminares a liga, com a classificação
 final. Os motores de busca não o indexam.
 
+### 6.3 Exportar a classificação como imagem
+
+**Exportar imagem**, por cima da classificação, descarrega um PNG da
+classificação geral, pronto a mandar para o grupo. Na aba **Jornadas**, o mesmo
+botão ao lado do título exporta os resultados da jornada que tens aberta.
+
+A imagem leva o logo da liga (se tiver), o título, a data de hoje, e só
+posições, equipas e pontos: nada de dinheiro nem nomes de treinadores. Se
+houver uma jornada ainda aberta, os pontos dela já estão na tua classificação,
+e a imagem diz isso por baixo do título ("Inclui a jornada 7, ainda aberta").
+
+O mesmo botão existe na página do link público (6.2) e na dos treinadores.
+
 ---
 
 ## 7. O dinheiro

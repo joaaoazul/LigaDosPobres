@@ -99,6 +99,20 @@ function desenhar() {
 
 $("#escolher-jornada").addEventListener("change", desenharJornada);
 
+document.addEventListener("click", (evento) => {
+    const botao = evento.target.closest("[data-exportar-png]");
+    if (!botao || !liga) {
+        return;
+    }
+    const logo = liga.temLogo ? `/api/publico/ligas/${encodeURIComponent(codigo)}/logo` : null;
+    botao.disabled = true;
+    const numero = Number($("#escolher-jornada").value);
+    const trabalho = botao.dataset.exportarPng === "geral"
+        ? exportarGeralPng(liga.nome, liga.classificacao, liga.jornadas, logo)
+        : exportarJornadaPng(liga.nome, liga.jornadas.find((j) => j.numero === numero), logo);
+    trabalho.catch(() => null).finally(() => { botao.disabled = false; });
+});
+
 (async () => {
     try {
         const resposta = await fetch(`/api/publico/ligas/${encodeURIComponent(codigo)}`);

@@ -548,6 +548,9 @@ function desenharClassificacao(classificacao) {
     // eixo independente. Assim a tabela passa de cinco colunas a quatro e
     // sobra largura para o que interessa — a posição e os pontos.
     $("#tabela-classificacao").innerHTML = `
+        <div class="barra-exportar">
+            <button class="botao pequeno" data-exportar-png="geral" type="button">Exportar imagem</button>
+        </div>
         <table class="marcador">
             <thead>
                 <tr>
@@ -985,7 +988,11 @@ function desenharJornadaSelecionada() {
     }
 
     painel.innerHTML = `
-        <h3>Jornada ${jornada.numero} ${badgeEstado(jornada.estado)} ${badgeEstado(jornada.tipo)}</h3>
+        <div class="titulo-com-acao">
+            <h3>Jornada ${jornada.numero} ${badgeEstado(jornada.estado)} ${badgeEstado(jornada.tipo)}</h3>
+            ${jornada.resultados.length && !estado.correcao
+                ? `<button class="botao pequeno" data-exportar-png="jornada" type="button">Exportar imagem</button>` : ""}
+        </div>
         <p class="ajuda">${estadoDaJornada}</p>
         <p class="ajuda">${!regra
             ? "Sem regra de dívida definida nesta liga: os blocos são cobrados à mão."
@@ -1764,6 +1771,24 @@ $("#liga-avisos-email").addEventListener("change", (evento) => {
             ? "Avisos ligados: o próximo bloco desta liga já segue por email."
             : "Avisos desligados.", "sucesso");
     });
+});
+
+/* Exportar a classificação geral, ou a jornada aberta no painel, como PNG
+   (ver exportar-png.js). */
+document.addEventListener("click", (evento) => {
+    const botao = evento.target.closest("[data-exportar-png]");
+    if (!botao || !estado.detalhe) {
+        return;
+    }
+    const detalhe = estado.detalhe;
+    const logo = detalhe.liga.temLogo ? `/api/ligas/${detalhe.liga.id}/logo?v=${estado.logoV}` : null;
+    botao.disabled = true;
+    const trabalho = botao.dataset.exportarPng === "geral"
+        ? exportarGeralPng(detalhe.liga.nome, detalhe.classificacao, detalhe.jornadas, logo)
+        : exportarJornadaPng(detalhe.liga.nome, detalhe.jornadas.find((j) => j.id === estado.jornadaId), logo);
+    trabalho
+        .catch(() => mostrarAlerta("Não foi possível criar a imagem."))
+        .finally(() => { botao.disabled = false; });
 });
 
 $("#btn-lembrar-dividas").addEventListener("click", async (evento) => {
