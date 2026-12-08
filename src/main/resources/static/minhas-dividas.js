@@ -66,10 +66,19 @@ function badge(estadoTexto) {
     return `<span class="badge ${cores[estadoTexto] || ""}">${texto(nomes[estadoTexto] || estadoTexto)}</span>`;
 }
 
-function badgeTipoBloco(tipo) {
-    return tipo === "INSCRICAO"
-        ? `<span class="badge azul">Inscrição</span>`
-        : `<span class="badge">Período</span>`;
+/* O mesmo que a vista do gestor mostra (app.js), para os dois lerem a mesma
+   coisa: as cobranças de época e os acertos levam o nome próprio. */
+function badgeTipoBloco(tipo, nome) {
+    if (tipo === "INSCRICAO") {
+        return `<span class="badge azul">Inscrição</span>`;
+    }
+    if (tipo === "CLASSIFICACAO") {
+        return `<span class="badge amarelo">${texto(nome || "Época")}</span>`;
+    }
+    if (tipo === "ACERTO") {
+        return `<span class="badge vermelho" title="Lançado quando o gestor corrigiu uma jornada já cobrada">${texto(nome || "Acerto")}</span>`;
+    }
+    return `<span class="badge">Período</span>`;
 }
 
 function desenharDividas() {
@@ -85,7 +94,8 @@ function desenharDividas() {
     $("#lista-minhas-equipas").innerHTML = equipas.map((divida) => `
         <div class="detalhe-jornada">
             <h3>${texto(divida.equipaNome)} <span class="ajuda">&middot; ${texto(divida.ligaNome)}</span></h3>
-            <p class="ajuda">Total pendente: <strong>${formatoMoeda(divida.totalPendente)}</strong> ${badge(divida.estado)}</p>
+            <p class="ajuda">Total pendente: <strong>${formatoMoeda(divida.totalPendente)}</strong> ${badge(divida.estado)}${Number(divida.totalPendente) < 0
+                ? " &middot; tens crédito: é a liga que te deve isto, de um acerto a teu favor." : ""}</p>
             ${divida.blocos.length ? `
                 <div class="tabela-rolavel">
                     <table>
@@ -96,7 +106,7 @@ function desenharDividas() {
                             ${divida.blocos.map((bloco) => `
                                 <tr>
                                     <td class="numero">${bloco.numeroBloco}</td>
-                                    <td>${badgeTipoBloco(bloco.tipo)}</td>
+                                    <td>${badgeTipoBloco(bloco.tipo, bloco.nome)}</td>
                                     <td class="numero">${formatoMoeda(bloco.valor)}</td>
                                     <td>${badge(bloco.estado)}</td>
                                 </tr>`).join("")}

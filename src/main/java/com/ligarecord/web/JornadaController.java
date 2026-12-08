@@ -8,9 +8,11 @@ import com.ligarecord.repository.JornadaRepository;
 import com.ligarecord.repository.LigaRepository;
 import com.ligarecord.security.GestorAutenticado;
 import com.ligarecord.service.JornadaService;
+import com.ligarecord.web.dto.CorrigirJornadaRequest;
 import com.ligarecord.web.dto.InserirResultadoRequest;
 import com.ligarecord.web.dto.JornadaDto;
 import com.ligarecord.web.dto.ResolverDesempateRequest;
+import com.ligarecord.web.dto.ResultadoCorrecaoDto;
 import com.ligarecord.web.dto.ResultadoDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +26,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -57,7 +61,7 @@ public class JornadaController {
                                    @PathVariable UUID ligaId) {
         return liga(autenticado, ligaId).getJornadas().stream()
                 .sorted(Jornada.ORDEM_CRONOLOGICA)
-                .map(JornadaDto::de)
+                .map(JornadaDto::paraGestor)
                 .toList();
     }
 
@@ -66,7 +70,7 @@ public class JornadaController {
     public ResponseEntity<JornadaDto> abrir(@AuthenticationPrincipal GestorAutenticado autenticado,
                                             @PathVariable UUID ligaId) {
         Jornada jornada = jornadaService.abrirJornada(liga(autenticado, ligaId));
-        return ResponseEntity.status(HttpStatus.CREATED).body(JornadaDto.de(jornada));
+        return ResponseEntity.status(HttpStatus.CREATED).body(JornadaDto.paraGestor(jornada));
     }
 
     @GetMapping("/{jornadaId}")
@@ -74,7 +78,7 @@ public class JornadaController {
     public JornadaDto detalhe(@AuthenticationPrincipal GestorAutenticado autenticado,
                               @PathVariable UUID ligaId,
                               @PathVariable UUID jornadaId) {
-        return JornadaDto.de(jornada(autenticado, ligaId, jornadaId));
+        return JornadaDto.paraGestor(jornada(autenticado, ligaId, jornadaId));
     }
 
     @PutMapping("/{jornadaId}/resultados")
@@ -109,7 +113,7 @@ public class JornadaController {
     public JornadaDto fechar(@AuthenticationPrincipal GestorAutenticado autenticado,
                              @PathVariable UUID ligaId,
                              @PathVariable UUID jornadaId) {
-        return JornadaDto.de(jornadaService.fecharJornada(jornada(autenticado, ligaId, jornadaId)));
+        return JornadaDto.paraGestor(jornadaService.fecharJornada(jornada(autenticado, ligaId, jornadaId)));
     }
 
     /**
@@ -122,7 +126,7 @@ public class JornadaController {
     public JornadaDto reabrir(@AuthenticationPrincipal GestorAutenticado autenticado,
                               @PathVariable UUID ligaId,
                               @PathVariable UUID jornadaId) {
-        return JornadaDto.de(jornadaService.reabrirJornada(jornada(autenticado, ligaId, jornadaId)));
+        return JornadaDto.paraGestor(jornadaService.reabrirJornada(jornada(autenticado, ligaId, jornadaId)));
     }
 
     /**
@@ -136,7 +140,41 @@ public class JornadaController {
                                         @PathVariable UUID jornadaId,
                                         @RequestBody ResolverDesempateRequest pedido) {
         Jornada jornada = jornada(autenticado, ligaId, jornadaId);
-        return JornadaDto.de(jornadaService.resolverDesempate(jornada, pedido.ordem()));
+        return JornadaDto.paraGestor(jornadaService.resolverDesempate(jornada, pedido.ordem()));
+    }
+
+    /**
+     * Corrige as pontuações de uma jornada já fechada, antiga ou já cobrada,
+     * e lança os acertos de dinheiro que isso implicar — ver
+     * {@link JornadaService#corrigirJornada}.
+     *
+     * <p>As equipas não são procuradas por si: só valem as que já têm
+     * resultado nesta jornada, que é uma jornada desta liga e deste gestor.
+     * Um id de outra liga nunca chega a ser encontrado.
+     */
+    @PostMapping("/{jornadaId}/corrigir")
+    @Transactional
+    public ResultadoCorrecaoDto corrigir(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                         @PathVariable UUID ligaId,
+                                         @PathVariable UUID jornadaId,
+                                         @RequestBody CorrigirJornadaRequest pedido) {
+        if (pedido.pontuacoes() == null || pedido.pontuacoes().isEmpty()) {
+            throw new IllegalArgumentException("Indica pelo menos uma pontuação a corrigir.");
+        }
+        Map<UUID, Integer> pontuacoes = new HashMap<>();
+        for (CorrigirJornadaRequest.Pontuacao linha : pedido.pontuacoes()) {
+            if (linha == null || linha.equipaId() == null) {
+                throw new IllegalArgumentException("A equipa é obrigatória.");
+            }
+            if (linha.pontuacao() == null) {
+                throw new IllegalArgumentException("A pontuação é obrigatória.");
+            }
+            if (pontuacoes.put(linha.equipaId(), linha.pontuacao()) != null) {
+                throw new IllegalArgumentException("Cada equipa só pode aparecer uma vez.");
+            }
+        }
+        Jornada jornada = jornada(autenticado, ligaId, jornadaId);
+        return ResultadoCorrecaoDto.de(jornadaService.corrigirJornada(jornada, pontuacoes, pedido.ordem()));
     }
 
     private Liga liga(GestorAutenticado autenticado, UUID ligaId) {

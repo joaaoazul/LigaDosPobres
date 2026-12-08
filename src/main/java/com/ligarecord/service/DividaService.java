@@ -93,6 +93,27 @@ public class DividaService {
     }
 
     /**
+     * Lança na dívida da equipa o acerto de uma correção de jornada: positivo
+     * se a correção a fez pagar mais, negativo se a fez pagar menos (um
+     * crédito). Um acerto de zero não é lançado — não há nada a acertar, e um
+     * bloco de 0.00€ na lista só confundia quem a lê.
+     */
+    @Transactional
+    public Optional<BlocoDivida> registarAcerto(Equipa equipa, String nome, BigDecimal valor) {
+        if (valor == null) {
+            throw new IllegalArgumentException("O valor do acerto é obrigatório.");
+        }
+        if (valor.signum() == 0) {
+            return Optional.empty();
+        }
+
+        Divida divida = dividaOuNova(equipa);
+        BlocoDivida bloco = divida.registarAcerto(nome, valor);
+        dividaRepository.guardarDivida(divida);
+        return Optional.of(bloco);
+    }
+
+    /**
      * Diz se as jornadas fechadas ainda não incluídas num bloco já chegam
      * para fechar um bloco novo, segundo a periodicidade atual da regra.
      * Conta só as pendentes, não o total de sempre: {@link RegraDividaService#definir}

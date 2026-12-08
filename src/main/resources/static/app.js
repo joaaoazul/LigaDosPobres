@@ -25,7 +25,11 @@ const estado = {
     // O mesmo, mas para o desempate manual da classificação geral (não de uma
     // jornada) — fica à vista enquanto houver equipas empatadas na liga
     // escolhida.
-    desempateGeral: null
+    desempateGeral: null,
+    // A correção de uma jornada já fechada, enquanto o gestor a monta: as
+    // pontuações novas (por equipa) e a ordem dos empates que elas deixarem.
+    // Só vai para o servidor quando ele carrega em "Guardar correção".
+    correcao: null
 };
 
 /* Emblema neutro para uma liga ainda sem logo — o mesmo anel+arco da marca,
@@ -191,6 +195,10 @@ function badgeTipoBloco(tipo, nome) {
     // lê-se "Inverno", que é o que ele e o treinador reconhecem.
     if (tipo === "CLASSIFICACAO") {
         return `<span class="badge amarelo">${texto(nome || "Época")}</span>`;
+    }
+    // O acerto de uma correção de jornada leva o nome da jornada corrigida.
+    if (tipo === "ACERTO") {
+        return `<span class="badge vermelho" title="Lançado ao corrigir uma jornada já cobrada">${texto(nome || "Acerto")}</span>`;
     }
     return `<span class="badge">Período</span>`;
 }
@@ -786,6 +794,8 @@ function desenharJornadaSelecionada() {
     // empatados) e as pontuações estão trancadas, tal como numa jornada
     // fechada — o servidor recusa alterá-las até o empate ficar desfeito.
     const bloqueada = fechada || emDesempate;
+    const emCorrecao = fechada && estado.correcao !== null && estado.correcao.jornadaId === jornada.id;
+    const correcao = emCorrecao ? prepararCorrecao(jornada) : null;
     const pontosPorEquipa = new Map(jornada.resultados.map((r) => [r.equipaId, r]));
     // A coluna de valor usa a posição desta jornada em concreto (a que o
     // backend soma às restantes do bloco quando este fechar), não a
@@ -808,6 +818,9 @@ function desenharJornadaSelecionada() {
     // prevista pelas pontuações inseridas, se ainda está aberta.
     const posicaoDaJornadaDe = (equipa) => {
         const resultado = pontosPorEquipa.get(equipa.id);
+        if (emCorrecao) {
+            return correcao.posicoes.get(equipa.id) ?? null;
+        }
         return bloqueada
             ? (resultado && resultado.posicao ? resultado.posicao : null)
             : (posicaoPreviaPorEquipa.get(equipa.id) ?? null);
@@ -839,6 +852,11 @@ function desenharJornadaSelecionada() {
         .sort((a, b) => {
             // Com posições atribuídas, ordena por elas. Aberta, pelas pontuações
             // já inseridas, como prévia de como fecharia se fechasse agora.
+            if (emCorrecao) {
+                const pa = correcao.posicoes.get(a.id) ?? Infinity;
+                const pb = correcao.posicoes.get(b.id) ?? Infinity;
+                return (pa - pb) || a.nome.localeCompare(b.nome, "pt");
+            }
             const ra = pontosPorEquipa.get(a.id);
             const rb = pontosPorEquipa.get(b.id);
             const va = bloqueada ? (ra && ra.posicao ? ra.posicao : Infinity) : (ra ? -ra.pontuacao : Infinity);
@@ -869,9 +887,15 @@ function desenharJornadaSelecionada() {
                         ${podeEditar
                             ? `<input type="number" min="0" step="1" value="${resultado ? resultado.pontuacao : ""}"
                                    data-pontuacao="${equipa.id}" placeholder="0">`
-                            : (resultado ? resultado.pontuacao : "&ndash;")}
+                            : (emCorrecao && resultado)
+                                ? `<input type="number" min="0" step="1" value="${texto(correcao.pontos.get(equipa.id))}"
+                                       data-correcao-pontos="${equipa.id}"
+                                       aria-label="Pontuação corrigida de ${texto(equipa.nome)}">
+                                   ${String(correcao.pontos.get(equipa.id)) !== String(resultado.pontuacao)
+                                       ? `<small class="previa">era ${resultado.pontuacao}</small>` : ""}`
+                                : (resultado ? resultado.pontuacao : "&ndash;")}
                     </td>
-                    <td class="numero">${valor}</td>
+                    <td class="numero">${emCorrecao ? "&ndash;" : valor}</td>
                     <td class="numero">
                         ${podeEditar
                             ? `<button class="botao pequeno" data-guardar="${equipa.id}">Guardar</button>`
@@ -883,6 +907,8 @@ function desenharJornadaSelecionada() {
     let estadoDaJornada;
     if (emDesempate) {
         estadoDaJornada = "Jornada por fechar: há equipas empatadas. Ordena-as abaixo para desfazer o empate.";
+    } else if (emCorrecao) {
+        estadoDaJornada = "A corrigir: muda as pontuações erradas e guarda. As posições recalculam-se, e se esta jornada já tiver sido cobrada a diferença entra na dívida de cada equipa como um acerto.";
     } else if (fechada) {
         estadoDaJornada = "Jornada fechada — posições atribuídas por pontuação.";
     } else {
@@ -912,17 +938,20 @@ function desenharJornadaSelecionada() {
             </table>
         </div>
         ${emDesempate ? desenharDesempate(jornada) : ""}
+        ${emCorrecao ? desenharCorrecao(jornada, correcao) : ""}
         ${bloqueada ? "" : `
             <div class="barra-acoes depois">
                 <button class="botao primario" data-fechar="${jornada.id}"
                     ${jornada.resultados.length ? "" : "disabled"}>Fechar jornada</button>
                 <span class="ajuda">Se ficarem equipas empatadas, a jornada espera pelo desempate antes de fechar.</span>
             </div>`}
-        ${fechada && eAUltima ? `
+        ${fechada && !emCorrecao && !ligaSoDeLeitura() ? `
             <div class="barra-acoes depois">
-                <button class="botao" data-reabrir="${jornada.id}">Reabrir jornada</button>
-                <span class="ajuda">Para corrigir um engano. Só funciona enquanto o dinheiro desta jornada ainda não tiver saído (bloco de dívida ou cobrança de período).</span>
-            </div>` : ""}`;
+                <button class="botao" data-corrigir="${jornada.id}">Corrigir pontuações</button>
+                ${eAUltima ? `<button class="botao" data-reabrir="${jornada.id}">Reabrir jornada</button>` : ""}
+                <span class="ajuda">Corrigir serve para qualquer jornada fechada, mesmo já cobrada: o dinheiro é acertado sozinho.${eAUltima ? " Reabrir só funciona enquanto o dinheiro desta jornada ainda não tiver saído." : ""}</span>
+            </div>` : ""}
+        ${desenharHistoricoCorrecoes(jornada)}`;
 }
 
 /* ------------------------------------------------------------ desempate --- */
@@ -991,6 +1020,142 @@ function desenharDesempate(jornada) {
             <div class="barra-acoes depois">
                 <button class="botao primario" data-confirmar-desempate="${jornada.id}">Confirmar desempate</button>
             </div>
+        </div>`;
+}
+
+/* ------------------------------------------------------------ correção --- */
+
+/* Em que pé está a correção da jornada: as pontuações que o gestor já escreveu
+   (por omissão, as de agora), as posições que dariam, e os grupos de equipas
+   que essas pontuações deixam empatadas.
+
+   A ordem de cada grupo sobrevive a redesenhos enquanto o grupo tiver as
+   mesmas equipas; muda uma pontuação e o grupo muda, a ordem recomeça pela
+   posição que cada equipa tinha. A mesma ideia do desempate ao fechar: o
+   servidor recusa uma correção que deixe empates por desfazer. */
+function prepararCorrecao(jornada) {
+    const correcao = estado.correcao;
+    if (!correcao.pontos) {
+        correcao.pontos = new Map(jornada.resultados.map((r) => [r.equipaId, String(r.pontuacao)]));
+        correcao.ordens = new Map();
+    }
+
+    const desistentes = new Set(estado.detalhe.equipas
+        .filter((equipa) => equipa.estado !== "ATIVA")
+        .map((equipa) => equipa.id));
+    const posicaoAntiga = new Map(jornada.resultados.map((r) => [r.equipaId, r.posicao]));
+    const corrigidos = jornada.resultados.map((r) => ({
+        equipaId: r.equipaId,
+        equipa: r.equipa,
+        pontuacao: Number(correcao.pontos.get(r.equipaId))
+    }));
+    const valida = corrigidos.every((r) => Number.isInteger(r.pontuacao) && r.pontuacao >= 0);
+
+    const porPontuacao = new Map();
+    corrigidos.filter((r) => !desistentes.has(r.equipaId)).forEach((r) => {
+        if (!porPontuacao.has(r.pontuacao)) {
+            porPontuacao.set(r.pontuacao, []);
+        }
+        porPontuacao.get(r.pontuacao).push(r);
+    });
+    const ordensAntes = correcao.ordens;
+    correcao.ordens = new Map();
+    const grupos = valida ? [...porPontuacao.entries()]
+        .filter(([, membros]) => membros.length > 1)
+        .sort((a, b) => b[0] - a[0])
+        .map(([pontuacao, membros]) => {
+            const chave = membros.map((r) => r.equipaId).sort().join(",");
+            const ordem = ordensAntes.get(chave)
+                || membros.slice()
+                    .sort((a, b) => posicaoAntiga.get(a.equipaId) - posicaoAntiga.get(b.equipaId))
+                    .map((r) => ({ id: r.equipaId, nome: r.equipa }));
+            correcao.ordens.set(chave, ordem);
+            return { chave, pontuacao, equipas: ordem };
+        }) : [];
+
+    // As posições como o servidor as vai dar: a prévia de sempre, e dentro de
+    // cada empate a ordem que o gestor montou.
+    const posicoes = valida ? calcularPosicoesPreview(corrigidos, desistentes) : new Map();
+    grupos.forEach((grupo) => {
+        const base = posicoes.get(grupo.equipas[0].id);
+        grupo.equipas.forEach((equipa, indice) => posicoes.set(equipa.id, base + indice));
+    });
+
+    const mudadas = jornada.resultados
+        .filter((r) => String(r.pontuacao) !== String(correcao.pontos.get(r.equipaId)));
+
+    correcao.grupos = grupos;
+    correcao.posicoes = posicoes;
+    correcao.valida = valida;
+    correcao.mudadas = mudadas;
+    return correcao;
+}
+
+function desenharCorrecao(jornada, correcao) {
+    const grupos = correcao.grupos.map((grupo, indiceGrupo) => `
+        <div class="grupo-empate">
+            <h4>${plural(grupo.equipas.length, "equipa", "equipas")} com ${grupo.pontuacao} ${grupo.pontuacao === 1 ? "ponto" : "pontos"}</h4>
+            <ol class="ordem-empate">
+                ${grupo.equipas.map((equipa, indice) => `
+                    <li>
+                        <span>${texto(equipa.nome)}</span>
+                        <span class="mover-empate">
+                            <button class="botao pequeno" title="Subir" aria-label="Subir ${texto(equipa.nome)}"
+                                data-correcao-mover="cima" data-correcao-grupo="${indiceGrupo}"
+                                data-correcao-indice="${indice}" ${indice === 0 ? "disabled" : ""}>&uarr;</button>
+                            <button class="botao pequeno" title="Descer" aria-label="Descer ${texto(equipa.nome)}"
+                                data-correcao-mover="baixo" data-correcao-grupo="${indiceGrupo}"
+                                data-correcao-indice="${indice}"
+                                ${indice === grupo.equipas.length - 1 ? "disabled" : ""}>&darr;</button>
+                        </span>
+                    </li>
+                `).join("")}
+            </ol>
+        </div>
+    `).join("");
+
+    const resumo = !correcao.valida
+        ? "Há uma pontuação vazia ou inválida: só números inteiros, de zero para cima."
+        : correcao.mudadas.length
+            ? `${plural(correcao.mudadas.length, "pontuação muda", "pontuações mudam")}.`
+            : "Ainda não mudaste nenhuma pontuação.";
+
+    // Sem nenhuma pontuação mudada, um empate que lá esteja já foi desfeito
+    // quando a jornada fechou: mostrá-lo outra vez era pedir uma decisão que
+    // já está tomada. Aparece assim que alguma pontuação mudar.
+    return `
+        ${correcao.grupos.length && correcao.mudadas.length ? `
+            <div class="painel-desempate">
+                <h3 class="titulo-seccao">Desempate</h3>
+                <p class="ajuda">Com as pontuações corrigidas ficam equipas empatadas. A ordem que deixares aqui é a que fica na tabela, de cima para baixo.</p>
+                ${grupos}
+            </div>` : ""}
+        <div class="barra-acoes depois">
+            <button class="botao primario" data-guardar-correcao="${jornada.id}">Guardar correção</button>
+            <button class="botao" data-cancelar-correcao="1">Cancelar</button>
+            <span class="ajuda">${resumo}</span>
+        </div>`;
+}
+
+/* O que já foi corrigido nesta jornada, do mais recente para o mais antigo.
+   O detalhe em euros (acertos e avisos) só chega do servidor na vista do
+   gestor; a do treinador traz só as pontuações que mudaram.
+   Fica sempre à vista: é a explicação de uma posição ou de um acerto que
+   deixou de bater com o que alguém se lembrava. */
+function desenharHistoricoCorrecoes(jornada) {
+    if (!jornada.correcoes || !jornada.correcoes.length) {
+        return "";
+    }
+    const linhas = jornada.correcoes.slice().reverse().map((correcao) => `
+        <li>
+            <small>${new Date(correcao.feitaEm).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}</small>
+            <p class="texto-correcao">${texto(correcao.descricao)}</p>
+            ${correcao.detalheGestor ? `<p class="texto-correcao">${texto(correcao.detalheGestor)}</p>` : ""}
+        </li>`).join("");
+    return `
+        <div class="historico-correcoes">
+            <h4 class="titulo-seccao">Correções</h4>
+            <ol>${linhas}</ol>
         </div>`;
 }
 
@@ -1190,7 +1355,8 @@ function desenharDetalheDivida() {
 
     painel.innerHTML = `
         <h3>${texto(equipa.nome)} ${badgeEstado(divida.estado)}</h3>
-        <p class="ajuda">Total pendente: <strong>${formatoMoeda(divida.totalPendente)}</strong></p>
+        <p class="ajuda">Total pendente: <strong>${formatoMoeda(divida.totalPendente)}</strong>${Number(divida.totalPendente) < 0
+            ? " &middot; crédito da equipa: é a liga que lhe deve isto, de um acerto a favor dela." : ""}</p>
 
         <form class="formulario em-linha" data-form-bloco="${equipa.id}">
             <div>
@@ -1297,8 +1463,51 @@ function guardarPontuacao(equipaId, saltarParaSeguinte) {
 // O Enter num campo de pontuação vale por carregar em Guardar. São campos
 // soltos numa tabela, não um formulário, por isso o browser não faz isto
 // sozinho: sem esta linha, o Enter não fazia rigorosamente nada.
+/* A tabela da correção não se redesenha a cada tecla nem quando o campo perde
+   o foco. A cada tecla só se guarda o valor; o redesenho (posições, "era X",
+   empates) espera pelo Enter ou por se entrar noutro campo da correção.
+
+   Redesenhar ao perder o foco parecia o natural, mas o foco perde-se no
+   mousedown de um clique: o botão "Guardar correção" era substituído antes do
+   mouseup e o clique não chegava a acontecer. Por isso o botão também não
+   confia no que está desenhado e recalcula tudo quando é carregado. */
+function redesenharCorrecaoEFocar(equipaId) {
+    estado.correcao.porDesenhar = false;
+    desenharJornadaSelecionada();
+    const campo = document.querySelector(`[data-correcao-pontos="${equipaId}"]`);
+    if (campo) {
+        campo.focus();
+        campo.select();
+    }
+}
+
+document.addEventListener("input", (evento) => {
+    const campo = evento.target.closest("[data-correcao-pontos]");
+    if (!campo || !estado.correcao || !estado.correcao.pontos) {
+        return;
+    }
+    estado.correcao.pontos.set(campo.dataset.correcaoPontos, campo.value.trim());
+    estado.correcao.porDesenhar = true;
+});
+
+document.addEventListener("focusin", (evento) => {
+    const campo = evento.target.closest("[data-correcao-pontos]");
+    if (!campo || !estado.correcao || !estado.correcao.porDesenhar) {
+        return;
+    }
+    redesenharCorrecaoEFocar(campo.dataset.correcaoPontos);
+});
+
 document.addEventListener("keydown", (evento) => {
     if (evento.key !== "Enter") {
+        return;
+    }
+    const campoCorrecao = evento.target.closest("[data-correcao-pontos]");
+    if (campoCorrecao) {
+        evento.preventDefault();
+        if (estado.correcao) {
+            redesenharCorrecaoEFocar(campoCorrecao.dataset.correcaoPontos);
+        }
         return;
     }
     const campo = evento.target.closest("[data-pontuacao]");
@@ -1544,7 +1753,8 @@ document.addEventListener("click", (evento) => {
         "[data-copiar-convites], [data-fechar-convites], " +
         "[data-remover-cobranca], [data-cobranca-mover], [data-cobranca-confirmar], " +
         "[data-desempate-mover], [data-confirmar-desempate], " +
-        "[data-desempate-geral-mover], [data-confirmar-desempate-geral]"
+        "[data-desempate-geral-mover], [data-confirmar-desempate-geral], " +
+        "[data-corrigir], [data-cancelar-correcao], [data-correcao-mover], [data-guardar-correcao]"
     );
     if (!alvo) {
         return;
@@ -1555,6 +1765,7 @@ document.addEventListener("click", (evento) => {
         lembrarLiga(estado.ligaId);
         estado.jornadaId = null;
         estado.equipaDividaId = null;
+        estado.correcao = null;
         // Os links são da liga anterior: não podem ficar aqui a dar a ideia
         // de que são desta.
         estado.convitesEmMassa = null;
@@ -1567,6 +1778,10 @@ document.addEventListener("click", (evento) => {
 
     if (alvo.dataset.jornada) {
         estado.jornadaId = alvo.dataset.jornada;
+        // Uma correção a meio é da jornada que estava aberta, não desta.
+        if (estado.correcao && estado.correcao.jornadaId !== estado.jornadaId) {
+            estado.correcao = null;
+        }
         desenharJornadas(estado.detalhe.jornadas);
         desenharJornadaSelecionada();
         return;
@@ -1607,6 +1822,92 @@ document.addEventListener("click", (evento) => {
             mostrarAlerta(...(jornada.estado === "DESEMPATE"
                 ? ["Há equipas empatadas: desfaz o empate para a jornada fechar.", "aviso"]
                 : ["Jornada fechada.", "sucesso"]));
+        });
+        return;
+    }
+
+    if (alvo.dataset.corrigir) {
+        estado.correcao = { jornadaId: alvo.dataset.corrigir, pontos: null };
+        desenharJornadaSelecionada();
+        const primeiro = document.querySelector("[data-correcao-pontos]");
+        if (primeiro) {
+            primeiro.focus();
+        }
+        return;
+    }
+
+    if (alvo.dataset.cancelarCorrecao) {
+        estado.correcao = null;
+        desenharJornadaSelecionada();
+        return;
+    }
+
+    if (alvo.dataset.correcaoMover) {
+        if (!estado.correcao || !estado.correcao.grupos) {
+            return;
+        }
+        const grupo = estado.correcao.grupos[Number(alvo.dataset.correcaoGrupo)];
+        const indice = Number(alvo.dataset.correcaoIndice);
+        const destino = alvo.dataset.correcaoMover === "cima" ? indice - 1 : indice + 1;
+        if (!grupo || destino < 0 || destino >= grupo.equipas.length) {
+            return;
+        }
+        // grupo.equipas é o mesmo array guardado em estado.correcao.ordens:
+        // trocar aqui é o que faz a ordem sobreviver ao redesenho.
+        [grupo.equipas[indice], grupo.equipas[destino]] = [grupo.equipas[destino], grupo.equipas[indice]];
+        desenharJornadaSelecionada();
+        return;
+    }
+
+    if (alvo.dataset.guardarCorrecao) {
+        const correcao = estado.correcao;
+        const jornada = estado.detalhe.jornadas.find((j) => j.id === alvo.dataset.guardarCorrecao);
+        if (!correcao || !correcao.pontos || !jornada) {
+            return;
+        }
+        // O que está desenhado pode estar atrasado em relação ao que foi
+        // escrito (ver redesenharCorrecaoEFocar): recalcula-se aqui.
+        const empatesVistos = correcao.grupos.map((grupo) => grupo.chave).join("|");
+        prepararCorrecao(jornada);
+        if (!correcao.valida) {
+            desenharJornadaSelecionada();
+            mostrarAlerta("Há uma pontuação vazia ou inválida: só números inteiros, de zero para cima.");
+            return;
+        }
+        if (!correcao.mudadas.length) {
+            desenharJornadaSelecionada();
+            mostrarAlerta("Ainda não mudaste nenhuma pontuação.", "aviso");
+            return;
+        }
+        if (correcao.grupos.map((grupo) => grupo.chave).join("|") !== empatesVistos) {
+            desenharJornadaSelecionada();
+            mostrarAlerta("Com estas pontuações ficam equipas empatadas: confirma a ordem delas e volta a guardar.", "aviso");
+            return;
+        }
+        const pontuacoes = correcao.mudadas.map((resultado) => ({
+            equipaId: resultado.equipaId,
+            pontuacao: Number(correcao.pontos.get(resultado.equipaId))
+        }));
+        const ordem = correcao.grupos.flatMap((grupo) => grupo.equipas.map((equipa) => equipa.id));
+        const nomes = correcao.mudadas.map((r) => r.equipa).join(", ");
+        if (!confirm(`Guardar a correção (${nomes})? Se a jornada já tiver sido cobrada, a diferença entra na dívida de cada equipa como acerto.`)) {
+            return;
+        }
+        executarNoBotao(alvo, async () => {
+            const resposta = await api(
+                `/api/ligas/${estado.ligaId}/jornadas/${alvo.dataset.guardarCorrecao}/corrigir`, {
+                    method: "POST",
+                    body: JSON.stringify({ pontuacoes, ordem })
+                });
+            estado.correcao = null;
+            await recarregar();
+            if (resposta.avisos.length) {
+                mostrarAlerta("Correção guardada, mas há uma cobrança de época que não foi recalculada: vê as correções da jornada.", "aviso");
+            } else if (resposta.acertos.length) {
+                mostrarAlerta(`Correção guardada, com ${plural(resposta.acertos.length, "acerto", "acertos")} de dinheiro: vê as correções da jornada.`, "sucesso");
+            } else {
+                mostrarAlerta("Correção guardada.", "sucesso");
+            }
         });
         return;
     }

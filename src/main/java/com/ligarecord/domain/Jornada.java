@@ -12,9 +12,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -85,6 +87,26 @@ public class Jornada extends EntidadeBase {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "liga_id", nullable = false)
     private Liga liga;
+
+    /**
+     * Quando foi corrigida pela última vez, ou nulo se nunca foi.
+     *
+     * <p>Não serve só para mostrar. Acrescentar uma correção à lista não muda
+     * nenhuma coluna da jornada, e por isso não lhe mexia na {@code versao}:
+     * duas correções em simultâneo (um duplo clique chega) passavam as duas, e
+     * lançavam os acertos de dinheiro a dobrar. Mudar esta coluna obriga a
+     * versão a subir, e a segunda esbarra nela com um 409.
+     */
+    @Column(name = "corrigida_em")
+    private Instant corrigidaEm;
+
+    /**
+     * O que já foi corrigido nesta jornada depois de fechada, da mais antiga
+     * para a mais recente. Só cresce: ver {@code JornadaService.corrigirJornada}.
+     */
+    @OneToMany(mappedBy = "jornada", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("feitaEm")
+    private List<CorrecaoJornada> correcoes = new ArrayList<>();
 
     protected Jornada() {
         // exigido pelo Hibernate
@@ -163,6 +185,25 @@ public class Jornada extends EntidadeBase {
 
     public void adicionarResultado(ResultadoJornada resultado) {
         this.resultadoJ.add(resultado);
+    }
+
+    public Instant getCorrigidaEm() {
+        return corrigidaEm;
+    }
+
+    public List<CorrecaoJornada> getCorrecoes() {
+        return correcoes;
+    }
+
+    /**
+     * Junta ao histórico desta jornada uma correção: o que mudou (para todos)
+     * e os acertos e avisos (só para o gestor, pode ser nulo).
+     */
+    public CorrecaoJornada registarCorrecao(String descricao, String detalheGestor) {
+        CorrecaoJornada correcao = new CorrecaoJornada(this, descricao, detalheGestor);
+        correcoes.add(correcao);
+        corrigidaEm = correcao.getFeitaEm();
+        return correcao;
     }
 
     @Override

@@ -116,6 +116,16 @@ public class Divida extends EntidadeBase {
         return registarBloco(TipoBloco.CLASSIFICACAO, valor, nome);
     }
 
+    /**
+     * Acrescenta o acerto de uma correção de jornada. Ao contrário dos outros
+     * blocos pode ser negativo: é um crédito da equipa, que fica pendente até
+     * o gestor o acertar com ela — tipicamente com o "Marcar tudo pago", que o
+     * desconta do resto.
+     */
+    public BlocoDivida registarAcerto(String nome, BigDecimal valor) {
+        return registarBloco(TipoBloco.ACERTO, valor, nome);
+    }
+
     private BlocoDivida registarBloco(TipoBloco tipo, BigDecimal valor) {
         return registarBloco(tipo, valor, null);
     }

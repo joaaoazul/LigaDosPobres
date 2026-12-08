@@ -299,9 +299,8 @@ Enquanto o empate não estiver resolvido:
 - não se abre a jornada seguinte,
 - **não é cobrado nada**.
 
-> **Atenção:** depois de uma jornada fechar, as pontuações não se alteram. Se
-> te enganaste numa pontuação, confirma antes de fechar. Não existe forma de
-> reabrir uma jornada.
+> **Enganaste-te numa pontuação depois de fechar?** Usa **Corrigir pontuações**
+> (secção 5.6). Funciona em qualquer jornada fechada, mesmo antiga ou já cobrada.
 
 ### 5.4 A coluna "Valor"
 
@@ -319,8 +318,40 @@ seguir a fechar — não uma forma geral de voltar atrás.
 Ao reabrir, a jornada volta a aceitar pontuações, e as posições são
 recalculadas quando voltares a fechá-la.
 
-Se a jornada já tiver dinheiro associado, ou não for a última, o botão nem
-aparece — não há forma de reabrir por baixo de jornadas mais recentes.
+Se a jornada não for a última, o botão nem aparece. Se já tiver dinheiro
+associado, a aplicação recusa. Em ambos os casos, usa a correção (5.6).
+
+### 5.6 Corrigir uma jornada fechada
+
+Para uma pontuação errada numa jornada já fechada, seja qual for, e mesmo que
+já tenha sido cobrada:
+
+1. Abre a jornada e carrega em **Corrigir pontuações**.
+2. Muda as pontuações erradas. Ao passar para o campo seguinte (ou com Enter),
+   a tabela mostra as posições novas e, por baixo de cada pontuação mudada, o
+   valor que lá estava ("era 33").
+3. Se as pontuações novas deixarem equipas empatadas, aparece o painel de
+   desempate: ordena-as como na secção 5.3.
+4. Carrega em **Guardar correção** e confirma.
+
+O que acontece ao dinheiro:
+
+- **Se a jornada já entrou num bloco cobrado**, os blocos antigos ficam como
+  estão (até podem já estar pagos). A diferença entre o que cada equipa pagou
+  por essa jornada e o que devia ter pago entra na dívida dela como um bloco
+  de **acerto**: positivo se passa a pagar mais, negativo se passa a pagar
+  menos. Um acerto negativo é um crédito da equipa e abate ao resto da dívida
+  (ver 7.2).
+- **Se a jornada está fechada mas o bloco dela ainda não fechou**, não há
+  acerto nenhum: quando o bloco fechar, já usa as posições corrigidas.
+- Equipas desistentes não levam acertos, tal como não são cobradas.
+- **As cobranças de época (Inverno, Verão) já feitas não são recalculadas.**
+  Saem da classificação geral, que a correção pode ter mudado. Se for o caso,
+  a aplicação avisa, e o acerto dessas faz-se à mão na aba Dívidas.
+
+Cada correção fica registada por baixo da jornada, em **Correções**: que
+pontuações mudaram e os acertos lançados. Os treinadores veem este registo
+também, por isso fica claro porque é que uma posição ou um valor mudaram.
 
 ---
 
@@ -449,10 +480,13 @@ não tinham sido cobradas entram no bloco seguinte.
 
 ### 7.2 Blocos
 
-Um **bloco** é uma conta fechada. Há dois tipos:
+Um **bloco** é uma conta fechada. Há estes tipos:
 
 - **Inscrição:** a entrada na liga, cobrada uma vez.
 - **Período:** o conjunto de jornadas definido em "jornadas por bloco".
+- **Cobrança de época:** o Inverno e o Verão, se a liga os tiver (ver acima).
+- **Acerto:** lançado sozinho quando corriges uma jornada já cobrada (5.6).
+  Leva o nome da jornada ("Acerto da jornada 5") e pode ser negativo.
 
 Quando fecham jornadas suficientes, a aplicação fecha o bloco sozinha e cobra a
 cada equipa **a soma do que ela deveu em cada uma dessas jornadas**. Uma equipa
@@ -463,6 +497,11 @@ lançares um valor à mão.
 
 Um bloco de 0,00 € aparece já como pago. Não há nada para receber, por isso a
 aplicação não te chateia com isso.
+
+Um **acerto negativo** é dinheiro que a liga deve à equipa. Fica pendente e
+desconta no total pendente dela. Se esse total ficar negativo, a equipa tem
+crédito. Quando acertares contas com ela, **Marcar tudo pago** liquida os
+blocos e o crédito de uma vez, e o pote fica com o valor certo.
 
 ### 7.3 Marcar pagamentos
 
@@ -554,7 +593,10 @@ Para não haver surpresas:
   regista sem um. Mas também ninguém verifica se o email que escreveste está
   certo, e só dás por isso quando precisares de recuperar a password.
 - **Não reabre jornadas antigas.** Só a última, e só antes de qualquer
-  dinheiro sair dela (secção 5.5). As anteriores são definitivas.
+  dinheiro sair dela (secção 5.5). Para as outras, corrige as pontuações
+  (secção 5.6).
+- **Não recalcula cobranças de época já feitas** quando corriges uma jornada.
+  Avisa, e o acerto faz-se à mão.
 - **Não desfaz uma liga terminada.**
 - **Não apaga equipas.** Quem sai marca-se como desistente, e o histórico fica.
 

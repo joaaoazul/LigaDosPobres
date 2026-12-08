@@ -10,5 +10,12 @@ public enum TipoBloco {
      * o "Inverno" e o "Verão" de algumas ligas. Leva o nome da cobrança, para
      * na lista de dívidas se ler "Inverno" e não "Bloco 12".
      */
-    CLASSIFICACAO
+    CLASSIFICACAO,
+    /**
+     * O acerto lançado ao corrigir uma jornada que já tinha sido cobrada: a
+     * diferença entre o que a equipa pagou por essa jornada e o que devia ter
+     * pago. É o único tipo que pode ser negativo — negativo é dinheiro que a
+     * liga deve à equipa, e abate ao que ela tiver por pagar.
+     */
+    ACERTO
 }

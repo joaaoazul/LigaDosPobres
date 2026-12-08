@@ -29,6 +29,16 @@ aqui só vês o estado.
 Se treinas equipas em ligas de gestores diferentes, vês todas juntas nestas
 duas páginas — não precisas de uma conta por liga.
 
+**Se o gestor corrigir uma jornada.** Às vezes uma pontuação é lançada errada e
+o gestor corrige-a depois de a jornada fechar. Quando isso acontece:
+
+- na jornada, em **As minhas ligas**, aparece um registo **Correções** com o
+  que mudou e quando;
+- em **As minhas dívidas**, pode aparecer um bloco **Acerto da jornada N**. É
+  a diferença entre o que a tua equipa pagou por essa jornada e o que devia ter
+  pago. Positivo, passas a dever mais; negativo, é um crédito a teu favor, que
+  desconta no que deves.
+
 ![Página As minhas ligas, com a classificação da liga onde treinas](screenshots/minhas-ligas.jpg)
 
 ![Página As minhas dívidas, com o resumo e o detalhe por equipa e por bloco](screenshots/minhas-dividas.jpg)

@@ -41,7 +41,9 @@ public record LigaDetalheDto(
                                 ? EquipaDto.deParaGestor(equipa, pendentesPorEquipa.get(equipa.getId()))
                                 : EquipaDto.de(equipa))
                         .toList(),
-                liga.getJornadas().stream().sorted(Jornada.ORDEM_CRONOLOGICA).map(JornadaDto::de).toList(),
+                liga.getJornadas().stream().sorted(Jornada.ORDEM_CRONOLOGICA)
+                        .map(jornada -> paraGestor ? JornadaDto.paraGestor(jornada) : JornadaDto.de(jornada))
+                        .toList(),
                 classificacao,
                 PoteDto.de(pote)
         );

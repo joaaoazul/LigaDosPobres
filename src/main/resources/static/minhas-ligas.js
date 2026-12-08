@@ -348,6 +348,26 @@ function desenharJornadaSelecionada() {
                 </thead>
                 <tbody>${linhas || `<tr><td colspan="3" class="ajuda">Sem equipas ativas.</td></tr>`}</tbody>
             </table>
+        </div>
+        ${desenharHistoricoCorrecoes(jornada)}`;
+}
+
+/* As correções que o gestor fez a esta jornada depois de fechada. O treinador
+   vê-as tal como o gestor: é o que explica uma posição ou um acerto que mudou
+   depois de ele já ter olhado para a tabela. */
+function desenharHistoricoCorrecoes(jornada) {
+    if (!jornada.correcoes || !jornada.correcoes.length) {
+        return "";
+    }
+    const linhas = jornada.correcoes.slice().reverse().map((correcao) => `
+        <li>
+            <small>${new Date(correcao.feitaEm).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}</small>
+            <p class="texto-correcao">${texto(correcao.descricao)}</p>
+        </li>`).join("");
+    return `
+        <div class="historico-correcoes">
+            <h4 class="titulo-seccao">Correções</h4>
+            <ol>${linhas}</ol>
         </div>`;
 }
 

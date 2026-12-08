@@ -20,6 +20,7 @@ python3 testes-e2e/dinheiro.py 3      # concorrência sobre dinheiro
 python3 testes-e2e/corrida.py 8080 10 # fecho simultâneo da mesma jornada
 python3 testes-e2e/varrimento.py 3    # segurança, validação, upload e administração
 python3 testes-e2e/recuperar.py       # recuperação de password
+python3 testes-e2e/correcao.py 3      # correção de jornadas fechadas
 ```
 
 Todos assumem a aplicação em `localhost:8081` (o `corrida.py` recebe a porta) e
@@ -44,3 +45,4 @@ O `recuperar.py` lê o link do log da aplicação (`/tmp/app.log`), que é onde 
 | `corrida.py` | só a corrida do fecho, muitas vezes, a contar quantas cobranças saíram a dobrar |
 | `varrimento.py` | CSRF, JSON mal formado, tipos trocados, limites de texto, unicode e HTML nos nomes, upload de logo (PNG, SVG, ficheiro grande), regra alterada a meio da época, precisão dos cêntimos, administração |
 | `recuperar.py` | pedido, link, redefinição, corte das sessões abertas, código de uso único |
+| `correcao.py` | corrigir uma jornada antiga e uma já cobrada, acertos na dívida e no pote, empates novos, pedidos mal formados, autorização (outro gestor, treinador, sem sessão, sem CSRF), o treinador a ver o histórico, seis correções em paralelo (só uma passa), liga terminada |
