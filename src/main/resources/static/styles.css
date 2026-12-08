@@ -2138,3 +2138,63 @@ td.numero .previa { display: block; font-size: 0.75rem; }
 @media (max-width: 420px) {
     .lista-medalhas { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* --------------------------------------------------------- frente a frente --- */
+
+.rival-escolha {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2) var(--e3);
+    margin: var(--e3) 0 var(--e4);
+}
+.rival-escolha select { flex: 1 1 160px; width: auto; }
+.rival-contra { color: var(--tinta-fraca); font-size: var(--t-min); }
+
+.rival-placar {
+    align-items: center;
+    display: grid;
+    gap: var(--e3);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.rival-lado { align-items: baseline; display: flex; gap: var(--e3); justify-content: space-between; min-width: 0; }
+.rival-lado.direita { justify-content: space-between; }
+.rival-lado strong { font-size: 40px; font-weight: 800; line-height: 1; }
+.rival-nome { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rival-meio { color: var(--tinta-fraca); font-size: var(--t-min); text-align: center; }
+.rival-legenda { margin: var(--e2) 0 var(--e3); }
+
+/* Os duelos: um bloco por jornada, da cor de quem a ganhou. A cor de cada
+   lado é a do nome no placar. */
+.lado-a { color: var(--sinal); }
+.lado-b { color: var(--frio); }
+
+.rival-duelos {
+    display: grid;
+    gap: 4px;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    list-style: none;
+    margin: 0 0 var(--e3);
+    padding: 0;
+}
+.rival-duelos li { display: flex; flex-direction: column; gap: 3px; text-align: center; }
+.duelo-bloco { background: var(--regua-forte); border-radius: 3px; display: block; height: 14px; }
+.ganhou-a .duelo-bloco { background: var(--sinal); }
+.ganhou-b .duelo-bloco { background: var(--frio); }
+.duelo-jornada { color: var(--tinta-fraca); font-family: "JetBrains Mono", monospace; font-size: 10.5px; }
+
+.rival-factos {
+    color: var(--tinta-media);
+    font-size: var(--t-min);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.rival-factos li { padding: 3px 0; }
+.rival-factos strong { color: var(--tinta); }
+
+@media (max-width: 520px) {
+    .rival-lado { flex-direction: column; gap: 2px; }
+    .rival-lado.direita { align-items: flex-end; flex-direction: column-reverse; }
+    .rival-lado strong { font-size: 32px; }
+}

@@ -242,6 +242,7 @@ function desenharDetalhe() {
     desenharATuaEquipa(detalhe);
     desenharPote(detalhe.pote);
     desenharClassificacao(detalhe.classificacao);
+    desenharRivalidade(detalhe);
     desenharEquipas(detalhe.equipas);
     desenharJornadas(detalhe.jornadas);
     desenharJornadaSelecionada();
@@ -333,6 +334,20 @@ document.addEventListener("click", (evento) => {
         }).finally(() => { pagar.disabled = false; });
     }
 });
+
+/* Frente a frente: à partida, a tua equipa contra a que está logo acima dela
+   (ou logo abaixo, se fores o 1.º). */
+function desenharRivalidade(detalhe) {
+    const linhas = detalhe.classificacao;
+    const minha = linhas.findIndex((linha) => (detalhe.minhasEquipas || []).includes(linha.equipaId));
+    const vizinha = minha > 0 ? linhas[minha - 1] : linhas[minha + 1];
+    Rivalidade.desenhar($("#painel-rivalidade"), {
+        equipas: linhas.map((linha) => ({ chave: linha.equipaId, nome: linha.equipa })),
+        url: (a, b) => `/api/minhas-ligas/${encodeURIComponent(detalhe.liga.id)}/rivalidade?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`,
+        a: minha >= 0 ? linhas[minha].equipaId : undefined,
+        b: minha >= 0 && vizinha ? vizinha.equipaId : undefined
+    });
+}
 
 function desenharClassificacao(classificacao) {
     if (!classificacao.length) {

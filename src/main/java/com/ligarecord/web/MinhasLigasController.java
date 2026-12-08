@@ -10,6 +10,7 @@ import com.ligarecord.security.GestorAutenticado;
 import com.ligarecord.service.ClassificacaoService;
 import com.ligarecord.service.DividaService;
 import com.ligarecord.service.MedalhasService;
+import com.ligarecord.service.RivalidadeService;
 import com.ligarecord.web.dto.ClassificacaoDto;
 import com.ligarecord.web.dto.LigaDetalheDto;
 import com.ligarecord.web.dto.LigaDto;
@@ -41,19 +42,22 @@ public class MinhasLigasController {
     private final ClassificacaoService classificacaoService;
     private final DividaService dividaService;
     private final MedalhasService medalhasService;
+    private final RivalidadeService rivalidadeService;
 
     public MinhasLigasController(TreinadorRepository treinadorRepository,
                                  EquipaRepository equipaRepository,
                                  GestorRepository gestorRepository,
                                  ClassificacaoService classificacaoService,
                                  DividaService dividaService,
-                                 MedalhasService medalhasService) {
+                                 MedalhasService medalhasService,
+                                 RivalidadeService rivalidadeService) {
         this.treinadorRepository = treinadorRepository;
         this.equipaRepository = equipaRepository;
         this.gestorRepository = gestorRepository;
         this.classificacaoService = classificacaoService;
         this.dividaService = dividaService;
         this.medalhasService = medalhasService;
+        this.rivalidadeService = rivalidadeService;
     }
 
     @GetMapping
@@ -116,6 +120,17 @@ public class MinhasLigasController {
                                                   @PathVariable UUID equipaId) {
         Liga liga = ligaTreinada(autenticado, ligaId);
         return medalhasService.daEquipa(liga, equipaDaLiga(liga, equipaId));
+    }
+
+    /** Frente a frente entre duas equipas da liga. Ver {@link RivalidadeService}. */
+    @GetMapping("/{ligaId}/rivalidade")
+    @Transactional(readOnly = true)
+    public RivalidadeService.FrenteAFrente rivalidade(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                                      @PathVariable UUID ligaId,
+                                                      @org.springframework.web.bind.annotation.RequestParam UUID a,
+                                                      @org.springframework.web.bind.annotation.RequestParam UUID b) {
+        Liga liga = ligaTreinada(autenticado, ligaId);
+        return rivalidadeService.frenteAFrente(liga, equipaDaLiga(liga, a), equipaDaLiga(liga, b));
     }
 
     /** Uma liga onde esta conta treina alguma equipa; 404 nas outras. */

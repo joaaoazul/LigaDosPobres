@@ -527,6 +527,17 @@ o nome da liga.
 O link continua a funcionar depois de terminares a liga, com a classificação
 final. Os motores de busca não o indexam.
 
+### Frente a frente
+
+Por baixo da classificação (na tua página, na dos treinadores e no link
+público) escolhes duas equipas e vês o confronto direto: em cada jornada em
+que jogaram as duas, ganha quem fez mais pontos. Aparece o resultado
+(vitórias de cada uma e empates), um bloco por jornada da cor de quem a
+ganhou, os pontos somados, a maior vitória de cada lado e quem ganhou os
+últimos duelos seguidos. Na página dos treinadores começa na tua equipa contra
+a que está logo acima. Só contam as jornadas fechadas que contam para a
+tabela, e nada disto mexe na classificação nem no dinheiro.
+
 ### 6.3 Exportar a classificação como imagem
 
 **Exportar imagem**, por cima da classificação, descarrega um PNG da

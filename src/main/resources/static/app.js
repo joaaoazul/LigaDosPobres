@@ -458,6 +458,10 @@ function desenharDetalhe() {
     desenharPote(detalhe.pote);
     desenharParaTratar(detalhe);
     desenharClassificacao(detalhe.classificacao);
+    Rivalidade.desenhar($("#painel-rivalidade"), {
+        equipas: detalhe.classificacao.map((linha) => ({ chave: linha.equipaId, nome: linha.equipa })),
+        url: (a, b) => `/api/ligas/${encodeURIComponent(liga.id)}/rivalidade?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`
+    });
     desenharLinkPublico(detalhe);
     desenharEquipas(detalhe.equipas, desativada);
     desenharJornadas(detalhe.jornadas);

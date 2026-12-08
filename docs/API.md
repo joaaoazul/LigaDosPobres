@@ -278,6 +278,21 @@ como estava. `404` se a equipa não for da liga.
 O mesmo em `GET /api/minhas-ligas/{ligaId}/equipas/{equipaId}/epoca`, para quem
 treina na liga: de qualquer equipa dela, porque são só pontos e lugares.
 
+### `GET /api/ligas/{ligaId}/rivalidade?a={equipaId}&b={equipaId}`
+Frente a frente entre duas equipas da liga: em cada jornada fechada que conta
+para a tabela e em que jogaram as duas, ganha o duelo quem fez mais pontos.
+```json
+{ "equipaA": "Bairro FC", "equipaB": "Real Sofá", "jornadas": 5,
+  "vitoriasA": 5, "vitoriasB": 0, "empates": 0, "pontosA": 30, "pontosB": 25,
+  "maiorVitoriaA": { "jornada": "T1", "diferenca": 1 }, "maiorVitoriaB": null,
+  "serie": { "quem": "A", "jornadas": 5 },
+  "duelos": [{ "jornada": "T1", "pontosA": 6, "pontosB": 5, "vencedor": "A" }] }
+```
+`vencedor` é `A`, `B` ou `E` (empate); `serie` é nula sem duelos ou se o último
+foi empate. `400` com a mesma equipa dos dois lados ou sem uma delas, `404` se
+uma não for da liga. Nada se guarda. O mesmo em
+`GET /api/minhas-ligas/{ligaId}/rivalidade` para quem treina na liga.
+
 ### `GET /api/ligas/{ligaId}/equipas/{equipaId}/medalhas`
 As nove medalhas da equipa nesta época, conquistadas ou não:
 ```json
@@ -338,6 +353,9 @@ a partilhar é `/l/{codigo}`. `DELETE` desliga-o (`204`). O código atual vem em
   mesmos do gestor (a barra do jantar e a seta); aqui tudo vem só de jornadas
   fechadas.
 - `GET /api/publico/ligas/{codigo}/logo`.
+- `GET /api/publico/ligas/{codigo}/rivalidade?a={nome}&b={nome}`: o frente a
+  frente, com as equipas pelo nome (sem distinguir maiúsculas), porque a página
+  pública não mostra identificadores.
 
 Só a classificação das jornadas fechadas e os seus resultados: nada de
 treinadores, emails, dinheiro, ids ou da jornada aberta. Um código que não

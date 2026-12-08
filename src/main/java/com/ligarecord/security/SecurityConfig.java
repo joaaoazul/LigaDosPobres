@@ -107,8 +107,9 @@ public class SecurityConfig {
                     // protege é o código, como no convite. A página e o
                     // script dela também, porque quem o abre não tem conta.
                     .requestMatchers(HttpMethod.GET, "/l/*", "/api/publico/ligas/*",
-                                     "/api/publico/ligas/*/logo", "/publica.js",
-                                     "/classificacao.js", "/exportar-png.js").permitAll()
+                                     "/api/publico/ligas/*/logo", "/api/publico/ligas/*/rivalidade",
+                                     "/publica.js", "/classificacao.js", "/exportar-png.js",
+                                     "/rivalidade.js").permitAll()
                     // A administração é a única zona com autorização por papel;
                     // todo o resto é isolado por dono, não por perfil — com uma
                     // excepção: criar uma liga exige a permissão explícita

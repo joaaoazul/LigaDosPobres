@@ -47,13 +47,16 @@ public class PublicoController {
     private final LinkPublicoService linkPublico;
     private final ClassificacaoService classificacaoService;
     private final LigaLogoRepository ligaLogoRepository;
+    private final com.ligarecord.service.RivalidadeService rivalidadeService;
     private final String modelo;
 
     public PublicoController(LinkPublicoService linkPublico, ClassificacaoService classificacaoService,
-                             LigaLogoRepository ligaLogoRepository) {
+                             LigaLogoRepository ligaLogoRepository,
+                             com.ligarecord.service.RivalidadeService rivalidadeService) {
         this.linkPublico = linkPublico;
         this.classificacaoService = classificacaoService;
         this.ligaLogoRepository = ligaLogoRepository;
+        this.rivalidadeService = rivalidadeService;
         this.modelo = lerModelo();
     }
 
@@ -84,6 +87,33 @@ public class PublicoController {
                 .header("X-Robots-Tag", "noindex, nofollow")
                 .body(LigaPublicaDto.de(liga, classificacaoService.calcularClassificacaoFechada(liga),
                         classificacaoService.movimentoDaUltimaJornada(liga)));
+    }
+
+    /**
+     * Frente a frente entre duas equipas, pelo nome: a página pública não
+     * mostra os identificadores, e o nome é único dentro da liga.
+     */
+    @GetMapping("/api/publico/ligas/{codigo}/rivalidade")
+    @Transactional(readOnly = true)
+    public ResponseEntity<com.ligarecord.service.RivalidadeService.FrenteAFrente> rivalidade(
+            @PathVariable String codigo,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String a,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String b) {
+        Liga liga = encontrar(codigo);
+        return ResponseEntity.ok()
+                .cacheControl(SEM_CACHE)
+                .header("X-Robots-Tag", "noindex, nofollow")
+                .body(rivalidadeService.frenteAFrente(liga, porNome(liga, a), porNome(liga, b)));
+    }
+
+    private static com.ligarecord.domain.Equipa porNome(Liga liga, String nome) {
+        if (nome == null) {
+            return null;
+        }
+        return liga.getEquipas().stream()
+                .filter(e -> e.getNome().equalsIgnoreCase(nome.trim()))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Equipa não encontrada."));
     }
 
     @GetMapping("/api/publico/ligas/{codigo}/logo")
