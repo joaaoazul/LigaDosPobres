@@ -156,7 +156,7 @@ function escolherLigaInicial() {
     }
     const guardada = ligaLembrada();
     const lembrada = estado.ligas.find((liga) => liga.id === guardada);
-    estado.ligaId = (lembrada || estado.ligas[0]).id;
+    estado.ligaId = (lembrada || estado.ligas.find((liga) => !liga.ligaSeguinteId) || estado.ligas[0]).id;
 }
 
 async function carregarLigas() {
@@ -195,15 +195,28 @@ function desenharLigas() {
         return;
     }
 
-    lista.innerHTML = estado.ligas.map((liga) => `
+    // As épocas que já continuaram noutra ficam recolhidas por baixo, como na
+    // página do gestor: continuam lá para ver a classificação final.
+    const atuais = estado.ligas.filter((liga) => !liga.ligaSeguinteId);
+    const arquivadas = estado.ligas.filter((liga) => liga.ligaSeguinteId);
+    const gaveta = $("#epocas-arquivadas");
+    gaveta.classList.toggle("oculto", !arquivadas.length);
+    $("#lista-arquivadas").innerHTML = arquivadas.map(cartaoLiga).join("");
+    if (arquivadas.some((liga) => liga.id === estado.ligaId)) {
+        gaveta.open = true;
+    }
+    lista.innerHTML = atuais.length ? atuais.map(cartaoLiga).join("") : `<li class="ajuda">Nenhuma época a decorrer.</li>`;
+}
+
+function cartaoLiga(liga) {
+    return `
         <li>
             <button class="cartao-liga ${liga.id === estado.ligaId ? "selecionado" : ""}" data-liga="${liga.id}">
                 <strong>${texto(liga.nome)}</strong>
                 <small>${liga.totalEquipas}/${liga.maxEquipas} equipas &middot; ${plural(liga.totalJornadas, "jornada", "jornadas")}</small>
                 ${badgeEstado(liga.estado)}
             </button>
-        </li>
-    `).join("");
+        </li>`;
 }
 
 function desenharDetalhe() {

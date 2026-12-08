@@ -2007,3 +2007,79 @@ td.numero .previa { display: block; font-size: 0.75rem; }
     padding: var(--e2) var(--pad-x);
     text-align: center;
 }
+
+/* ------------------------------------------------------------ épocas --- */
+
+.acoes-liga {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+}
+
+/* As épocas que já continuaram: recolhidas por baixo da lista, para não
+   competirem com as ligas de agora. */
+.epocas-arquivadas {
+    margin-top: var(--e4);
+}
+
+.epocas-arquivadas summary {
+    color: var(--tinta-media);
+    cursor: pointer;
+    font-size: var(--t-min);
+    padding: var(--e2) 0;
+}
+
+.epocas-arquivadas .lista-ligas { margin-top: var(--e2); }
+
+.aviso-epoca {
+    margin: 0 0 var(--e4);
+}
+
+.aviso-epoca .botao-texto {
+    color: inherit;
+    font-size: inherit;
+    text-decoration: underline;
+}
+
+.painel-nova-epoca .equipas-que-continuam {
+    display: grid;
+    gap: var(--e1) var(--e4);
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    margin: var(--e2) 0 var(--e4);
+}
+
+/* O histórico: uma linha por época, a mais recente em cima. */
+.lista-epocas {
+    list-style: none;
+    margin: var(--e3) 0 0;
+    padding: 0;
+}
+
+.lista-epocas li {
+    align-items: center;
+    border-top: 1px solid var(--regua);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2) var(--e4);
+    justify-content: space-between;
+    padding: var(--e3) 0;
+}
+
+.lista-epocas li:first-child { border-top: 0; }
+
+.lista-epocas .epoca-nome {
+    font-weight: 600;
+}
+
+.lista-epocas .epoca-numero {
+    color: var(--tinta-fraca);
+    font-size: var(--t-micro);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.lista-epocas .epoca-resumo {
+    color: var(--tinta-media);
+    font-size: var(--t-min);
+    margin-top: var(--e1);
+}

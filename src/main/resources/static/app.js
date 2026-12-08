@@ -331,7 +331,8 @@ function escolherLigaInicial() {
     }
     const guardada = ligaLembrada();
     const lembrada = estado.ligas.find((liga) => liga.id === guardada);
-    estado.ligaId = (lembrada || estado.ligas[0]).id;
+    // Sem lembrança, a primeira de agora: uma época arquivada só se abre de propósito.
+    estado.ligaId = (lembrada || estado.ligas.find((liga) => !liga.ligaSeguinteId) || estado.ligas[0]).id;
 }
 
 async function carregarLigas() {
@@ -345,6 +346,11 @@ async function carregarDetalhe() {
         return;
     }
     estado.detalhe = await api(`/api/ligas/${estado.ligaId}`);
+    // O histórico só existe quando a liga tem mais do que uma época.
+    const ligaAberta = estado.detalhe.liga;
+    estado.epocas = ligaAberta.ligaAnteriorId || ligaAberta.ligaSeguinteId
+        ? await api(`/api/ligas/${estado.ligaId}/epocas`).catch(() => [])
+        : [];
 
     const jornadas = estado.detalhe.jornadas;
     if (!jornadas.some((j) => j.id === estado.jornadaId)) {
@@ -387,20 +393,33 @@ async function recarregar() {
 function desenharLigas() {
     const lista = $("#lista-ligas");
 
-    if (!estado.ligas.length) {
+    // As épocas que já continuaram noutra vão para baixo, recolhidas: a lista
+    // de cima é a das ligas de agora.
+    const atuais = estado.ligas.filter((liga) => !liga.ligaSeguinteId);
+    const arquivadas = estado.ligas.filter((liga) => liga.ligaSeguinteId);
+    const gaveta = $("#epocas-arquivadas");
+    gaveta.classList.toggle("oculto", !arquivadas.length);
+    $("#lista-arquivadas").innerHTML = arquivadas.map(cartaoLiga).join("");
+    if (arquivadas.some((liga) => liga.id === estado.ligaId)) {
+        gaveta.open = true;
+    }
+
+    if (!atuais.length) {
         lista.innerHTML = `<li class="ajuda">Ainda não existem ligas.</li>`;
         return;
     }
+    lista.innerHTML = atuais.map(cartaoLiga).join("");
+}
 
-    lista.innerHTML = estado.ligas.map((liga) => `
+function cartaoLiga(liga) {
+    return `
         <li>
             <button class="cartao-liga ${liga.id === estado.ligaId ? "selecionado" : ""}" data-liga="${liga.id}">
                 <strong>${texto(liga.nome)}</strong>
                 <small>${liga.totalEquipas}/${liga.maxEquipas} equipas &middot; ${plural(liga.totalJornadas, "jornada", "jornadas")}</small>
                 ${badgeEstado(liga.estado)}
             </button>
-        </li>
-    `).join("");
+        </li>`;
 }
 
 function desenharDetalhe() {
@@ -427,6 +446,13 @@ function desenharDetalhe() {
     ].join("");
 
     $("#btn-terminar").disabled = desativada;
+    $("#btn-nova-epoca").classList.toggle("oculto", Boolean(liga.ligaSeguinteId));
+    $("#btn-terminar").classList.toggle("oculto", Boolean(liga.ligaSeguinteId));
+    if (estado.novaEpocaDe !== liga.id) {
+        $("#painel-nova-epoca").classList.add("oculto");
+    }
+    desenharAvisoEpoca(liga);
+    desenharEpocas();
     $("#btn-abrir-jornada").disabled = desativada;
 
     desenharPote(detalhe.pote);
@@ -552,6 +578,152 @@ function desenharLogo(liga, desativada) {
     }
 }
 
+/* ------------------------------------------------------------ épocas --- */
+
+/* Numa época que já continuou noutra: qual é a de agora, e que aqui ainda se
+   marcam pagamentos (as dívidas ficam na época em que nasceram). */
+function desenharAvisoEpoca(liga) {
+    const aviso = $("#aviso-epoca");
+    if (!liga.ligaSeguinteId) {
+        aviso.classList.add("oculto");
+        return;
+    }
+    const seguinte = estado.ligas.find((outra) => outra.id === liga.ligaSeguinteId);
+    aviso.innerHTML = `Esta época já terminou e continua em
+        <button type="button" class="botao-texto" data-liga="${liga.ligaSeguinteId}">${texto(seguinte ? seguinte.nome : "na época seguinte")}</button>.
+        As dívidas desta época ficam aqui: é aqui que marcas o que for sendo pago.`;
+    aviso.classList.remove("oculto");
+}
+
+function periodoDaEpoca(epoca) {
+    const mes = (instante) => new Date(instante).toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
+    if (epoca.criadaEm && epoca.terminadaEm) {
+        return `${mes(epoca.criadaEm)} a ${mes(epoca.terminadaEm)}`;
+    }
+    if (epoca.terminadaEm) {
+        return `até ${mes(epoca.terminadaEm)}`;
+    }
+    return epoca.criadaEm ? `desde ${mes(epoca.criadaEm)}` : "";
+}
+
+/* O histórico: uma linha por época, a mais recente em cima, com quem ganhou,
+   quem ficou em último e o que ainda está por receber. */
+function desenharEpocas() {
+    const painel = $("#painel-epocas");
+    const epocas = estado.epocas || [];
+    if (epocas.length < 2) {
+        painel.classList.add("oculto");
+        painel.innerHTML = "";
+        return;
+    }
+    painel.innerHTML = `
+        <h3 class="titulo-seccao">Épocas</h3>
+        <ul class="lista-epocas">${epocas.map((epoca) => {
+            const partes = [periodoDaEpoca(epoca), plural(epoca.jornadas, "jornada", "jornadas")];
+            if (epoca.primeiro) {
+                partes.push(`1.º ${texto(epoca.primeiro)}`);
+            }
+            if (epoca.ultimo) {
+                partes.push(`último ${texto(epoca.ultimo)}`);
+            }
+            if (Number(epoca.porReceber) > 0) {
+                partes.push(`por receber ${formatoMoeda(epoca.porReceber)}`);
+            }
+            const acao = epoca.ligaId === estado.ligaId
+                ? `<span class="badge">Aberta</span>`
+                : `<button class="botao pequeno" type="button" data-liga="${epoca.ligaId}">Abrir</button>`;
+            return `
+                <li>
+                    <div>
+                        <div class="epoca-numero">Época ${epoca.numero}${epoca.estado === "ATIVA" ? " &middot; a decorrer" : ""}</div>
+                        <div class="epoca-nome">${texto(epoca.nome)}</div>
+                        <div class="epoca-resumo">${partes.filter(Boolean).join(" &middot; ")}</div>
+                    </div>
+                    ${acao}
+                </li>`;
+        }).join("")}</ul>`;
+    painel.classList.remove("oculto");
+}
+
+function abrirNovaEpoca() {
+    const detalhe = estado.detalhe;
+    const liga = detalhe.liga;
+    const ativas = detalhe.equipas.filter((equipa) => equipa.estado === "ATIVA");
+    const inscricao = estado.regraDivida ? Number(estado.regraDivida.valorInscricao) : 0;
+    const painel = $("#painel-nova-epoca");
+    estado.novaEpocaDe = liga.id;
+    painel.innerHTML = `
+        <h3 class="titulo-seccao">Começar a época seguinte</h3>
+        <p class="ajuda">${liga.estado === "ATIVA" ? "Esta liga termina e fica guardada tal como está" : "Esta liga fica guardada tal como está"}:
+            classificação, jornadas e dívidas por receber. A época nova começa sem jornadas, com as equipas
+            que escolheres, os mesmos treinadores, a regra de dívida, os dados de pagamento, o logo e o link
+            público.</p>
+        <div class="formulario">
+            <div>
+                <label for="nova-epoca-nome">Nome da época nova</label>
+                <input id="nova-epoca-nome" type="text" maxlength="120" required value="${texto(liga.nome)}">
+            </div>
+        </div>
+        <p class="ajuda">Equipas que continuam${ativas.length ? "" : ": não há nenhuma ativa"}</p>
+        <div class="equipas-que-continuam">${ativas.map((equipa) => `
+            <label class="opcao"><input type="checkbox" name="continua" value="${equipa.id}" checked> ${texto(equipa.nome)}</label>`).join("")}
+        </div>
+        ${inscricao > 0 ? `
+        <label class="opcao"><input id="nova-epoca-inscricao" type="checkbox" checked>
+            Cobrar outra vez a inscrição (${formatoMoeda(inscricao)} a cada equipa)</label>` : ""}
+        <div class="barra-acoes">
+            <button type="submit" class="botao primario">Começar a época</button>
+            <button type="button" class="botao" data-cancelar-epoca>Cancelar</button>
+        </div>`;
+    painel.classList.remove("oculto");
+    $("#nova-epoca-nome").focus();
+}
+
+$("#btn-nova-epoca").addEventListener("click", abrirNovaEpoca);
+
+$("#painel-nova-epoca").addEventListener("click", (evento) => {
+    if (evento.target.closest("[data-cancelar-epoca]")) {
+        estado.novaEpocaDe = null;
+        $("#painel-nova-epoca").classList.add("oculto");
+    }
+});
+
+$("#painel-nova-epoca").addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const painel = $("#painel-nova-epoca");
+    const equipas = [...painel.querySelectorAll('input[name="continua"]:checked')].map((caixa) => caixa.value);
+    if (!equipas.length) {
+        mostrarErro("Escolhe pelo menos uma equipa para a época nova.");
+        return;
+    }
+    const nome = $("#nova-epoca-nome").value.trim();
+    const inscricao = $("#nova-epoca-inscricao");
+    const termina = estado.detalhe.liga.estado === "ATIVA" ? " Esta liga termina, e não há forma de voltar atrás." : "";
+    if (!confirm(`Começar "${nome}" com ${plural(equipas.length, "equipa", "equipas")}?${termina}`)) {
+        return;
+    }
+    const botao = painel.querySelector('button[type="submit"]');
+    botao.disabled = true;
+    executar(async () => {
+        try {
+            const nova = await api(`/api/ligas/${estado.ligaId}/nova-epoca`, {
+                method: "POST",
+                body: JSON.stringify({ nome, equipas, cobrarInscricao: inscricao ? inscricao.checked : false })
+            });
+            estado.novaEpocaDe = null;
+            estado.ligaId = nova.id;
+            lembrarLiga(nova.id);
+            estado.jornadaId = null;
+            estado.equipaDividaId = null;
+            estado.correcao = null;
+            await recarregar();
+            mostrarAlerta("Época nova começada. A anterior ficou em \"Épocas anteriores\", com as dívidas dela.", "sucesso");
+        } finally {
+            botao.disabled = false;
+        }
+    });
+});
+
 /* O link público da classificação: desligado, ou o endereço pronto a copiar
    com "Gerar novo" (o antigo deixa de servir) e "Desligar". Funciona também
    numa liga terminada: a classificação final é a que mais se partilha. */
@@ -668,9 +840,12 @@ function prepararDesempateGeral(classificacao) {
         return estado.desempateGeral;
     }
 
+    // Antes da primeira jornada fechada estão todas a 0 pontos: isso não é um
+    // empate a decidir, é uma liga (ou uma época) que ainda não começou.
+    const jaHaPontos = estado.detalhe && estado.detalhe.jornadas.some((jornada) => jornada.estado === "FECHADA");
     const porPontos = new Map();
     classificacao
-        .filter((linha) => linha.estado === "ATIVA")
+        .filter((linha) => jaHaPontos && linha.estado === "ATIVA")
         .forEach((linha) => {
             if (!porPontos.has(linha.pontos)) {
                 porPontos.set(linha.pontos, []);

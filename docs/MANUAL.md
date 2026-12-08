@@ -193,6 +193,33 @@ alterado. A liga continua visível, com tudo o que lá está.
 
 Não há forma de voltar atrás.
 
+### 3.4 Começar uma época nova
+
+No fim da época, em vez de criares uma liga do zero, carrega em **Nova época**
+(ao lado de **Terminar liga**). Escolhes:
+
+- o **nome** da época nova (vem preenchido com o da atual);
+- as **equipas que continuam** (vêm todas as ativas marcadas; as desistentes
+  não continuam);
+- se a **inscrição** é cobrada outra vez a cada equipa, quando a regra tem
+  inscrição.
+
+Ao confirmares, a liga atual termina e fica guardada tal como está:
+classificação, jornadas e dívidas por receber. A época nova começa sem
+jornadas, com as mesmas equipas e os mesmos treinadores (quem tinha conta
+continua a ver a equipa sem novo convite), a regra de dívida e as cobranças de
+época (por fazer outra vez), os dados de pagamento, o logo e o **link
+público**: quem o tem passa a ver a época nova.
+
+As épocas antigas ficam na lista da esquerda, recolhidas em **Épocas
+anteriores**. As dívidas ficam na época em que nasceram: para marcar um
+pagamento antigo, abre essa época e marca-o lá, como sempre. No separador
+**Classificação** de qualquer época aparece a caixa **Épocas**, com todas elas,
+quem ganhou, quem ficou em último e o que ainda falta receber.
+
+Os treinadores também veem as épocas antigas, recolhidas, na lista das ligas
+deles.
+
 ---
 
 ## 4. Equipas

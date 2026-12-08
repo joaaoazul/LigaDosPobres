@@ -51,6 +51,7 @@ public class LigaService {
                 EstadoLiga.ATIVA,
                 gestor
         );
+        liga.setCriadaEm(java.time.Instant.now());
 
         ligaRepository.guardarLiga(liga);
 
@@ -178,6 +179,7 @@ public class LigaService {
         }
 
         liga.setEstado(EstadoLiga.DESATIVADA);
+        liga.setTerminadaEm(java.time.Instant.now());
         ligaRepository.guardarLiga(liga);
         return liga;
     }

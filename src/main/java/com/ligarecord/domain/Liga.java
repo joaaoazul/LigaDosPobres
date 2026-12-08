@@ -112,6 +112,21 @@ public class Liga extends EntidadeBase {
     @Column(name = "pagamento_nota", length = 500)
     private String pagamentoNota;
 
+    /** A época de que esta liga é a continuação, se for. Ver {@link com.ligarecord.service.EpocaService}. */
+    @Column(name = "liga_anterior_id", unique = true)
+    private UUID ligaAnteriorId;
+
+    /** A época que continuou esta, se já houver. Uma liga com seguinte está arquivada. */
+    @Column(name = "liga_seguinte_id", unique = true)
+    private UUID ligaSeguinteId;
+
+    /** Nula nas ligas criadas antes das épocas (V29). */
+    @Column(name = "criada_em")
+    private java.time.Instant criadaEm;
+
+    @Column(name = "terminada_em")
+    private java.time.Instant terminadaEm;
+
     /** O último "Lembrar quem deve" desta liga, para o travão de um por dia. */
     @Column(name = "ultimo_lembrete_em")
     private java.time.Instant ultimoLembreteEm;
@@ -128,6 +143,38 @@ public class Liga extends EntidadeBase {
         this.maxEquipas = maxEquipas;
         this.estado = estado;
         this.gestor = gestor;
+    }
+
+    public UUID getLigaAnteriorId() {
+        return ligaAnteriorId;
+    }
+
+    public void setLigaAnteriorId(UUID ligaAnteriorId) {
+        this.ligaAnteriorId = ligaAnteriorId;
+    }
+
+    public UUID getLigaSeguinteId() {
+        return ligaSeguinteId;
+    }
+
+    public void setLigaSeguinteId(UUID ligaSeguinteId) {
+        this.ligaSeguinteId = ligaSeguinteId;
+    }
+
+    public java.time.Instant getCriadaEm() {
+        return criadaEm;
+    }
+
+    public void setCriadaEm(java.time.Instant criadaEm) {
+        this.criadaEm = criadaEm;
+    }
+
+    public java.time.Instant getTerminadaEm() {
+        return terminadaEm;
+    }
+
+    public void setTerminadaEm(java.time.Instant terminadaEm) {
+        this.terminadaEm = terminadaEm;
     }
 
     public String getPagamentoIban() {

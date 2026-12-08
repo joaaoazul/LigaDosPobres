@@ -19,7 +19,11 @@ public record LigaDto(
         boolean avisosEmail,
         int zonaJantar,
         java.time.Instant ultimoLembreteEm,
-        PagamentoDto pagamento) {
+        PagamentoDto pagamento,
+        UUID ligaAnteriorId,
+        UUID ligaSeguinteId,
+        java.time.Instant criadaEm,
+        java.time.Instant terminadaEm) {
 
     public static LigaDto de(Liga liga) {
         int ativas = 0;
@@ -41,7 +45,11 @@ public record LigaDto(
                 liga.isAvisosEmail(),
                 liga.getZonaJantar(),
                 liga.getUltimoLembreteEm(),
-                PagamentoDto.de(liga)
+                PagamentoDto.de(liga),
+                liga.getLigaAnteriorId(),
+                liga.getLigaSeguinteId(),
+                liga.getCriadaEm(),
+                liga.getTerminadaEm()
         );
     }
 }

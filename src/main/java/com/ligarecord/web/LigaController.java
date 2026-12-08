@@ -16,6 +16,7 @@ import com.ligarecord.service.ClassificacaoService;
 import com.ligarecord.service.ConviteTreinadorService;
 import com.ligarecord.service.DividaService;
 import com.ligarecord.service.TreinadorService;
+import com.ligarecord.service.EpocaService;
 import com.ligarecord.service.LigaService;
 import com.ligarecord.web.dto.AdicionarEquipaRequest;
 import com.ligarecord.web.dto.AlterarEquipaRequest;
@@ -77,6 +78,7 @@ public class LigaController {
     private final GestorRepository gestorRepository;
     private final TreinadorService treinadorService;
     private final ConviteTreinadorService conviteTreinadorService;
+    private final EpocaService epocaService;
 
     public LigaController(LigaService ligaService,
                           ClassificacaoService classificacaoService,
@@ -86,7 +88,8 @@ public class LigaController {
                           EquipaRepository equipaRepository,
                           GestorRepository gestorRepository,
                           TreinadorService treinadorService,
-                          ConviteTreinadorService conviteTreinadorService) {
+                          ConviteTreinadorService conviteTreinadorService,
+                          EpocaService epocaService) {
         this.ligaService = ligaService;
         this.classificacaoService = classificacaoService;
         this.dividaService = dividaService;
@@ -96,6 +99,7 @@ public class LigaController {
         this.gestorRepository = gestorRepository;
         this.treinadorService = treinadorService;
         this.conviteTreinadorService = conviteTreinadorService;
+        this.epocaService = epocaService;
     }
 
     @GetMapping
@@ -190,6 +194,33 @@ public class LigaController {
             ligaRepository.guardarLiga(liga);
         }
         return LigaDto.de(liga);
+    }
+
+    /** O que o gestor escolhe ao começar a época seguinte. */
+    public record NovaEpocaRequest(String nome, List<UUID> equipas, Boolean cobrarInscricao) {
+    }
+
+    /**
+     * Termina esta época e começa a seguinte, com as equipas escolhidas. Ver
+     * {@link EpocaService}. Cria uma liga, por isso pede a mesma autorização
+     * que criar uma (SecurityConfig).
+     */
+    @PostMapping("/{ligaId}/nova-epoca")
+    @Transactional
+    public ResponseEntity<LigaDto> novaEpoca(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                             @PathVariable UUID ligaId,
+                                             @RequestBody NovaEpocaRequest pedido) {
+        Liga nova = epocaService.novaEpoca(liga(autenticado, ligaId), pedido.nome(), pedido.equipas(),
+                !Boolean.FALSE.equals(pedido.cobrarInscricao()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(LigaDto.de(nova));
+    }
+
+    /** Todas as épocas desta liga, da mais recente para a primeira. */
+    @GetMapping("/{ligaId}/epocas")
+    @Transactional(readOnly = true)
+    public List<EpocaService.Epoca> epocas(@AuthenticationPrincipal GestorAutenticado autenticado,
+                                           @PathVariable UUID ligaId) {
+        return epocaService.epocas(liga(autenticado, ligaId));
     }
 
     @PostMapping("/{ligaId}/terminar")

@@ -247,6 +247,25 @@ duas vezes.
 
 ---
 
+### Épocas
+
+Uma época é uma liga normal. `EpocaService.novaEpoca` cria a seguinte e liga as
+duas (`liga_anterior_id` e `liga_seguinte_id`, ambas únicas, V29); a anterior
+fica terminada. Nada do que calcula classificações e dívidas sabe que épocas
+existem, e é de propósito: uma época antiga é só uma liga terminada, onde os
+pagamentos continuam a marcar-se.
+
+- As equipas e os treinadores são **cópias** (ids novos), com a mesma conta. Uma
+  equipa partilhada entre épocas fazia as dívidas e as jornadas de uma
+  aparecerem na outra.
+- A inscrição é cobrada ao inscrever, se já houver regra. Por isso a regra é
+  copiada antes das equipas quando se cobra, e depois quando não se cobra.
+- O código do link público passa para a nova. Tira-se da antiga e grava-se
+  (`LigaRepository.gravarJa`) antes de o dar à nova: o Hibernate faz as
+  inserções antes das atualizações, e a unicidade do código rebentava.
+- A corrida de dois pedidos é travada pela unicidade de `liga_anterior_id`: o
+  segundo leva `409` pelo `GlobalExceptionHandler`.
+
 ## 3. Os dois fluxos que mexem em dinheiro
 
 ### 3.1 Fecho de bloco

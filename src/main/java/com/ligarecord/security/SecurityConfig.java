@@ -116,6 +116,8 @@ public class SecurityConfig {
                     // equipa não ficar, de brinde, a poder criar as suas próprias.
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.POST, "/api/ligas").hasAuthority("PODE_CRIAR_LIGAS")
+                    // Uma época nova é uma liga nova: a mesma autorização.
+                    .requestMatchers(HttpMethod.POST, "/api/ligas/*/nova-epoca").hasAuthority("PODE_CRIAR_LIGAS")
                     .anyRequest().authenticated())
             .addFilterAfter(contaAtivaFilter,
                     org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)

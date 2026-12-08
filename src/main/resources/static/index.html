@@ -64,6 +64,12 @@
 
         <h2 class="titulo-lista">As minhas ligas</h2>
         <ul id="lista-ligas" class="lista-ligas"></ul>
+        <!-- As épocas que já continuaram noutra: fora do caminho, mas à mão
+             para marcar o que ainda se paga. Desenhado por desenharLigas(). -->
+        <details id="epocas-arquivadas" class="epocas-arquivadas oculto">
+            <summary>Épocas anteriores</summary>
+            <ul id="lista-arquivadas" class="lista-ligas"></ul>
+        </details>
     </aside>
 
     <section class="painel-principal">
@@ -87,8 +93,17 @@
                         <div id="liga-badges" class="badges"></div>
                     </div>
                 </div>
-                <button id="btn-terminar" class="botao perigo">Terminar liga</button>
+                <div class="acoes-liga">
+                    <button id="btn-nova-epoca" class="botao" type="button">Nova época</button>
+                    <button id="btn-terminar" class="botao perigo">Terminar liga</button>
+                </div>
             </div>
+
+            <!-- Numa época que já continuou noutra: diz qual é a de agora. -->
+            <div id="aviso-epoca" class="alerta aviso aviso-epoca oculto"></div>
+
+            <!-- Começar a época seguinte. Desenhado por abrirNovaEpoca(). -->
+            <form id="painel-nova-epoca" class="painel-avisos painel-nova-epoca oculto"></form>
 
             <div id="mostrador-pote" class="mostrador-pote oculto"></div>
 
@@ -110,6 +125,8 @@
                 <div id="para-tratar" class="para-tratar oculto"></div>
                 <div id="tabela-classificacao"></div>
                 <div id="painel-link-publico" class="painel-avisos"></div>
+                <!-- O histórico de épocas: só aparece quando há mais do que uma. -->
+                <div id="painel-epocas" class="painel-avisos oculto"></div>
             </section>
 
             <section id="tab-equipas" class="tab oculto">

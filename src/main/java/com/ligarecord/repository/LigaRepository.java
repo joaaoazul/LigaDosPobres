@@ -31,5 +31,14 @@ public interface LigaRepository {
     /** A liga do link público com este código, se estiver ligado. */
     Optional<Liga> buscarPorCodigoPublico(String codigo);
 
+    /**
+     * Manda já para a base o que está pendente. Para quando a ordem das
+     * escritas importa: passar o código do link público de uma época para a
+     * seguinte esbarrava na unicidade, porque o Hibernate faz as inserções
+     * antes das atualizações.
+     */
+    default void gravarJa() {
+    }
+
     boolean reservarLembrete(Liga liga, java.time.Instant agora, java.time.Instant limite);
 }

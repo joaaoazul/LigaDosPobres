@@ -27,6 +27,7 @@ QUOTA_LOG=/caminho/app.log python3 testes-e2e/pagamentos.py 3   # IBAN, MB Way e
 python3 testes-e2e/publico.py 3       # link público da classificação
 QUOTA_LOG=/caminho/app.log python3 testes-e2e/verificar_email.py 3   # confirmar e mudar o email
 node testes-e2e/exportar-png.test.mjs # exportar a classificação em PNG (sem aplicação)
+python3 testes-e2e/epocas.py 3   # nova época, histórico, dívida antiga, link público, corrida
 python3 testes-e2e/push.py 3   # endpoints das notificações push (precisa de VAPID_* no arranque)
 QUOTA_PARAR="..." QUOTA_ARRANCAR="..." node testes-e2e/pwa.mjs email@da.conta pasta   # PWA sem rede (Edge)
 ```
@@ -61,6 +62,7 @@ O `recuperar.py` lê o link do log da aplicação (`/tmp/app.log`), que é onde 
 | `publico.py` | o que a página pública NÃO mostra (treinadores, emails, dinheiro, jornada aberta, ids), nome com HTML escapado no título e na pré-visualização, `noindex`, autorização (treinador, outro gestor, sem CSRF), gerar novo mata o antigo na página e na API, códigos inventados, liga terminada, desligar |
 | `avisos.py` | avisos desligados por omissão, ligar na liga, o treinador a desligar na conta, autorização (outro gestor, treinador, sem sessão, sem CSRF), lembrete e o travão de um por dia, seis lembretes em paralelo (um só passa, um email só), lembrete sem ninguém a receber não gasta o travão, liga terminada |
 | `verificar_email.py` | o link no registo, confirmar sem sessão (código inventado, sem CSRF, duas vezes), reenviar, mudar o email (password errada, email de outra conta, mal escrito), o link antigo deixa de servir, o aviso ao email antigo, o login segue o email novo |
+| `epocas.py` | autorização (outro gestor, conta só de treinador, desistente), dois pedidos ao mesmo tempo (um `201`, um `409`), a antiga terminada e ligada à nova, equipas ativas, regra e cobranças copiadas, inscrição não cobrada a pedido, histórico visto das duas, o treinador vê as duas épocas e a dívida antiga, que se paga na época terminada, o link público passa para a nova |
 | `push.py` | chave VAPID servida, sessão e CSRF, endereços recusados (http, localhost, IP de metadados, domínio parecido), chave estragada, a mesma subscrição duas vezes, outra conta não desliga o aparelho, o aparelho muda de conta. Precisa da aplicação com `VAPID_PUBLIC`/`VAPID_PRIVATE` |
 | `pwa.mjs` | service worker a controlar as páginas, manifest sem erros e app instalável, servidor em baixo: início e dívidas abrem da cópia com a faixa "Sem rede", página nunca vista mostra o `offline.html`, sair apaga os dados guardados. Precisa do Edge e de uma conta com a "Liga do Café" e a equipa "Real Sofá" |
 | `pagamentos.py` | IBAN e MB Way normalizados, IBAN com um algarismo trocado, MB Way fixo e nota grande recusados sem apagar nada, autorização (outro gestor, treinador, treinador de outra equipa, dívida inventada, sem CSRF), o aviso de bloco com o IBAN, seis "já paguei" em paralelo (um email só ao gestor), "não recebi" e avisar outra vez, apagar os dados |

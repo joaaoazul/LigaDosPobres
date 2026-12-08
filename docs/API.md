@@ -281,6 +281,32 @@ treina na liga: de qualquer equipa dela, porque são só pontos e lugares.
 ### `POST /api/ligas/{ligaId}/terminar`
 Fecha a liga. Sem corpo. `409` se já estivesse terminada. Não tem volta.
 
+### `POST /api/ligas/{ligaId}/nova-epoca`
+```json
+{ "nome": "Liga do Café 2027", "equipas": ["<equipaId>", "..."], "cobrarInscricao": true }
+```
+Termina esta liga (se ainda estava ativa) e cria a época seguinte, `201` com o
+`LigaDto` da nova. Tudo opcional: sem `nome` fica o mesmo, sem `equipas`
+continuam todas as ativas, sem `cobrarInscricao` cobra. Copia as equipas (com
+treinador, email e conta), a regra com as cobranças de época por fazer, os
+dados de pagamento, as definições, o logo e o código do link público (que sai
+da antiga). As dívidas ficam na antiga. Pede `PODE_CRIAR_LIGAS`, como criar
+uma liga. `400` se uma equipa não for ativa desta liga; `409` se esta liga já
+tiver época seguinte (dois pedidos ao mesmo tempo: um passa, o outro leva
+`409`).
+
+O `LigaDto` tem `ligaAnteriorId`, `ligaSeguinteId` (uma liga com seguinte está
+arquivada), `criadaEm` e `terminadaEm` (nulos nas ligas anteriores à V29).
+
+### `GET /api/ligas/{ligaId}/epocas`
+Todas as épocas da liga, da mais recente para a primeira:
+```json
+[{ "ligaId": "...", "nome": "Liga do Café", "numero": 1, "estado": "DESATIVADA", "atual": false,
+   "criadaEm": null, "terminadaEm": "2026-12-08T17:00:00Z", "jornadas": 12, "equipas": 8,
+   "primeiro": "Bairro FC", "ultimo": "Real Sofá", "porReceber": 4.50 }]
+```
+`atual` é a que não tem seguinte. `primeiro` e `ultimo` são nulos sem jornadas.
+
 ### `POST /api/ligas/{ligaId}/link-publico` e `DELETE`
 `POST` gera um código novo, que mata o anterior: `{ "codigo": "..." }`. O link
 a partilhar é `/l/{codigo}`. `DELETE` desliga-o (`204`). O código atual vem em
