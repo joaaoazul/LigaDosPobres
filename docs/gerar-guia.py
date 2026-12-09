@@ -91,7 +91,7 @@ h1.t { font-size:33px; line-height:1.1; letter-spacing:-.025em; margin:0 0 9px; 
 h3 { font-size:16.5px; letter-spacing:-.01em; color:var(--tinta); margin:18px 0 9px; font-weight:650; }
 
 .cartao { background:#fff; border-radius:16px; padding:15px 18px;
-          box-shadow:0 1px 2px rgba(20,20,60,.05), 0 5px 16px rgba(20,20,60,.06); }
+          border:1px solid #E4E4EF; }
 .cartao h4 { margin:0 0 5px; font-size:14.5px; font-weight:650; color:var(--tinta);
              display:flex; align-items:center; gap:8px; letter-spacing:-.005em; }
 .cartao p { margin:0; color:var(--media); font-size:12.1px; line-height:1.5; }
@@ -154,7 +154,7 @@ ul.pontos li b { color:var(--tinta); }
 .passo p { margin:0; color:var(--media); font-size:12px; line-height:1.45; }
 
 .frase { background:#fff; border-radius:12px; padding:10px 16px; margin-bottom:8px; font-size:12.4px;
-         color:var(--texto); display:flex; gap:14px; box-shadow:0 1px 2px rgba(20,20,60,.04); }
+         color:var(--texto); display:flex; gap:14px; border:1px solid #E4E4EF; }
 .frase .q { color:var(--indigo); font-weight:700; width:70px; flex:none; }
 
 .lista-itens { display:flex; flex-direction:column; }
@@ -175,7 +175,7 @@ ul.pontos li b { color:var(--tinta); }
 .capa { padding:0; color:#fff; background:
         radial-gradient(130% 85% at 88% 8%, #7272F5 0%, #5352D4 34%, #35339C 68%, #2B2A86 100%); }
 .capa .logo { position:absolute; left:20mm; top:25mm; display:flex; align-items:center; gap:14px; }
-.capa .logo svg { width:58px; height:58px; border-radius:15px; box-shadow:0 6px 18px rgba(0,0,10,.28); }
+.capa .logo svg { width:58px; height:58px; border-radius:15px; }
 .capa .logo span { font-size:35px; font-weight:650; letter-spacing:-.02em; }
 .capa .corpo { position:absolute; left:20mm; right:20mm; top:98mm; }
 .capa .etq { font-size:12.4px; font-weight:600; letter-spacing:.2em; color:#D5D4FA; margin-bottom:18px; }
@@ -735,10 +735,10 @@ def pagina_glossario(f):
         % (html.escape(t), re.sub(r'`([^`]+)`', r'<code>\1</code>',
                                   re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', html.escape(d, quote=False))))
         for t, d in armadilhas)
-    apelo = (u'<div class="apelo" style="margin-top:14px">%s<div><h4>Primeiro passo, hoje:</h4>'
+    apelo = (u'<div class="apelo" style="margin-top:8px">%s<div><h4>Primeiro passo, hoje:</h4>'
              u'<p>abre o Docker Desktop e diz ao Claude \u201cvamos p\u00f4r o Quota a correr no meu PC\u201d.</p></div></div>' % EMBLEMA)
     return pagina(10, u'Para ter \u00e0 m\u00e3o', u'Gloss\u00e1rio e armadilhas', u'',
-                  u'<div class="cartao">%s</div><h3>Armadilhas deste reposit\u00f3rio</h3><div class="grade2">%s</div>%s'
+                  u'<div class="cartao">%s</div><h3 style="margin:12px 0 8px">Armadilhas deste reposit\u00f3rio</h3><div class="grade2">%s</div>%s'
                   % (tab, cartoes, apelo))
 
 
