@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<script src="/abertura.js"></script>
 
 <header class="topo">
     <a class="marca" href="/">
@@ -74,7 +75,18 @@
 
     <section class="painel-principal">
 
-        <div id="sem-liga" class="vazio">
+        <!-- Até a primeira leitura chegar. Sai com Carregamento.pronto() (abertura.js). -->
+        <div id="a-carregar" class="a-carregar" role="status">
+            <svg class="anel-a-rodar" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M16 4a12 12 0 0 1 10.392 6"/></svg>
+            <span class="so-leitor">A carregar</span>
+            <div class="linha-esqueleto"><span class="numero">1</span><i></i><i></i></div>
+            <div class="linha-esqueleto"><span class="numero">2</span><i></i><i></i></div>
+            <div class="linha-esqueleto"><span class="numero">3</span><i></i><i></i></div>
+            <div class="linha-esqueleto"><span class="numero">4</span><i></i><i></i></div>
+            <div class="linha-esqueleto"><span class="numero">5</span><i></i><i></i></div>
+        </div>
+
+        <div id="sem-liga" class="vazio oculto">
             <svg class="bola-grande" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.75"/><polygon class="placa" points="16,9 22.66,13.84 20.12,21.66 11.88,21.66 9.34,13.84"/></svg>
             <h2>Ainda sem ligas</h2>
             <p>Cria a tua primeira liga em &ldquo;Nova liga&rdquo;.</p>

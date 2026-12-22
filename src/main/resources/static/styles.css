@@ -2307,3 +2307,97 @@ td.numero .previa { display: block; font-size: 0.75rem; }
 .opcao-zona .campo-jornadas { width: 5rem; }
 .cabecalho-jantar { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); margin-bottom: var(--e2); }
 .cabecalho-jantar h3 { margin: 0; }
+
+/* ----------------------------------------------- abertura e carregamentos --- */
+
+/* A abertura (abertura.js): o anel da marca enche e o arco volta ao tamanho
+   que tem no emblema. O --decorrido, negativo, adianta tudo quando a pessoa
+   muda de página a meio. */
+.abertura {
+    --saida: cubic-bezier(0.23, 1, 0.32, 1);
+    --decorrido: 0ms;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: var(--ground);
+    animation: abertura-sai 220ms var(--saida) calc(1280ms + var(--decorrido)) both;
+}
+.abertura svg { width: 132px; height: 132px; fill: none; stroke-width: 2.5; }
+.abertura-anel { stroke: var(--tinta); opacity: 0.28; }
+.abertura-arco {
+    stroke: var(--sinal);
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 83.3;
+    animation: abertura-enche 900ms var(--saida) calc(80ms + var(--decorrido)) both;
+}
+.abertura span {
+    font-size: 34px;
+    font-weight: 600;
+    animation: abertura-sobe 400ms var(--saida) calc(420ms + var(--decorrido)) both;
+}
+@keyframes abertura-enche {
+    0% { stroke-dashoffset: 100; }
+    60% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 83.3; }
+}
+@keyframes abertura-sobe { from { opacity: 0; transform: translateY(8px); } }
+@keyframes abertura-sai { to { opacity: 0; } }
+
+/* O esqueleto: só aparece se os dados demorarem, para não piscar quando a
+   resposta é imediata. O espaço fica logo reservado. */
+.a-carregar { animation: esqueleto-entra 160ms ease-out 180ms both; }
+.anel-a-rodar {
+    display: block;
+    width: 26px;
+    height: 26px;
+    margin: var(--e2) auto var(--e4);
+    fill: none;
+    stroke-width: 3.5;
+    animation: anel-roda 700ms linear infinite;
+}
+.anel-a-rodar circle { stroke: var(--regua); }
+.anel-a-rodar path { stroke: var(--sinal); stroke-linecap: round; }
+.linha-esqueleto {
+    display: flex;
+    align-items: center;
+    gap: var(--e3);
+    height: 46px;
+    border-bottom: 1px solid var(--regua);
+}
+.linha-esqueleto .numero { width: 20px; color: var(--tinta-fraca); }
+.linha-esqueleto i {
+    width: 42%;
+    max-width: 190px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--regua-forte);
+    animation: esqueleto-pulsa 900ms ease-in-out infinite alternate;
+}
+.linha-esqueleto:nth-child(even) i { width: 34%; }
+.linha-esqueleto i + i, .linha-esqueleto:nth-child(even) i + i { width: 36px; margin-left: auto; }
+@keyframes esqueleto-entra { from { opacity: 0; } }
+@keyframes esqueleto-pulsa { from { opacity: 1; } to { opacity: 0.5; } }
+@keyframes anel-roda { to { transform: rotate(360deg); } }
+
+#a-carregar.vazio .botao { margin-top: var(--e4); }
+
+/* O que está no ecrã é da leitura anterior: esbate-se, se demorar. */
+.a-atualizar { opacity: 0.45; transition: opacity 160ms ease-out 180ms; }
+
+/* O botão de um formulário enquanto o pedido vai e vem. */
+.botao.a-enviar::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    margin-left: var(--e2);
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: anel-roda 700ms linear infinite;
+}

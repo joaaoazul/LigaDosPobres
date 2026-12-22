@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<script src="/abertura.js"></script>
 
 <header class="topo">
     <a class="marca" href="/">
@@ -47,6 +48,17 @@
     <div id="sem-equipa" class="vazio oculto">
         <h2>Equipa não encontrada</h2>
         <p>Esta equipa não existe ou não é de uma liga onde estás.</p>
+    </div>
+
+    <!-- Até a primeira leitura chegar. Sai com Carregamento.pronto() (abertura.js). -->
+    <div id="a-carregar" class="a-carregar" role="status">
+        <svg class="anel-a-rodar" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12"/><path d="M16 4a12 12 0 0 1 10.392 6"/></svg>
+        <span class="so-leitor">A carregar</span>
+        <div class="linha-esqueleto"><i></i><i></i></div>
+        <div class="linha-esqueleto"><i></i><i></i></div>
+        <div class="linha-esqueleto"><i></i><i></i></div>
+        <div class="linha-esqueleto"><i></i><i></i></div>
+        <div class="linha-esqueleto"><i></i><i></i></div>
     </div>
 
     <div id="equipa" class="oculto">

@@ -30,6 +30,7 @@ async function submeter(caminho, corpo, form, aoSucesso) {
     // o botão errado.
     const botao = (form || document.querySelector("form")).querySelector("button[type=submit]");
     botao.disabled = true;
+    botao.classList.add("a-enviar");
     try {
         const cabecalhos = { "Content-Type": "application/json" };
         const token = tokenCsrf();
@@ -62,6 +63,7 @@ async function submeter(caminho, corpo, form, aoSucesso) {
         mostrarErro("Não foi possível contactar o servidor.");
     } finally {
         botao.disabled = false;
+        botao.classList.remove("a-enviar");
     }
 }
 

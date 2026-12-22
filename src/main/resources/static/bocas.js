@@ -187,7 +187,7 @@
         if (conversas.has(jornadaId)) {
             pintar(contentor, conversas.get(jornadaId));
         } else {
-            contentor.innerHTML = `<h4 class="titulo-bocas">Bocas</h4><p class="ajuda">A carregar&hellip;</p>`;
+            contentor.innerHTML = `<h4 class="titulo-bocas">Bocas</h4><div class="a-carregar"><div class="linha-esqueleto"><i></i></div><div class="linha-esqueleto"><i></i></div><span class="so-leitor">A carregar</span></div>`;
         }
         carregar(contentor);
     }

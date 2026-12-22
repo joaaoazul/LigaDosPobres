@@ -343,6 +343,9 @@ async function carregarLigas() {
 
 async function carregarDetalhe() {
     if (!estado.ligaId) {
+        // Só aqui se sabe que não há ligas: até lá está o esqueleto.
+        Carregamento.pronto();
+        $("#sem-liga").classList.remove("oculto");
         return;
     }
     estado.detalhe = await api(`/api/ligas/${estado.ligaId}`);
@@ -425,6 +428,7 @@ function cartaoLiga(liga) {
 function desenharDetalhe() {
     const detalhe = estado.detalhe;
 
+    Carregamento.pronto();
     $("#sem-liga").classList.toggle("oculto", Boolean(detalhe));
     $("#detalhe-liga").classList.toggle("oculto", !detalhe);
 
@@ -2421,9 +2425,7 @@ document.addEventListener("click", async (evento) => {
         // de que são desta.
         estado.convitesEmMassa = null;
         desenharResultadoEmMassa(null);
-        executar(async () => {
-            await recarregar();
-        });
+        executar(() => Carregamento.aAtualizar($("#detalhe-liga"), recarregar));
         return;
     }
 
@@ -2989,4 +2991,12 @@ $("#btn-sair").addEventListener("click", () => {
 });
 
 selecionarTab("classificacao");
-executar(iniciar);
+executar(async () => {
+    try {
+        await iniciar();
+    } catch (erro) {
+        if (!Carregamento.falhou(erro)) {
+            throw erro;
+        }
+    }
+});
