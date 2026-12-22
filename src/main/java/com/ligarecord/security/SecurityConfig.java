@@ -85,6 +85,8 @@ public class SecurityConfig {
                     // o pedido do .woff2 na página de login seria reencaminhado para
                     // o login e a página caía no tipo de letra do sistema.
                     .requestMatchers("/fontes/**").permitAll()
+                    // A abertura corre no login e na página pública.
+                    .requestMatchers("/abertura.js").permitAll()
                     // A PWA: o manifest, o service worker e os ícones são pedidos
                     // pelo browser antes de haver sessão (na página de login, ou
                     // ao instalar), e a página sem rede serve justamente quem

@@ -17,6 +17,7 @@ let liga = null;
 let jantarPrevisto = null;
 
 function indisponivel() {
+    Carregamento.pronto();
     $("#liga-nome").textContent = "Link indisponível";
     $("#liga-sub").textContent = "";
     $("#indisponivel").classList.remove("oculto");
@@ -82,6 +83,7 @@ function desenhar() {
         $("#emblema").classList.add("oculto");
     }
 
+    Carregamento.pronto();
     $("#bloco-classificacao").classList.remove("oculto");
     desenharClassificacao();
     // Sem ids na página pública: as equipas vão pelo nome, único na liga.
@@ -128,6 +130,7 @@ document.addEventListener("click", (evento) => {
         liga = await resposta.json();
         desenhar();
     } catch (erro) {
-        $("#liga-sub").textContent = "Não foi possível carregar a classificação. Tenta outra vez daqui a pouco.";
+        $("#liga-sub").textContent = "";
+        Carregamento.falhou(erro);
     }
 })();

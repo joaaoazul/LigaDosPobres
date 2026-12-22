@@ -209,7 +209,7 @@ $("#btn-sair").addEventListener("click", () => {
     });
 });
 
-executar(async () => {
+async function iniciar() {
     const resposta = await fetch("/api/auth/estado");
     if (!resposta.ok) {
         window.location.href = "/login.html";
@@ -222,5 +222,16 @@ executar(async () => {
     }
 
     estado.dividas = await api("/api/minhas-dividas");
+    Carregamento.pronto();
     desenharDividas();
+}
+
+executar(async () => {
+    try {
+        await iniciar();
+    } catch (erro) {
+        if (!Carregamento.falhou(erro)) {
+            throw erro;
+        }
+    }
 });

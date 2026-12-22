@@ -167,6 +167,9 @@ async function carregarLigas() {
 
 async function carregarDetalhe() {
     if (!estado.ligaId) {
+        // Só aqui se sabe que não há equipas: até lá está o esqueleto.
+        Carregamento.pronto();
+        $("#sem-liga").classList.remove("oculto");
         return;
     }
     const [detalhe, dividas] = await Promise.all([
@@ -222,6 +225,7 @@ function cartaoLiga(liga) {
 function desenharDetalhe() {
     const detalhe = estado.detalhe;
 
+    Carregamento.pronto();
     $("#sem-liga").classList.toggle("oculto", Boolean(detalhe));
     $("#detalhe-liga").classList.toggle("oculto", !detalhe);
 
@@ -535,7 +539,7 @@ document.addEventListener("click", (evento) => {
         lembrarLiga(estado.ligaId);
         estado.jornadaId = null;
         executar(async () => {
-            await carregarDetalhe();
+            await Carregamento.aAtualizar($("#detalhe-liga"), carregarDetalhe);
             desenharLigas();
         });
         return;
@@ -559,7 +563,7 @@ $("#btn-sair").addEventListener("click", () => {
 
 selecionarTab("classificacao");
 
-executar(async () => {
+async function iniciar() {
     const resposta = await fetch("/api/auth/estado");
     if (!resposta.ok) {
         window.location.href = "/login.html";
@@ -573,6 +577,16 @@ executar(async () => {
     await carregarLigas();
     // A liga escolhida em carregarLigas ainda não tem detalhe nenhum lido.
     await carregarDetalhe();
+}
+
+executar(async () => {
+    try {
+        await iniciar();
+    } catch (erro) {
+        if (!Carregamento.falhou(erro)) {
+            throw erro;
+        }
+    }
 });
 
 /* Exportar a classificação geral, ou a jornada escolhida, como PNG (ver

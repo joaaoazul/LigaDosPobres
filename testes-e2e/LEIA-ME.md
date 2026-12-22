@@ -29,6 +29,7 @@ QUOTA_LOG=/caminho/app.log python3 testes-e2e/verificar_email.py 3   # confirmar
 node testes-e2e/exportar-png.test.mjs # exportar a classificação em PNG (sem aplicação)
 python3 testes-e2e/epocas.py 3   # nova época, histórico, dívida antiga, link público, corrida
 python3 testes-e2e/push.py 3   # endpoints das notificações push (precisa de VAPID_* no arranque)
+node testes-e2e/abertura.mjs pasta   # abertura e esqueletos, num browser (Edge)
 QUOTA_PARAR="..." QUOTA_ARRANCAR="..." node testes-e2e/pwa.mjs email@da.conta pasta   # PWA sem rede (Edge)
 ```
 

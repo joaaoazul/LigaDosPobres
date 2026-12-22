@@ -360,6 +360,7 @@ function desenharMedalhas() {
 function desenhar() {
     const { detalhe, linha } = estado;
     document.title = `${linha.equipa}: estatísticas · Quota`;
+    Carregamento.pronto();
     $("#equipa").classList.remove("oculto");
     $("#equipa-sub").textContent = [detalhe.liga.nome, linha.treinador ? `treinador ${linha.treinador}` : ""]
         .filter(Boolean).join(" · ");
@@ -388,6 +389,7 @@ function desenhar() {
 }
 
 function naoEncontrada() {
+    Carregamento.pronto();
     $("#sem-equipa").classList.remove("oculto");
 }
 
@@ -447,7 +449,9 @@ function naoEncontrada() {
             naoEncontrada();
             return;
         }
-        mostrarAlerta(erro.message || "Não foi possível carregar a equipa.");
+        if (!Carregamento.falhou(erro)) {
+            mostrarAlerta(erro.message || "Não foi possível carregar a equipa.");
+        }
     }
 })();
 
